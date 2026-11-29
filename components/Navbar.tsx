@@ -121,9 +121,11 @@ export default function Navbar() {
           justifyContent: "space-between",
           gap: 16,
           padding: "0 clamp(18px,5vw,80px)",
-          background: "color-mix(in srgb, var(--bg-primary) 72%, transparent)",
-          backdropFilter: "blur(20px) saturate(1.6)",
-          WebkitBackdropFilter: "blur(20px) saturate(1.6)",
+          background: scrolled
+            ? "var(--bg-primary)"
+            : "color-mix(in srgb, var(--bg-primary) 72%, transparent)",
+          backdropFilter: scrolled ? "none" : "blur(20px) saturate(1.6)",
+          WebkitBackdropFilter: scrolled ? "none" : "blur(20px) saturate(1.6)",
           borderBottom: scrolled
             ? "1px solid var(--border-default)"
             : "1px solid transparent",

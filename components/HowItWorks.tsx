@@ -171,10 +171,7 @@ function ToolPill({ name, mono, color, fs }: { name: string; mono: string; color
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className="ds-eyebrow"
-      style={{ color: "var(--brand-amber-warm)" }}
-    >
+    <span className="ds-eyebrow">
       {children}
     </span>
   );
@@ -246,7 +243,7 @@ export default function HowItWorks() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 9,
-                  color: "var(--semantic-error,#E07A5F)",
+                  color: "var(--fg-reject)",
                   font: "800 13px/1 var(--font-sans,Nunito,sans-serif)",
                   letterSpacing: "0.04em",
                   textTransform: "uppercase",
@@ -280,7 +277,7 @@ export default function HowItWorks() {
                       style={{
                         width: 18,
                         height: 18,
-                        color: "var(--semantic-error,#E07A5F)",
+                        color: "var(--fg-reject)",
                         flexShrink: 0,
                         marginTop: 1,
                       }}

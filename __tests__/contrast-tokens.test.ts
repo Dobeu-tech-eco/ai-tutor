@@ -24,6 +24,14 @@ function token(css: string, name: string) {
   return m[1];
 }
 
+function ruleBlock(css: string, header: string) {
+  const start = css.indexOf(header);
+  if (start < 0) throw new Error(`missing ${header}`);
+  const open = css.indexOf("{", start);
+  const close = css.indexOf("}", open);
+  return css.slice(open + 1, close);
+}
+
 describe("WCAG AA contrast tokens (PR-2)", () => {
   const css = readFileSync(resolve(__dirname, "../app/globals.css"), "utf8");
   const wordmark = token(css, "--fg-wordmark");
@@ -39,5 +47,41 @@ describe("WCAG AA contrast tokens (PR-2)", () => {
 
   it("YOUR 1-ON-1 SETUP meets 4.5:1 on #1A1A2E", () => {
     expect(contrast(label, "#1A1A2E")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("section label meets 4.5:1 on the elevated surface #242440", () => {
+    expect(contrast(label, "#242440")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps the amber fill at #F4A261", () => {
+    expect(token(css, "--brand-amber-warm")).toBe("#F4A261");
+  });
+
+  it("light muted text meets 4.5:1 on white and cream", () => {
+    const light = ruleBlock(css, ':root[data-mode="light"]');
+    const muted = token(light, "--fg-muted");
+    expect(contrast(muted, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(muted, "#FFF8F0")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("light reject label meets 4.5:1 on white and cream", () => {
+    const light = ruleBlock(css, ':root[data-mode="light"]');
+    const reject = token(light, "--fg-reject");
+    expect(contrast(reject, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(reject, "#FFF8F0")).toBeGreaterThanOrEqual(4.5);
+    expect(ruleBlock(css, ':root[data-mode="dark"]')).toContain(
+      "--fg-reject:       var(--semantic-error)",
+    );
+  });
+
+  it("light eyebrow text meets 4.5:1 on white and cream", () => {
+    const light = ruleBlock(css, ':root[data-mode="light"]');
+    const eyebrow = token(light, "--fg-eyebrow");
+    expect(contrast(eyebrow, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(eyebrow, "#FFF8F0")).toBeGreaterThanOrEqual(4.5);
+    expect(css).toContain("color: var(--fg-eyebrow)");
+    expect(ruleBlock(css, ':root[data-mode="dark"]')).toContain(
+      "--fg-eyebrow:      var(--brand-amber-warm)",
+    );
   });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nunito, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { isTutorV2Enabled } from "@/lib/tutor-flags";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -61,7 +62,12 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className="font-sans">{children}</body>
+      <body
+        className="font-sans"
+        {...(isTutorV2Enabled() ? { "data-tutor-v2": "on" } : {})}
+      >
+        {children}
+      </body>
     </html>
   );
 }
