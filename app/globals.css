@@ -13,7 +13,7 @@
      Wordmark #5A4FAB failed at 2.55:1 (header on #1A1A2E) and 2.24:1 (footer on #242440).
      Section label #6B5CE7 failed at 3.50:1 on #1A1A2E. */
   --fg-wordmark:       #8F87C8; /* 4.62:1 on #242440, 5.25:1 on #1A1A2E; need 4.5:1 / 3:1 */
-  --fg-section-label:  #8175EB; /* 4.61:1 on #1A1A2E; need 4.5:1 */
+  --fg-section-label:  #8C81ED; /* 5.26:1 on #1A1A2E, 4.62:1 on #242440; need 4.5:1 */
 
   /* Surfaces */
   --brand-cream-soft:     #FFF8F0;
@@ -63,6 +63,7 @@
   --fg-body:         var(--brand-body-text-dark);
   --fg-heading:      #F0EEFF;
   --fg-muted:        #9A9AB0;
+  --fg-eyebrow:      var(--brand-amber-warm);
 
   --cta-bg:          var(--brand-amber-warm);
   --cta-fg:          var(--brand-text-gray);
@@ -87,7 +88,8 @@
   --fg-heading:      var(--brand-indigo-slate);
   --fg-wordmark:      var(--brand-indigo-slate);
   --fg-section-label: var(--brand-indigo-primary);
-  --fg-muted:        #888888;
+  --fg-muted:        #727272; /* 4.81:1 on #FFFFFF, 4.57:1 on #FFF8F0 */
+  --fg-eyebrow:      #B45908; /* 4.80:1 on #FFFFFF, 4.56:1 on #FFF8F0 */
 
   --cta-bg:          var(--brand-indigo-primary);
   --cta-fg:          #FFFFFF;
@@ -184,7 +186,7 @@ section {
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--brand-amber-warm);
+    color: var(--fg-eyebrow);
   }
 }
 

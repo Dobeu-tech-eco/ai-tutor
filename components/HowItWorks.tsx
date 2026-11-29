@@ -172,10 +172,7 @@ function ToolPill({ name, mono, color, fs }: { name: string; mono: string; color
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className="ds-eyebrow"
-      style={{ color: "var(--brand-amber-warm)" }}
-    >
+    <span className="ds-eyebrow">
       {children}
     </span>
   );

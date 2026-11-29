@@ -26,16 +26,7 @@ export default function HomePage() {
         >
           <div style={{ maxWidth: 600, margin: "0 auto" }}>
             <div style={{ textAlign: "center", marginBottom: 32 }}>
-              <span
-                style={{
-                  display: "inline-block",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  color: "var(--brand-amber-warm)",
-                }}
-              >
+              <span className="ds-eyebrow">
                 Book
               </span>
               <h2

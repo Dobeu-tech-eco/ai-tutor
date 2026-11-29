@@ -48,16 +48,7 @@ const VALUES = [
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      style={{
-        display: "inline-block",
-        fontSize: 12,
-        fontWeight: 800,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        color: "var(--brand-amber-warm)",
-      }}
-    >
+    <span className="ds-eyebrow">
       {children}
     </span>
   );
