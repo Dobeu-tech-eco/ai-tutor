@@ -139,7 +139,7 @@ export default function Footer() {
                   letterSpacing: "-0.01em",
                 }}
               >
-                <span style={{ color: "var(--brand-indigo-slate)" }}>Learn with </span>
+                <span style={{ color: "var(--fg-wordmark)" }}>Learn with </span>
                 <span style={{ color: "var(--brand-amber-warm)" }}>Dobeu</span>
               </span>
             </a>
