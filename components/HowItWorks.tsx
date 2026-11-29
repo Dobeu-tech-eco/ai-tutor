@@ -323,7 +323,7 @@ export default function HowItWorks() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 9,
-                  color: "var(--brand-indigo-primary)",
+                  color: "var(--fg-section-label)",
                   font: "800 13px/1 var(--font-sans,Nunito,sans-serif)",
                   letterSpacing: "0.04em",
                   textTransform: "uppercase",
