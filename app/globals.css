@@ -64,6 +64,7 @@
   --fg-heading:      #F0EEFF;
   --fg-muted:        #9A9AB0;
   --fg-eyebrow:      var(--brand-amber-warm);
+  --fg-reject:       var(--semantic-error);
 
   --cta-bg:          var(--brand-amber-warm);
   --cta-fg:          var(--brand-text-gray);
@@ -90,6 +91,7 @@
   --fg-section-label: var(--brand-indigo-primary);
   --fg-muted:        #727272; /* 4.81:1 on #FFFFFF, 4.57:1 on #FFF8F0 */
   --fg-eyebrow:      #B45908; /* 4.80:1 on #FFFFFF, 4.56:1 on #FFF8F0 */
+  --fg-reject:       #B45908; /* 4.80:1 on #FFFFFF, 4.56:1 on #FFF8F0; was #E07A5F at 2.95:1 */
 
   --cta-bg:          var(--brand-indigo-primary);
   --cta-fg:          #FFFFFF;

@@ -64,6 +64,16 @@ describe("WCAG AA contrast tokens (PR-2)", () => {
     expect(contrast(muted, "#FFF8F0")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("light reject label meets 4.5:1 on white and cream", () => {
+    const light = ruleBlock(css, ':root[data-mode="light"]');
+    const reject = token(light, "--fg-reject");
+    expect(contrast(reject, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(reject, "#FFF8F0")).toBeGreaterThanOrEqual(4.5);
+    expect(ruleBlock(css, ':root[data-mode="dark"]')).toContain(
+      "--fg-reject:       var(--semantic-error)",
+    );
+  });
+
   it("light eyebrow text meets 4.5:1 on white and cream", () => {
     const light = ruleBlock(css, ':root[data-mode="light"]');
     const eyebrow = token(light, "--fg-eyebrow");
