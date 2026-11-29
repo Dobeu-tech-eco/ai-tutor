@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Nunito, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -55,8 +56,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${nunito.variable} ${jetbrainsMono.variable}`}
-      data-mode="dark"
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );
