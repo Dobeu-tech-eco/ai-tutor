@@ -1,3 +1,4 @@
+import V2Buddy from "@/components/V2Buddy";
 import {
   XCircle,
   CheckCircle2,
@@ -198,6 +199,7 @@ export default function HowItWorks() {
       >
         <div style={{ maxWidth: 1080, margin: "0 auto" }}>
           <div style={{ textAlign: "center", maxWidth: "40ch", margin: "0 auto" }}>
+            <V2Buddy />
             <SectionEyebrow>Why it works</SectionEyebrow>
             <h2
               id="why-heading"
