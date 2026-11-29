@@ -320,10 +320,28 @@ section {
   width: 40px;
   height: 40px;
   margin: 0 auto 16px;
-  border-radius: 50%;
-  background: var(--brand-indigo-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-indigo-primary) 28%, transparent);
+  overflow: visible;
+  background: none;
   animation: v2BuddyPop 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+[data-tutor-v2="on"] .v2-buddy svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+
+[data-tutor-v2="on"] .v2-buddy .is-b {
+  display: none;
+}
+
+[data-tutor-v2="on"] .v2-buddy[data-face="b"] .is-a {
+  display: none;
+}
+
+[data-tutor-v2="on"] .v2-buddy[data-face="b"] .is-b {
+  display: block;
 }
 
 @keyframes v2BuddyPop {
