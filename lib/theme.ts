@@ -1,0 +1,38 @@
+export const THEME_STORAGE_KEY = "dobeu-theme";
+
+export const DEFAULT_THEME = "system";
+
+export type ThemeChoice = "light" | "dark" | "system";
+
+export type ColorMode = "light" | "dark";
+
+const THEME_CHOICES: readonly ThemeChoice[] = ["light", "dark", "system"];
+
+export function readStoredTheme(value: string | null): ThemeChoice | null {
+  if (value === null) return null;
+  for (const choice of THEME_CHOICES) {
+    if (value === choice) return choice;
+  }
+  return null;
+}
+
+/** A saved light or dark choice wins. System, or no saved choice, follows the OS. */
+export function resolveColorMode(choice: ThemeChoice, prefersDark: boolean): ColorMode {
+  switch (choice) {
+    case "light":
+    case "dark":
+      return choice;
+    case "system":
+      return prefersDark ? "dark" : "light";
+    default: {
+      const unreachable: never = choice;
+      return unreachable;
+    }
+  }
+}
+
+/**
+ * Runs before first paint. Sets data-mode from a saved choice, or from
+ * prefers-color-scheme when nothing valid is stored.
+ */
+export const THEME_BOOT_SCRIPT = `(function(){try{var saved=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;var mode=(saved==="light"||saved==="dark")?saved:(prefersDark?"dark":"light");document.documentElement.setAttribute("data-mode",mode);}catch(e){}})();`;

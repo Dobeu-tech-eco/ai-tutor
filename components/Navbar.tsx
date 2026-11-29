@@ -2,8 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { Sun, Moon, Monitor, ArrowRight, Menu, X } from "lucide-react";
-
-type Theme = "dark" | "light" | "system";
+import {
+  DEFAULT_THEME,
+  THEME_STORAGE_KEY,
+  readStoredTheme,
+  resolveColorMode,
+  type ThemeChoice,
+} from "@/lib/theme";
 
 const NAV_LINKS = [
   { label: "How it works", href: "#how" },
@@ -11,7 +16,7 @@ const NAV_LINKS = [
   { label: "Why it works", href: "#why" },
 ];
 
-const THEMES: { value: Theme; label: string; Icon: React.FC<{ className?: string }> }[] = [
+const THEMES: { value: ThemeChoice; label: string; Icon: React.FC<{ className?: string }> }[] = [
   { value: "light",  label: "Light",  Icon: Sun },
   { value: "dark",   label: "Dark",   Icon: Moon },
   { value: "system", label: "System", Icon: Monitor },
@@ -48,36 +53,48 @@ function DobeuMark({ size = 34 }: { size?: number }) {
   );
 }
 
+function applyTheme(choice: ThemeChoice) {
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-mode", resolveColorMode(choice, prefersDark));
+}
+
 export default function Navbar() {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<ThemeChoice>(DEFAULT_THEME);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  /* Persist + apply theme */
+  /* A saved choice wins. Nothing is written until the visitor picks one. */
   useEffect(() => {
+    let choice: ThemeChoice = DEFAULT_THEME;
     try {
-      const saved = localStorage.getItem("dobeu-theme") as Theme | null;
-      if (saved) setTheme(saved);
+      const saved = readStoredTheme(localStorage.getItem(THEME_STORAGE_KEY));
+      if (saved) {
+        choice = saved;
+        setTheme(saved);
+      }
     } catch {
       /* ignore */
     }
+    applyTheme(choice);
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    let resolved: string = theme;
-    if (theme === "system") {
-      resolved = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    root.setAttribute("data-mode", resolved);
+    if (theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme("system");
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [theme]);
+
+  function chooseTheme(next: ThemeChoice) {
+    setTheme(next);
+    applyTheme(next);
     try {
-      localStorage.setItem("dobeu-theme", theme);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       /* ignore */
     }
-  }, [theme]);
+  }
 
   /* Scroll shadow */
   useEffect(() => {
@@ -186,7 +203,7 @@ export default function Navbar() {
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setTheme(value)}
+                  onClick={() => chooseTheme(value)}
                   aria-label={`${label} theme`}
                   title={label}
                   className="inline-flex items-center justify-center w-[30px] h-[28px] rounded-pill cursor-pointer border-none transition-all"
