@@ -291,3 +291,54 @@ section {
     transform: none !important;
   }
 }
+
+/* ─── Tutor V2 (Bouncy Buddy) — only when data-tutor-v2=on (flag default off) ─── */
+[data-tutor-v2="on"] .ds-btn-primary,
+[data-tutor-v2="on"] .ds-btn-ghost,
+[data-tutor-v2="on"] .lift {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-tutor-v2="on"] .ds-btn-primary:hover,
+[data-tutor-v2="on"] .ds-btn-ghost:hover,
+[data-tutor-v2="on"] .lift:hover {
+  transform: scale(1.04); /* ~4% overshoot */
+}
+
+[data-tutor-v2="on"] .ds-btn-primary:active,
+[data-tutor-v2="on"] .ds-btn-ghost:active,
+[data-tutor-v2="on"] .lift:active {
+  transform: scale(0.98);
+}
+
+.v2-buddy {
+  display: none;
+}
+
+[data-tutor-v2="on"] .v2-buddy {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--brand-indigo-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-indigo-primary) 28%, transparent);
+  animation: v2BuddyPop 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes v2BuddyPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tutor-v2="on"] .ds-btn-primary,
+  [data-tutor-v2="on"] .ds-btn-ghost,
+  [data-tutor-v2="on"] .lift,
+  [data-tutor-v2="on"] .v2-buddy {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
