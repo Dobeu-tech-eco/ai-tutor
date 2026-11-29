@@ -19,16 +19,24 @@ describe("V2Buddy face", () => {
     expect(renderToStaticMarkup(createElement(V2Buddy))).toBe("");
   });
 
-  it("draws a purple outline with a crown, and straps only on variant A", () => {
+  it("draws the A4b outline: three spikes, separate lenses, no strap", () => {
     process.env.NEXT_PUBLIC_TUTOR_V2 = "1";
     const html = renderToStaticMarkup(createElement(V2Buddy));
 
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('data-face="a"');
     expect(html).toContain('data-part="crown"');
-    expect(html).toContain('data-part="strap"');
-    expect(html.match(/data-part="strap"/g)?.length).toBe(1);
+    expect(html).toContain('data-part="bridge"');
+    expect(html).not.toContain('data-part="strap"');
     expect(html).toContain("#6B5CE7");
+    expect(html).toContain('stroke-width="1.14"');
+    expect(html).toContain('stroke-width="1.2"');
+    expect(html).toContain('width="8.2"');
+    expect(html).toContain('height="7.575"');
+    expect(html.match(/r="2\.3"/g)?.length).toBe(2);
+    expect(html.match(/r="1\.05"/g)?.length).toBe(2);
+    expect(html.match(/r="0\.5"/g)?.length).toBe(3);
+    expect(html).toContain("M10 29C10 17.5");
     expect(html.toLowerCase()).not.toContain("yellow");
     expect(html).not.toContain("#F4D35E");
     expect(html).not.toContain("mouth");

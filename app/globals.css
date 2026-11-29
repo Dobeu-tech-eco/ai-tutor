@@ -332,18 +332,6 @@ section {
   overflow: visible;
 }
 
-[data-tutor-v2="on"] .v2-buddy .is-b {
-  display: none;
-}
-
-[data-tutor-v2="on"] .v2-buddy[data-face="b"] .is-a {
-  display: none;
-}
-
-[data-tutor-v2="on"] .v2-buddy[data-face="b"] .is-b {
-  display: block;
-}
-
 @keyframes v2BuddyPop {
   0% { transform: scale(0.7); opacity: 0; }
   60% { transform: scale(1.04); opacity: 1; }
