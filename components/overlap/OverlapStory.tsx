@@ -4,12 +4,12 @@ import styles from "./overlap.module.css";
 
 const BENEFITS = [
   {
-    title: "Hours saved weekly",
+    title: "Fewer hours on admin",
     detail: "Bring a recurring task, like drafting customer follow-ups, and look for parts of it you can stop writing from scratch.",
     tone: "violet",
   },
   {
-    title: "Lower running costs",
+    title: "Leaner tool costs",
     detail: "Start with the tools you already use. Draft the follow-up there before deciding whether you need another subscription.",
     tone: "amber",
   },

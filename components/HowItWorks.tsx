@@ -26,7 +26,7 @@ const WRONG_WAY = [
 const RIGHT_WAY = [
   "We learn how you work first, then build the setup around that",
   "Prompts, automations, and connections written for your real stack",
-  "Leave session one with AI already running in your business",
+  "Our goal for session one: at least one AI workflow set up on your real tools.",
   "Ongoing coaching — go further whenever you want to",
 ];
 
@@ -48,7 +48,7 @@ const STEPS = [
     n: "3",
     icon: Zap,
     title: "You leave with AI that works",
-    body: "Real automations running in your business, a playbook you understand, and the confidence to keep building. Follow-up sessions available whenever you want to go further.",
+    body: "You leave with what we set up, a short playbook, and next steps. Follow-up sessions available whenever you want to go further.",
   },
 ];
 
@@ -112,7 +112,7 @@ const CAPABILITIES = [
   {
     icon: GraduationCap,
     title: "Learning & upskilling",
-    body: "Learn to use the right tools for your role — and walk away with skills you keep forever.",
+    body: "Learn to use the right tools for your role — and walk away with Practical skills you can keep using.",
   },
 ];
 
@@ -456,7 +456,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                 color: "var(--fg-heading)",
               }}
             >
-              Three steps. One session. Real AI running.
+              Three steps. One session. A real workflow set up.
             </h2>
           </div>
 

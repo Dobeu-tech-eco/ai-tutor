@@ -12,7 +12,7 @@ const AUDIENCES = [
     icon: Briefcase,
     title: "Founders & solopreneurs",
     body: "You wear every hat. We set up AI assistants and automations that handle the repetitive work — drafting, research, follow-ups — so you can focus on building.",
-    win: "Get 5+ hours back every week",
+    win: "Hand off repetitive drafting, research and follow-ups.",
   },
   {
     icon: Store,
@@ -23,26 +23,26 @@ const AUDIENCES = [
   {
     icon: Laptop,
     title: "Busy professionals",
-    body: "Learn a practical, personal AI workflow — the tools worth your time, how to prompt well, and how to automate your own week. Skills you keep forever.",
-    win: "Leave with skills that compound",
+    body: "Learn a practical, personal AI workflow — the tools worth your time, how to prompt well, and how to automate your own week. Practical skills you can keep using.",
+    win: "Practical skills you can keep using.",
   },
 ];
 
 const VALUES = [
   {
     icon: Clock,
-    title: "Hours saved every week",
-    body: "Clients routinely reclaim 5–10 hours a week from drafting, research, and repetitive admin — from the very first session.",
+    title: "Fewer hours on admin",
+    body: "We start with the drafting, research and admin that eat your week, and aim to hand some of it off from the first session.",
   },
   {
     icon: TrendingDown,
-    title: "Lower running costs",
-    body: "Replacing SaaS subscriptions and manual hours with lean AI workflows cuts monthly overhead for most businesses within 30 days.",
+    title: "Leaner tool costs",
+    body: "Where it makes sense, we look for subscriptions and manual steps an AI workflow could replace, so you can judge the cost difference yourself.",
   },
   {
     icon: Repeat,
     title: "Workflows that compound",
-    body: "Unlike a one-off tool tip, a properly set-up workflow gets faster and more capable every time you use it and every time the models improve.",
+    body: "A well set-up workflow is easier to improve as you use it and as tools get better.",
   },
 ];
 
@@ -204,7 +204,7 @@ export default function WhoItsFor() {
                 color: "var(--fg-heading)",
               }}
             >
-              A proper setup pays dividends.
+              A proper setup is easier to keep using.
             </h2>
           </div>
 

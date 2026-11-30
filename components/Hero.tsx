@@ -1,8 +1,8 @@
 import { ArrowRight, RotateCcw, Clock, TrendingDown, Repeat } from "lucide-react";
 
 const DIVIDENDS = [
-  { icon: Clock,        label: "Hours saved weekly" },
-  { icon: TrendingDown, label: "Lower running costs" },
+  { icon: Clock,        label: "Fewer hours on admin" },
+  { icon: TrendingDown, label: "Leaner tool costs" },
   { icon: Repeat,       label: "Workflows that stick" },
 ];
 
@@ -237,8 +237,7 @@ export default function Hero() {
         >
           One-size-fits-all is the wrong way to approach AI. Sit down with an
           expert, one on one, and set it up properly on the tools you already
-          use — it pays dividends: results built around you, and lower costs
-          that compound over time.
+          use — A setup built around your tools and work, so it&apos;s easier to keep using.
         </p>
 
         {/* CTA buttons */}
