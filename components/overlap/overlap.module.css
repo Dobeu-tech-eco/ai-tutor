@@ -1,0 +1,202 @@
+.story {
+  --story-offset: 5rem;
+  --story-inset: clamp(0.75rem, 2.5vw, 1.5rem);
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-block-start: 2.75rem;
+}
+
+.story, .stepsHeading {
+  scroll-margin-block-start: var(--story-offset);
+}
+
+.dock {
+  min-width: 0;
+  padding: var(--story-inset);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.25rem 0.875rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.play:global(.ds-btn-ghost) {
+  visibility: hidden;
+  color: var(--fg-heading);
+  border-color: var(--border-default);
+  font: 800 0.875rem/1.3 var(--font-sans, Nunito, sans-serif);
+  padding: 0.5rem 0.85rem;
+  min-block-size: 2.75rem;
+}
+
+.play[data-ready="true"]:global(.ds-btn-ghost) {
+  visibility: visible;
+}
+
+.play:focus-visible, .booking:focus-visible, .stepsHeading:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--fg-heading));
+  outline-offset: 3px;
+}
+
+.booking {
+  color: var(--fg-heading);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+}
+
+.hint {
+  flex-basis: 100%;
+  color: var(--fg-body);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.art {
+  color: var(--fg-heading);
+  display: grid;
+  justify-items: center;
+  padding-block: 0.5rem;
+  border-radius: 12px;
+  background: var(--bg-primary);
+}
+
+.mark {
+  display: block;
+  width: min(82%, 17rem);
+  height: auto;
+}
+
+.highlight {
+  opacity: 0;
+  fill: none;
+  stroke: white;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.caption {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.chapters {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: var(--fg-body);
+  line-height: 1.55;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.intro h3, .stepsHeading, .beat :is(h4, h5), .signoff {
+  color: var(--fg-heading);
+  font-weight: 800;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.intro h3 {
+  font-size: clamp(1.45rem, 3.4vw, 2.35rem);
+  letter-spacing: -0.025em;
+}
+
+.stepsHeading, .beat :is(h4, h5), .signoff {
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+}
+
+.sequence {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.beat, .finish {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: var(--story-inset);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.finish {
+  background: var(--bg-primary);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg-heading);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.dot {
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-indigo-primary);
+}
+
+.beat[data-tone="amber"] .dot { background: var(--brand-amber-warm); }
+.beat[data-tone="deep"] .dot { background: var(--brand-indigo-deep); }
+
+@media (min-width: 768px) {
+  .story { grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 340px) and (min-height: 540px) {
+  .story[data-playing="true"] { overflow-anchor: none; }
+  .story[data-playing="true"] .dock { position: sticky; top: var(--story-offset); z-index: 2; }
+  .story[data-playing="true"] .beat { min-block-size: clamp(10rem, 34svh, 19rem); }
+  .story[data-playing="true"] .finish { min-block-size: clamp(10rem, 42svh, 23rem); }
+  .story[data-playing="true"] .caption { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 340px) and (max-width: 767px) and (min-height: 540px) {
+  .story[data-playing="true"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 767px) {
+  .story[data-playing="true"] .mark { width: clamp(4rem, 17svh, 9rem); }
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 339px), (max-height: 539px) {
+  .play:global(.ds-btn-ghost) { display: none; }
+}

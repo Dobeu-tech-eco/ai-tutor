@@ -5,7 +5,7 @@ const LINKS = {
     { label: "How it works", href: "#how" },
     { label: "Who it's for", href: "#who" },
     { label: "Why it works", href: "#why" },
-    { label: "Book a session", href: "#book" },
+    { label: "Request a 1-on-1 session", href: "#book" },
   ],
   dobeu: [
     { label: "dobeu.net",    href: "https://dobeu.net" },
@@ -74,8 +74,10 @@ function FooterCol({
           <li key={l.label}>
             <a
               href={l.href}
+              className={l.href === "#book" ? "inline-flex min-h-6 items-center" : undefined}
               style={{
                 font: "600 14px/1 var(--font-sans,Nunito,sans-serif)",
+                lineHeight: l.href === "#book" ? 1.4 : undefined,
                 color: "var(--fg-body)",
                 textDecoration: "none",
                 transition: "color 0.15s",

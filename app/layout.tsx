@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s \u00b7 Learn with Dobeu",
   },
   description:
-    "Personalized 1-on-1 coaching on putting AI to work: pick the right tools, build real automations, and learn workflows that stick. Book a session.",
+    "Personalized 1-on-1 coaching on putting AI to work: pick the right tools, build real automations, and learn workflows that stick. Request a 1-on-1 session.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Learn with Dobeu \u2014 1-on-1 help setting up AI",
     description:
-      "Hands-on, personalized coaching on setting up AI for your business. We build it together on your actual stack. Book a 1-on-1 session.",
+      "Hands-on, personalized coaching on setting up AI for your business. We build it together on your actual stack. Request a 1-on-1 session.",
     url: siteUrl,
     siteName: "Learn with Dobeu",
     type: "website",

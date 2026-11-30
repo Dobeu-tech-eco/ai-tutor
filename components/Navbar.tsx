@@ -153,7 +153,7 @@ export default function Navbar() {
 
         {/* Desktop nav links */}
         <nav
-          className="hidden md:flex items-center"
+          className="hidden lg:flex items-center"
           style={{ gap: "clamp(16px,2.6vw,30px)" }}
           aria-label="Primary navigation"
         >
@@ -226,10 +226,10 @@ export default function Navbar() {
           {/* CTA */}
           <a
             href="#book"
-            className="hidden sm:inline-flex items-center gap-2 ds-btn-primary"
+            className="hidden md:inline-flex items-center gap-2 ds-btn-primary"
             style={{ fontSize: 14 }}
           >
-            Book a session <ArrowRight className="w-4 h-4" />
+            Request a 1-on-1 session <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </a>
 
           {/* Mobile burger */}
@@ -238,7 +238,7 @@ export default function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border cursor-pointer"
             style={{
               background: "var(--bg-secondary)",
               borderColor: "var(--border-default)",
@@ -295,7 +295,7 @@ export default function Navbar() {
             className="mt-2.5 text-center ds-btn-primary"
             style={{ font: "700 16px/1 var(--font-sans,Nunito,sans-serif)", padding: "14px" }}
           >
-            Book a 1-on-1 session
+            Request a 1-on-1 session
           </a>
         </div>
       )}

@@ -1,5 +1,24 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { isTutorV2Enabled } from "@/lib/tutor-flags";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isTutorOverlapEnabled, isTutorV2Enabled } from "@/lib/tutor-flags";
+
+describe("isTutorOverlapEnabled", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("defaults to off independently of Tutor V2", () => {
+    vi.stubEnv("NEXT_PUBLIC_TUTOR_OVERLAP", undefined);
+    vi.stubEnv("NEXT_PUBLIC_TUTOR_V2", "1");
+    expect(isTutorOverlapEnabled()).toBe(false);
+  });
+
+  it("opts in only for the exact string 1", () => {
+    for (const value of ["", "0", "true", "on", " 1"]) {
+      vi.stubEnv("NEXT_PUBLIC_TUTOR_OVERLAP", value);
+      expect(isTutorOverlapEnabled()).toBe(false);
+    }
+    vi.stubEnv("NEXT_PUBLIC_TUTOR_OVERLAP", "1");
+    expect(isTutorOverlapEnabled()).toBe(true);
+  });
+});
 
 describe("isTutorV2Enabled", () => {
   const original = process.env.NEXT_PUBLIC_TUTOR_V2;

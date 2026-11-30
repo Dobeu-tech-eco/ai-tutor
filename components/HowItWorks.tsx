@@ -177,7 +177,11 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function HowItWorks() {
+export default async function HowItWorks({ showOverlap = false }: { showOverlap?: boolean }) {
+  // Keep the client entry and stylesheet out of flag-off builds.
+  const OverlapStory = process.env.NEXT_PUBLIC_TUTOR_OVERLAP === "1" && showOverlap
+    ? (await import("@/components/overlap/OverlapStory")).default
+    : null;
   const toolsRow1Double = [...TOOLS_ROW_1, ...TOOLS_ROW_1];
   const toolsRow2Double = [...TOOLS_ROW_2, ...TOOLS_ROW_2];
 
@@ -456,6 +460,7 @@ export default function HowItWorks() {
             </h2>
           </div>
 
+          {OverlapStory ? <OverlapStory steps={STEPS} /> : (
           <div
             style={{
               marginTop: 44,
@@ -518,6 +523,7 @@ export default function HowItWorks() {
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
