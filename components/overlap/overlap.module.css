@@ -185,6 +185,14 @@
   .story[data-playing="true"] .caption { opacity: 0; }
 }
 
+@media (prefers-reduced-motion: no-preference) and (min-width: 340px) and (max-width: 767px) and (min-height: 540px) {
+  .story[data-playing="true"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media (max-width: 767px) {
   .story[data-playing="true"] .mark { width: clamp(4rem, 17svh, 9rem); }
 }
