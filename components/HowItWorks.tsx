@@ -47,7 +47,7 @@ const STEPS = [
   {
     n: "3",
     icon: Zap,
-    title: "You leave with AI that works",
+    title: "You leave with a workflow set up on your own tools",
     body: "You leave with what we set up, a short playbook, and next steps. Follow-up sessions available whenever you want to go further.",
   },
 ];

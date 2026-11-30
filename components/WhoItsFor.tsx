@@ -41,7 +41,7 @@ const VALUES = [
   },
   {
     icon: Repeat,
-    title: "Workflows that compound",
+    title: "Workflows you can build on",
     body: "A well set-up workflow is easier to improve as you use it and as tools get better.",
   },
 ];
