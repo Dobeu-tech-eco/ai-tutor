@@ -22,8 +22,8 @@ const CLAIMS = [
   "You leave with what we set up, a short playbook, and next steps.",
   "A well set-up workflow is easier to improve as you use it and as tools get better.",
   "Practical skills you can keep using.",
-  "You leave with a workflow set up on your own tools.",
-  "Workflows you can build on.",
+  "You leave with a workflow set up on your own tools",
+  "Workflows you can build on",
 ] as const;
 
 function sources() {
