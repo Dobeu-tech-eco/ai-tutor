@@ -241,6 +241,34 @@ export default function Hero() {
           that compound over time.
         </p>
 
+        {/* CTA buttons */}
+        <div className="mt-6 flex flex-col items-center gap-3.5 sm:flex-row sm:items-start">
+          <div className="flex flex-col items-center gap-3">
+            <a
+              href="#book"
+              aria-describedby="hero-session-fee"
+              className="lift ds-btn-primary"
+              style={{ font: "700 16px/1 var(--font-sans,Nunito,sans-serif)", padding: "15px 26px" }}
+            >
+              Request a 1-on-1 session <ArrowRight aria-hidden="true" style={{ width: 18, height: 18 }} />
+            </a>
+            <p
+              id="hero-session-fee"
+              className="max-w-xs text-sm leading-5"
+              style={{ color: "var(--fg-body)" }}
+            >
+              We&apos;ll reply within a day with the session fee. No payment is taken when you request a session.
+            </p>
+          </div>
+          <a
+            href="#how"
+            className="anim-rise-8 ds-btn-ghost"
+            style={{ font: "700 16px/1 var(--font-sans,Nunito,sans-serif)", padding: "15px 22px" }}
+          >
+            <RotateCcw aria-hidden="true" style={{ width: 17, height: 17 }} /> See how it works
+          </a>
+        </div>
+
         {/* Dividend pills */}
         <div
           className="anim-rise-7"
@@ -276,34 +304,6 @@ export default function Hero() {
               {label}
             </span>
           ))}
-        </div>
-
-        {/* CTA buttons */}
-        <div
-          className="anim-rise-8"
-          style={{
-            marginTop: 32,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 14,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <a
-            href="#book"
-            className="lift ds-btn-primary"
-            style={{ font: "700 16px/1 var(--font-sans,Nunito,sans-serif)", padding: "15px 26px" }}
-          >
-            Book a 1-on-1 session <ArrowRight aria-hidden="true" style={{ width: 18, height: 18 }} />
-          </a>
-          <a
-            href="#how"
-            className="ds-btn-ghost"
-            style={{ font: "700 16px/1 var(--font-sans,Nunito,sans-serif)", padding: "15px 22px" }}
-          >
-            <RotateCcw aria-hidden="true" style={{ width: 17, height: 17 }} /> See how it works
-          </a>
         </div>
       </div>
 

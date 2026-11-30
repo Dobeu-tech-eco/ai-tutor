@@ -4,6 +4,7 @@ import HowItWorks from "@/components/HowItWorks";
 import WhoItsFor from "@/components/WhoItsFor";
 import BookingForm from "@/components/BookingForm";
 import Footer from "@/components/Footer";
+import { isTutorOverlapEnabled } from "@/lib/tutor-flags";
 
 export default function HomePage() {
   return (
@@ -11,7 +12,7 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
-        <HowItWorks />
+        <HowItWorks showOverlap={isTutorOverlapEnabled()} />
         <WhoItsFor />
 
         {/* ── Booking section ── */}
@@ -23,11 +24,12 @@ export default function HomePage() {
             padding: "clamp(56px,9vw,104px) clamp(20px,5vw,80px)",
           }}
           aria-labelledby="book-heading"
+          tabIndex={-1}
         >
           <div style={{ maxWidth: 600, margin: "0 auto" }}>
             <div style={{ textAlign: "center", marginBottom: 32 }}>
               <span className="ds-eyebrow">
-                Book
+                Session request
               </span>
               <h2
                 id="book-heading"
@@ -38,7 +40,7 @@ export default function HomePage() {
                   color: "var(--fg-heading)",
                 }}
               >
-                Book a 1-on-1 session.
+                Request a 1-on-1 session
               </h2>
               <p
                 style={{
@@ -49,7 +51,8 @@ export default function HomePage() {
                 }}
               >
                 Tell us a little about your work. We&apos;ll reply within a day
-                with a time.
+                with the session fee and a proposed time. No payment is taken
+                when you request a session.
               </p>
             </div>
             <BookingForm />

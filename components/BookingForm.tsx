@@ -84,8 +84,8 @@ export default function BookingForm() {
             maxWidth: "40ch",
           }}
         >
-          Jeremy will reach out within a day with a time that works. Check your
-          inbox — sometimes it lands in spam.
+          Jeremy will reach out within a day with the session fee and a proposed
+          time. Check your inbox — sometimes it lands in spam.
         </p>
         <button
           type="button"
@@ -93,7 +93,7 @@ export default function BookingForm() {
           className="ds-btn-ghost"
           style={{ font: "700 14px/1 var(--font-sans,Nunito,sans-serif)", marginTop: 4 }}
         >
-          Submit another request
+          Request a 1-on-1 session
         </button>
       </div>
     );
@@ -195,7 +195,7 @@ export default function BookingForm() {
           "Sending\u2026"
         ) : (
           <>
-            Request a session
+            Request a 1-on-1 session
             <ArrowRight aria-hidden="true" style={{ width: 18, height: 18 }} />
           </>
         )}

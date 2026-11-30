@@ -30,6 +30,7 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_TUTOR_OVERLAP: process.env.NEXT_PUBLIC_TUTOR_OVERLAP ?? "0" },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
