@@ -47,7 +47,10 @@ describe("price flag copy", () => {
     expect(SHOW_SESSION_PRICE).toBe(true);
     expect(sessionFeeCopy("hero")).toContain("$249");
     expect(sessionFeeCopy("book")).toContain("One session is $249");
-    expect(sessionFeeCopy("success")).toContain("The session is $249");
+    expect(sessionFeeCopy("success")).toBe(
+      "Jeremy will reach out within a day with a proposed time. The session is $249. You pay only when you book through the Stripe checkout, and nothing is charged by sending this request. Check your inbox — sometimes it lands in spam.",
+    );
+    expect(sessionFeeCopy("success")).not.toContain("no payment is taken until we confirm the booking");
     expect(PRICE_LINE).toBe("$249 · one session · 60 minutes");
     const form = source("components/BookingForm.tsx");
     expect(form).toContain("PRICE_LINE");

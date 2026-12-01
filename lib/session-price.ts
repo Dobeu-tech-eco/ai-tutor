@@ -31,7 +31,7 @@ const COPY = {
     hero: "One session, $249. We'll reply within a day with a proposed time. No payment is taken when you request a session.",
     book: "Tell us a little about your work. One session is $249. We'll reply within a day with a proposed time. No payment is taken when you request a session.",
     success:
-      "Jeremy will reach out within a day with a proposed time. The session is $249; no payment is taken until we confirm the booking. Check your inbox — sometimes it lands in spam.",
+      "Jeremy will reach out within a day with a proposed time. The session is $249. You pay only when you book through the Stripe checkout, and nothing is charged by sending this request. Check your inbox — sometimes it lands in spam.",
   },
 } as const;
 
