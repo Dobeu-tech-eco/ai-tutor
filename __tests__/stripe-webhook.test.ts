@@ -6,6 +6,7 @@ import {
   bookingConfirmedFromEvent,
   handleStripeWebhook,
   SESSION_PAYMENT_LINK_ID,
+  stripeEventUuid,
   verifyStripeSignature,
   type BookingConfirmed,
 } from "@/lib/stripe-webhook";
@@ -83,13 +84,16 @@ describe("booking_confirmed payload", () => {
       confirmed as BookingConfirmed,
     );
     expect(capture.event).toBe(BOOKING_CONFIRMED_EVENT);
-    expect(capture.uuid).toBe(EVENT_ID);
-    expect(capture.properties.$insert_id).toBe(EVENT_ID);
+    expect(capture.uuid).toBe(stripeEventUuid(EVENT_ID));
+    expect(capture.uuid).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(capture.properties.$insert_id).toBe(capture.uuid);
     expect(capture.properties).toEqual({
       session_id: SESSION_ID,
       amount: 24900,
       timestamp: capture.timestamp,
-      $insert_id: EVENT_ID,
+      $insert_id: capture.uuid,
     });
     expect(capture.distinct_id).toBe(SESSION_ID);
     const encoded = JSON.stringify(capture);
@@ -114,7 +118,9 @@ describe("booking_confirmed payload", () => {
     const a = bookingConfirmedCapture(config, first as BookingConfirmed);
     const b = bookingConfirmedCapture(config, retry as BookingConfirmed);
     expect(a.uuid).toBe(b.uuid);
-    expect(a.properties.$insert_id).toBe(b.properties.$insert_id);
+    expect(a.uuid).toBe(stripeEventUuid(EVENT_ID));
+    expect(a.properties.$insert_id).toBe(a.uuid);
+    expect(stripeEventUuid("evt_other")).not.toBe(a.uuid);
   });
 
   it("ignores a different payment link and an unpaid session", () => {
@@ -164,10 +170,10 @@ describe("POST /api/stripe/webhook", () => {
     expect(bodies).toHaveLength(2);
     const sent = JSON.parse(bodies[0]) as { uuid: string; properties: { $insert_id: string } };
     const again = JSON.parse(bodies[1]) as { uuid: string; properties: { $insert_id: string } };
-    expect(sent.uuid).toBe(EVENT_ID);
-    expect(again.uuid).toBe(EVENT_ID);
-    expect(sent.properties.$insert_id).toBe(EVENT_ID);
-    expect(again.properties.$insert_id).toBe(sent.properties.$insert_id);
+    expect(sent.uuid).toBe(stripeEventUuid(EVENT_ID));
+    expect(again.uuid).toBe(sent.uuid);
+    expect(sent.properties.$insert_id).toBe(sent.uuid);
+    expect(again.properties.$insert_id).toBe(sent.uuid);
     expect(bodies[0]).not.toContain("should-not-send");
     expect(bodies[0]).not.toContain("currency");
   });

@@ -104,6 +104,9 @@ describe("PostHog stays off without a public phc_ key", () => {
     expect(analytics).toContain('import("posthog-js")');
     expect(analytics).toContain("consent.analytics");
     expect(analytics).toContain("if (!config) return");
+    expect(analytics).toContain("opt_in_capturing");
+    expect(analytics).toContain("opt_out_capturing");
+    expect(analytics).not.toContain("started.current");
     expect(Object.values(POSTHOG_EVENTS)).toEqual([
       "view_book_section",
       "click_book_cta",

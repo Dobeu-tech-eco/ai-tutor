@@ -1,8 +1,25 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { BOOKING_CONFIRMED_EVENT, posthogClientConfig, type PostHogClientConfig } from "@/lib/posthog";
 
 /** Payment Link this preview confirms. Not a secret. */
 export const SESSION_PAYMENT_LINK_ID = "plink_1UhkBmE3mTl1yIUc3vY9hsbF";
+
+/** UUID v5 namespace for booking_confirmed. Not a secret. */
+const BOOKING_UUID_NAMESPACE = "8f1c2a4e-7b3d-4e91-a6c0-4d2e8b7f1a30";
+
+/**
+ * PostHog drops a capture whose uuid is not a UUID. The same Stripe event id
+ * always maps to the same UUID, so a webhook retry still dedupes.
+ */
+export function stripeEventUuid(eventId: string): string {
+  const namespace = Buffer.from(BOOKING_UUID_NAMESPACE.replace(/-/g, ""), "hex");
+  const hash = createHash("sha1").update(namespace).update(eventId, "utf8").digest();
+  const bytes = Buffer.from(hash.subarray(0, 16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x50;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 const TOLERANCE_SEC = 300;
 
@@ -90,17 +107,18 @@ export function bookingConfirmedCapture(
   config: PostHogClientConfig,
   confirmed: BookingConfirmed,
 ): BookingConfirmedCapture {
+  const dedupeId = stripeEventUuid(confirmed.eventId);
   return {
     api_key: config.key,
     event: BOOKING_CONFIRMED_EVENT,
     distinct_id: confirmed.sessionId,
-    uuid: confirmed.eventId,
+    uuid: dedupeId,
     timestamp: confirmed.timestamp,
     properties: {
       session_id: confirmed.sessionId,
       amount: confirmed.amount,
       timestamp: confirmed.timestamp,
-      $insert_id: confirmed.eventId,
+      $insert_id: dedupeId,
     },
   };
 }

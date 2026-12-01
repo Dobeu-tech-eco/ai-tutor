@@ -11,13 +11,18 @@ import {
 
 type Capturer = { capture: (event: PostHogEventName) => void };
 
-function watchOnce(posthog: Capturer, el: Element | null, event: PostHogEventName, observers: IntersectionObserver[]) {
-  if (!el) return;
-  let seen = false;
+function watchOnce(
+  posthog: Capturer,
+  el: Element | null,
+  event: PostHogEventName,
+  seen: Set<PostHogEventName>,
+  observers: IntersectionObserver[],
+) {
+  if (!el || seen.has(event)) return;
   const observer = new IntersectionObserver(
     (entries) => {
-      if (seen || !entries.some((entry) => entry.isIntersecting)) return;
-      seen = true;
+      if (seen.has(event) || !entries.some((entry) => entry.isIntersecting)) return;
+      seen.add(event);
       posthog.capture(event);
       observer.disconnect();
     },
@@ -33,7 +38,9 @@ function watchOnce(posthog: Capturer, el: Element | null, event: PostHogEventNam
  */
 export function Analytics() {
   const { consent } = useCookieConsent();
-  const started = useRef(false);
+  const seenViews = useRef(new Set<PostHogEventName>());
+  const generation = useRef(0);
+  const armed = useRef(false);
 
   useEffect(() => {
     const config = posthogClientConfig({
@@ -42,22 +49,13 @@ export function Analytics() {
     });
     if (!config) return;
 
-    if (!consent.analytics) {
-      if (!started.current) return;
-      void import("posthog-js").then(({ default: posthog }) => {
-        if (posthog.__loaded) posthog.opt_out_capturing();
-      });
-      return;
-    }
-
-    if (started.current) return;
-    started.current = true;
-
+    const token = ++generation.current;
     const observers: IntersectionObserver[] = [];
     const onClick = (event: MouseEvent) => {
       const el = (event.target as Element | null)?.closest("a,button");
       if (!el) return;
       void import("posthog-js").then(({ default: posthog }) => {
+        if (generation.current !== token) return;
         if (el.getAttribute("data-analytics") === "pay_link") {
           if (event.defaultPrevented) return;
           posthog.capture(POSTHOG_EVENTS.click_pay_link);
@@ -70,19 +68,35 @@ export function Analytics() {
       });
     };
 
-    void import("posthog-js").then(({ default: posthog }) => {
-      posthog.init(config.key, {
-        api_host: config.host,
-        disable_session_recording: POSTHOG_INIT.disable_session_recording,
-        session_recording: { maskAllInputs: POSTHOG_INIT.mask_all_inputs },
-        autocapture: false,
-        capture_pageview: false,
-        capture_pageleave: false,
-      });
-      posthog.opt_in_capturing();
+    if (!consent.analytics) {
+      if (armed.current) {
+        void import("posthog-js").then(({ default: posthog }) => {
+          if (generation.current !== token) return;
+          if (posthog.__loaded) posthog.opt_out_capturing();
+        });
+      }
+      return () => {
+        for (const item of observers) item.disconnect();
+        document.removeEventListener("click", onClick);
+      };
+    }
 
-      watchOnce(posthog, document.getElementById("book"), POSTHOG_EVENTS.view_book_section, observers);
-      watchOnce(posthog, document.querySelector("[data-final-cta]"), POSTHOG_EVENTS.view_final_cta, observers);
+    armed.current = true;
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (generation.current !== token) return;
+      if (!posthog.__loaded) {
+        posthog.init(config.key, {
+          api_host: config.host,
+          disable_session_recording: POSTHOG_INIT.disable_session_recording,
+          session_recording: { maskAllInputs: POSTHOG_INIT.mask_all_inputs },
+          autocapture: false,
+          capture_pageview: false,
+          capture_pageleave: false,
+        });
+      }
+      posthog.opt_in_capturing();
+      watchOnce(posthog, document.getElementById("book"), POSTHOG_EVENTS.view_book_section, seenViews.current, observers);
+      watchOnce(posthog, document.querySelector("[data-final-cta]"), POSTHOG_EVENTS.view_final_cta, seenViews.current, observers);
       document.addEventListener("click", onClick);
     });
 
