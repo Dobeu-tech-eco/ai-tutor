@@ -180,6 +180,14 @@ body:has(.lp) {
   padding-bottom: 72px;
 }
 .lp .hero-copy { display: grid; gap: 24px; align-content: center; }
+.lp .hero-rest { display: grid; gap: 24px; align-content: center; }
+@media (max-width: 959px) {
+  .lp .hero-stick h1 {
+    width: calc(100% + 2 * var(--gutter) - 24px);
+    max-width: none;
+    margin-inline: calc(12px - var(--gutter));
+  }
+}
 .lp .hero-note { font-size: 15px; color: var(--ink-72); max-width: 30rem; }
 @media (min-width: 960px) {
   .lp .hero-track { height: 185vh; }
@@ -189,10 +197,17 @@ body:has(.lp) {
     min-height: 100vh;
     min-height: 100svh;
     grid-template-columns: 1.08fr 0.92fr;
+    align-content: center;
     align-items: center;
+    column-gap: 48px;
+    row-gap: 24px;
     padding-top: 0;
     padding-bottom: 0;
   }
+  .lp .hero-copy { display: contents; }
+  .lp .hero-stick h1 { grid-column: 1 / -1; max-width: none; }
+  .lp .hero-rest { grid-column: 1; }
+  .lp .hero-visual { grid-column: 2; }
 }
 .lp .flow {
   position: relative;

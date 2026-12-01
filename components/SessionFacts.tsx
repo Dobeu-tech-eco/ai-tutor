@@ -7,7 +7,7 @@ const FACTS = [
   {
     term: "Cancelling and rescheduling",
     detail:
-      "Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours' notice. If we cancel, you get a full refund.",
+      "Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours' notice. If we cancel, you get a full refund. If you cancel with less than 24 hours' notice, or don't show up, the fee isn't refunded.",
   },
   {
     term: "Your accounts",

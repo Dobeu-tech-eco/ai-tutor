@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import BookingForm from "@/components/BookingForm";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import HowItWorks from "@/components/HowItWorks";
 import SessionFacts from "@/components/SessionFacts";
 import { SESSION_CONTACT_EMAIL } from "@/lib/contact";
 
@@ -28,15 +29,19 @@ describe("landing copy", () => {
       "We'll contact you within 2 business days of payment to set a time. If we can't schedule within 30 days, you get a full refund.",
     );
     expect(text).toContain(
-      "Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours' notice. If we cancel, you get a full refund.",
+      "Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours' notice. If we cancel, you get a full refund. If you cancel with less than 24 hours' notice, or don't show up, the fee isn't refunded.",
     );
     expect(text).toContain("Don't share passwords; use screen share instead.");
   });
 
   it("keeps one hero CTA and does not animate the H1", () => {
     const hero = source("components/Hero.tsx");
-    expect(hero).toContain("Set up AI on the tools you already use.");
-    expect(hero).toContain("In one session.");
+    expect(hero).toContain("Start setting up AI on the tools you already use, in one session.");
+    expect(hero).not.toContain("Set up AI on the tools you already use.");
+    expect(textOf(createElement(HowItWorks))).toContain("What we set up and next steps.");
+    expect(source("components/HowItWorks.tsx")).not.toContain("a short playbook");
+    expect(source("app/layout.tsx")).not.toContain("Set up AI on the tools you already use.");
+    expect(source("app/landing.css")).toContain("font-size: clamp(38px, 6.2vw, 68px);");
     expect(hero).not.toContain("anim-rise");
     expect(hero).not.toContain("$249");
     const cta = source("components/BookCta.tsx");

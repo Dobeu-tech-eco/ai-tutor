@@ -12,7 +12,7 @@ const STEPS = [
   {
     when: "After",
     title: "You leave with what we set up",
-    body: "What we set up, a short playbook, and next steps.",
+    body: "What we set up and next steps.",
   },
 ] as const;
 
