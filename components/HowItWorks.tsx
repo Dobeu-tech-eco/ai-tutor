@@ -52,36 +52,6 @@ const STEPS = [
   },
 ];
 
-/* ─── AI tools marquee ─── */
-const TOOLS_ROW_1 = [
-  { name: "Claude",      mono: "Cl",  color: "#CC785C", fs: 15 },
-  { name: "ChatGPT",     mono: "GP",  color: "#19C37D", fs: 13 },
-  { name: "Grok",        mono: "Gk",  color: "#1DA1F2", fs: 15 },
-  { name: "Perplexity",  mono: "Px",  color: "#20B2AA", fs: 13 },
-  { name: "Gemini",      mono: "Gm",  color: "#4285F4", fs: 14 },
-  { name: "Cursor",      mono: "Cu",  color: "#6B5CE7", fs: 15 },
-  { name: "Notion AI",   mono: "No",  color: "#2D2D3A", fs: 14 },
-  { name: "Zapier",      mono: "Za",  color: "#FF4A00", fs: 14 },
-  { name: "Make",        mono: "Mk",  color: "#7B61FF", fs: 14 },
-  { name: "n8n",         mono: "n8",  color: "#EA4B71", fs: 13 },
-  { name: "Midjourney",  mono: "Mj",  color: "#0F0F1F", fs: 14 },
-  { name: "Whisper",     mono: "Wh",  color: "#11A37F", fs: 13 },
-];
-const TOOLS_ROW_2 = [
-  { name: "v0",          mono: "v0",  color: "#000000", fs: 14 },
-  { name: "Bolt",        mono: "Bl",  color: "#F4A261", fs: 15 },
-  { name: "Lovable",     mono: "Lv",  color: "#E74C3C", fs: 14 },
-  { name: "Windsurf",    mono: "Ws",  color: "#0099CC", fs: 13 },
-  { name: "Replit AI",   mono: "Re",  color: "#F26207", fs: 13 },
-  { name: "Copilot",     mono: "Co",  color: "#2563EB", fs: 13 },
-  { name: "Otter.ai",    mono: "Ot",  color: "#463BCC", fs: 13 },
-  { name: "ElevenLabs",  mono: "EL",  color: "#1A1A2E", fs: 13 },
-  { name: "Suno",        mono: "Su",  color: "#7B2D8B", fs: 14 },
-  { name: "Runway",      mono: "Rw",  color: "#000000", fs: 14 },
-  { name: "Phind",       mono: "Ph",  color: "#3B82F6", fs: 14 },
-  { name: "You.com",     mono: "Yu",  color: "#4A3FA8", fs: 14 },
-];
-
 /* ─── What we cover ─── */
 const CAPABILITIES = [
   {
@@ -126,49 +96,6 @@ const CLAUDE_CODE_FEATURES = [
   { icon: FileText, term: "Context windows",   desc: "Learn to manage context like a pro: what to keep, what to prune, when to compact." },
 ];
 
-/* ─── Tool pill component ─── */
-function ToolPill({ name, mono, color, fs }: { name: string; mono: string; color: string; fs: number }) {
-  return (
-    <div
-      style={{
-        flexShrink: 0,
-        display: "flex",
-        alignItems: "center",
-        gap: 11,
-        background: "var(--bg-secondary)",
-        border: "1px solid var(--border-default)",
-        borderRadius: 16,
-        padding: "11px 18px 11px 12px",
-        boxShadow: "var(--shadow-sm)",
-      }}
-    >
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={{ flexShrink: 0 }}>
-        <rect width="40" height="40" rx="12" fill={color} />
-        <text
-          x="20"
-          y="26"
-          textAnchor="middle"
-          fontFamily="Nunito,sans-serif"
-          fontWeight="800"
-          fontSize={fs}
-          fill="#fff"
-        >
-          {mono}
-        </text>
-      </svg>
-      <span
-        style={{
-          font: "700 15px var(--font-sans,Nunito,sans-serif)",
-          color: "var(--fg-heading)",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {name}
-      </span>
-    </div>
-  );
-}
-
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
     <span className="ds-eyebrow">
@@ -182,9 +109,6 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
   const OverlapStory = process.env.NEXT_PUBLIC_TUTOR_OVERLAP === "1" && showOverlap
     ? (await import("@/components/overlap/OverlapStory")).default
     : null;
-  const toolsRow1Double = [...TOOLS_ROW_1, ...TOOLS_ROW_1];
-  const toolsRow2Double = [...TOOLS_ROW_2, ...TOOLS_ROW_2];
-
   return (
     <>
       {/* ══ COMPARISON ══ */}
@@ -250,7 +174,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                   color: "var(--fg-reject)",
                   font: "800 13px/1 var(--font-sans,Nunito,sans-serif)",
                   letterSpacing: "0.04em",
-                  textTransform: "uppercase",
+                  textTransform: "none",
                 }}
               >
                 <XCircle aria-hidden="true" style={{ width: 18, height: 18 }} />
@@ -312,7 +236,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                   color: "#fff",
                   font: "800 11px/1 var(--font-sans,Nunito,sans-serif)",
                   letterSpacing: "0.06em",
-                  textTransform: "uppercase",
+                  textTransform: "none",
                   padding: "6px 11px",
                   borderRadius: "var(--radius-pill)",
                 }}
@@ -327,7 +251,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                   color: "var(--fg-section-label)",
                   font: "800 13px/1 var(--font-sans,Nunito,sans-serif)",
                   letterSpacing: "0.04em",
-                  textTransform: "uppercase",
+                  textTransform: "none",
                 }}
               >
                 <CheckCircle2 aria-hidden="true" style={{ width: 18, height: 18 }} />
@@ -372,7 +296,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
         </div>
       </section>
 
-      {/* ══ AI TOOLS MARQUEE ══ */}
+      {/* ══ TOOLKIT ══ */}
       <section
         style={{
           background: "var(--bg-primary)",
@@ -408,30 +332,6 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* Row 1 — scrolls left */}
-          <div className="marquee-mask">
-            <div
-              className="marquee-left"
-              style={{ display: "flex", gap: 14, width: "max-content" }}
-            >
-              {toolsRow1Double.map((t, i) => (
-                <ToolPill key={`r1-${i}`} {...t} />
-              ))}
-            </div>
-          </div>
-          {/* Row 2 — scrolls right */}
-          <div className="marquee-mask">
-            <div
-              className="marquee-right"
-              style={{ display: "flex", gap: 14, width: "max-content" }}
-            >
-              {toolsRow2Double.map((t, i) => (
-                <ToolPill key={`r2-${i}`} {...t} />
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* ══ HOW IT WORKS STEPS ══ */}
@@ -499,7 +399,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                   </span>
                   <s.icon
                     aria-hidden="true"
-                    style={{ width: 22, height: 22, color: "var(--brand-amber-warm)" }}
+                    style={{ width: 22, height: 22, color: "var(--fg-heading)" }}
                   />
                 </div>
                 <h3
@@ -580,7 +480,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
                     height: 52,
                     borderRadius: 14,
                     background: "var(--bg-tint-amber)",
-                    color: "var(--brand-amber-warm)",
+                    color: "var(--fg-heading)",
                   }}
                 >
                   <c.icon aria-hidden="true" style={{ width: 25, height: 25 }} />
@@ -646,7 +546,7 @@ export default async function HowItWorks({ showOverlap = false }: { showOverlap?
               style={{
                 font: "700 12px/1 var(--font-mono,JetBrains Mono,monospace)",
                 letterSpacing: "0.08em",
-                textTransform: "uppercase",
+                textTransform: "none",
                 color: "#F4A261",
               }}
             >

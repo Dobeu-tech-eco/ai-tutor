@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn with Dobeu — one session</title>
+  <link rel="icon" href="../shared/mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <script src="../shared/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#book">Skip to booking</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="home.html">
+        <img class="mark" src="../shared/mark.svg" alt="" width="28" height="28" />
+        Learn with Dobeu
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="optional" href="#how">How it works</a>
+        <a class="btn" href="#book">Request a session</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="reveal">
+          <h1 id="hero-title">Learn with Dobeu, <span class="sig">one session.</span></h1>
+          <p class="lede">We set up AI on the tools you already use. You leave with a working setup, not a list of apps to try later.</p>
+          <div class="cta-row">
+            <div class="cta-stack">
+              <a class="btn" href="#book">Request a session</a>
+              <p class="micro" data-fee="hero">We'll reply within a day with a proposed time. No payment is taken when you request a session.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">One sitting. Your tools. Something running when we stop.</h2>
+        <ul class="steps">
+          <li>
+            <h3>Request a time</h3>
+            <p>A short form — your name, email, and the job you’d like help with. We’ll reply within a day with a proposed time. No payment is taken when you request a session.</p>
+          </li>
+          <li>
+            <h3>We work in your stack</h3>
+            <p>Mail, notes, docs, or whatever you already live in. The point is a setup you can keep using on Monday, not a tour of tools you don’t have.</p>
+          </li>
+          <li>
+            <h3>You leave with it running</h3>
+            <p>A working flow for the job you brought, and a clear way to keep going on your own.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" id="book" aria-labelledby="book-title" tabindex="-1">
+      <div class="wrap">
+        <div id="book-request">
+        <h2 id="book-title">Request a session</h2>
+        <p class="lede" data-fee="book">Tell us a little about your work. We'll reply within a day with a proposed time. No payment is taken when you request a session.</p>
+
+        <form id="book-form" class="form" action="#book" method="post" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+            <p class="err" id="name-err">Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+            <p class="err" id="email-err">Enter a valid email so we can propose a time.</p>
+          </div>
+          <div class="field">
+            <label for="work">What would you like AI to do for you?</label>
+            <textarea id="work" name="work" required placeholder="A weekly research digest, a cleaner inbox, a first draft that sounds like you…"></textarea>
+            <p class="err" id="work-err">Tell us a little about the work — a sentence is enough.</p>
+          </div>
+          <button class="btn" type="submit">Request a session</button>
+          <p class="micro" style="max-width:36ch">We’ll only use this to reply about your session. No payment is taken on this form.</p>
+        </form>
+        </div>
+
+        <div id="book-success" class="success" hidden tabindex="-1">
+          <p class="lead-in">Request received.</p>
+          <h2>We’ve got it.</h2>
+          <p class="lede" data-fee="success" style="font-size:1.1rem">Jeremy will reach out within a day with a proposed time. Check your inbox — sometimes it lands in spam.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Dobeu. Draft only — not published.</p>
+      <p><a href="../dobeu-net/home.html">dobeu.net</a> · <a href="https://dobeu.net/privacy">Privacy</a></p>
+    </div>
+  </footer>
+  <script src="../shared/draft.js"></script>
+</body>
+</html>

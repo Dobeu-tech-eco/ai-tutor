@@ -65,6 +65,12 @@ export default function Navbar() {
 
   /* A saved choice wins. Nothing is written until the visitor picks one. */
   useEffect(() => {
+    const preview = new URLSearchParams(window.location.search).get("theme");
+    if (preview === "light" || preview === "dark") {
+      setTheme(preview);
+      document.documentElement.setAttribute("data-mode", preview);
+      return;
+    }
     let choice: ThemeChoice = DEFAULT_THEME;
     try {
       const saved = readStoredTheme(localStorage.getItem(THEME_STORAGE_KEY));
@@ -98,7 +104,8 @@ export default function Navbar() {
 
   /* Scroll shadow */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -107,9 +114,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* 4px amber accent bar */}
-      <div aria-hidden="true" style={{ height: 4, background: "var(--brand-amber-warm)" }} />
-
       <header
         style={{
           position: "sticky",
@@ -121,16 +125,11 @@ export default function Navbar() {
           justifyContent: "space-between",
           gap: 16,
           padding: "0 clamp(18px,5vw,80px)",
-          background: scrolled
-            ? "var(--bg-primary)"
-            : "color-mix(in srgb, var(--bg-primary) 72%, transparent)",
-          backdropFilter: scrolled ? "none" : "blur(20px) saturate(1.6)",
-          WebkitBackdropFilter: scrolled ? "none" : "blur(20px) saturate(1.6)",
+          background: "var(--bg-primary)",
           borderBottom: scrolled
             ? "1px solid var(--border-default)"
             : "1px solid transparent",
-          boxShadow: scrolled ? "var(--shadow-sm)" : "none",
-          transition: "box-shadow 0.2s, border-color 0.2s",
+          transition: "border-color 190ms cubic-bezier(0.2, 0, 0, 1)",
         }}
       >
         {/* Logo */}
@@ -147,7 +146,7 @@ export default function Navbar() {
             }}
           >
             <span style={{ color: "var(--fg-wordmark)" }}>Learn with </span>
-            <span style={{ color: "var(--brand-amber-warm)" }}>Dobeu</span>
+            <span style={{ color: "var(--fg-wordmark)" }}>Dobeu</span>
           </span>
         </a>
 
@@ -173,7 +172,7 @@ export default function Navbar() {
                 (e.currentTarget as HTMLAnchorElement).style.color =
                   "var(--brand-indigo-primary)";
                 (e.currentTarget as HTMLAnchorElement).style.borderBottomColor =
-                  "var(--brand-amber-warm)";
+                  "var(--action)";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLAnchorElement).style.color =
@@ -208,7 +207,7 @@ export default function Navbar() {
                   onClick={() => chooseTheme(value)}
                   aria-label={`${label} theme`}
                   title={label}
-                  className="inline-flex items-center justify-center w-[30px] h-[28px] rounded-pill cursor-pointer border-none transition-all"
+                  className="inline-flex items-center justify-center w-[30px] h-[28px] rounded-pill cursor-pointer border-none transition-colors"
                   style={{
                     background: active ? "var(--bg-primary)" : "transparent",
                     color: active
@@ -238,7 +237,7 @@ export default function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border cursor-pointer"
             style={{
               background: "var(--bg-secondary)",
               borderColor: "var(--border-default)",
@@ -280,7 +279,7 @@ export default function Navbar() {
               style={{
                 font: "700 16px var(--font-sans,Nunito,sans-serif)",
                 color: "var(--fg-heading)",
-                padding: "12px 4px",
+                padding: "14px 4px",
                 borderBottom: "1px solid var(--border-subtle)",
                 textDecoration: "none",
                 display: "block",

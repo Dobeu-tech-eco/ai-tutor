@@ -16,6 +16,7 @@
     "@upstash/redis": "^1.38.0",
     "lucide-react": "^1.23.0",
     "next": "14.2.35",
+    "posthog-js": "^1.456.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "resend": "^4.0.0",

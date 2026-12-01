@@ -1,0 +1,3 @@
+# Design-only proposal. Do not apply upstream from this folder without a CTO review.
+# Generated 1 Dec 2026 against new-dobeu-net @ 4aca37b and ai-tutor @ 39c3c1b.
+
