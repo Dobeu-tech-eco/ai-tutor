@@ -134,24 +134,38 @@ describe("booking_confirmed payload", () => {
 });
 
 describe("POST /api/stripe/webhook", () => {
-  it("returns 200 and does not call PostHog when the secret or the key is missing", async () => {
+  it("returns 200 and does not call PostHog when the key is missing", async () => {
     const calls: string[] = [];
     const fetchImpl = async (input: RequestInfo | URL) => {
       calls.push(String(input));
       return new Response(null, { status: 200 });
     };
-    const missingSecret = await handleStripeWebhook(signedRequest(fixtureEvent), {
-      ...posthogEnv,
-      secret: "",
-      fetchImpl,
-    });
     const missingKey = await handleStripeWebhook(signedRequest(fixtureEvent), {
       secret: FIXTURE_SECRET,
       posthogHost: posthogEnv.posthogHost,
       fetchImpl,
     });
-    expect(missingSecret.status).toBe(200);
     expect(missingKey.status).toBe(200);
+    expect(calls).toEqual([]);
+  });
+
+  it("returns 503 and does not call PostHog when the webhook secret is unset or empty", async () => {
+    const calls: string[] = [];
+    const fetchImpl = async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(null, { status: 200 });
+    };
+    const unset = await handleStripeWebhook(signedRequest(fixtureEvent), {
+      ...posthogEnv,
+      fetchImpl,
+    });
+    const empty = await handleStripeWebhook(signedRequest(fixtureEvent), {
+      ...posthogEnv,
+      secret: "",
+      fetchImpl,
+    });
+    expect(unset.status).toBe(503);
+    expect(empty.status).toBe(503);
     expect(calls).toEqual([]);
   });
 
