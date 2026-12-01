@@ -87,4 +87,11 @@ describe("landing copy", () => {
     const bundled = source("next.config.mjs");
     expect(bundled).not.toMatch(/cdn|unpkg|jsdelivr|fonts\.googleapis/);
   });
+
+  it("sends click_pay_link to the document listener Analytics registers", () => {
+    const track = source("lib/analytics.ts");
+    expect(track).toContain('document.dispatchEvent(new CustomEvent("lp:track"');
+    expect(track).not.toContain("window.dispatchEvent");
+    expect(source("components/Analytics.tsx")).toContain('document.addEventListener("lp:track", onTrack)');
+  });
 });

@@ -7,8 +7,8 @@ export type TrackProps = Record<string, string>;
  * and analytics consent is on. Otherwise this is a no-op.
  */
 export function track(name: PostHogEventName, props?: TrackProps) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("lp:track", { detail: { name, props } }));
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(new CustomEvent("lp:track", { detail: { name, props } }));
 }
 
 export { POSTHOG_EVENTS };
