@@ -1,0 +1,36 @@
+const FACTS = [
+  {
+    term: "Scheduling",
+    detail:
+      "We'll contact you within 2 business days of payment to set a time. If we can't schedule within 30 days, you get a full refund.",
+  },
+  {
+    term: "Cancelling and rescheduling",
+    detail:
+      "Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours' notice. If we cancel, you get a full refund.",
+  },
+  {
+    term: "Your accounts",
+    detail: "Don't share passwords; use screen share instead.",
+  },
+] as const;
+
+export default function SessionFacts() {
+  return (
+    <section className="band" aria-labelledby="terms-h">
+      <div className="wrap split">
+        <div className="band-head rv">
+          <h2 id="terms-h">Before you book</h2>
+        </div>
+        <dl className="facts">
+          {FACTS.map((fact) => (
+            <div className="rv" key={fact.term}>
+              <dt>{fact.term}</dt>
+              <dd>{fact.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}

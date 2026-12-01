@@ -6,24 +6,30 @@ const FILES = [
   "components/Hero.tsx",
   "components/WhoItsFor.tsx",
   "components/HowItWorks.tsx",
-  "components/overlap/OverlapStory.tsx",
+  "components/SessionFacts.tsx",
 ];
 
-const CLAIMS = [
+const HEADINGS = [
+  "Help with the admin that eats your week",
+  "A closer look at the tools you already pay for",
+  "Workflows built around your tools",
+] as const;
+
+const BODIES = [
   "We start with the drafting, research and admin that eat your week, and aim to hand some of it off from the first session.",
   "Where it makes sense, we look for subscriptions and manual steps an AI workflow could replace, so you can judge the cost difference yourself.",
-  "Hand off repetitive drafting, research and follow-ups.",
+  "A well set-up workflow is easier to improve as you use it and as tools get better.",
+  "Our goal for session one: at least one AI workflow set up on your real tools.",
+] as const;
+
+const FORBIDDEN = [
   "Fewer hours on admin",
   "Leaner tool costs",
-  "A setup built around your tools and work, so it's easier to keep using.",
-  "A proper setup is easier to keep using.",
-  "Our goal for session one: at least one AI workflow set up on your real tools.",
-  "Three steps. One session. A real workflow set up.",
-  "You leave with what we set up, a short playbook, and next steps.",
-  "A well set-up workflow is easier to improve as you use it and as tools get better.",
-  "Practical skills you can keep using.",
-  "You leave with a workflow set up on your own tools",
   "Workflows you can build on",
+  "Practical skills you can keep using.",
+  "Hand off repetitive drafting, research and follow-ups.",
+  "audit-ready",
+  "Baldor",
 ] as const;
 
 function sources() {
@@ -32,17 +38,18 @@ function sources() {
     .replaceAll("&apos;", "'");
 }
 
-describe("Legal item 17 replacement copy", () => {
+describe("CLO goal-language headings", () => {
   const text = sources();
 
-  it.each(CLAIMS)("includes the replacement %j", (claim) => {
-    expect(text).toContain(claim);
+  it.each(HEADINGS)("includes the heading %j", (heading) => {
+    expect(text).toContain(heading);
   });
 
-  it("keeps each repeated replacement everywhere it was required", () => {
-    const count = (needle: string) => text.split(needle).length - 1;
-    expect(count("Fewer hours on admin")).toBe(3);
-    expect(count("Leaner tool costs")).toBe(3);
-    expect(count("Practical skills you can keep using.")).toBe(3);
+  it.each(BODIES)("includes the hedged line %j", (line) => {
+    expect(text).toContain(line);
+  });
+
+  it.each(FORBIDDEN)("does not promise %j", (claim) => {
+    expect(text).not.toContain(claim);
   });
 });

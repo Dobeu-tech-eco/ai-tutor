@@ -155,7 +155,7 @@ describe("booking form legal notice", () => {
     );
     const formEnd = html.indexOf("</form>");
     expect(html.indexOf('href="https://dobeu.net/privacy"')).toBeGreaterThan(formEnd);
-    const buttonAt = html.indexOf(">Request a session<");
+    const buttonAt = html.indexOf(">Continue to payment<");
     const ageAt = html.indexOf("You must be 18 or older. We do not knowingly collect information from children.");
     expect(buttonAt).toBeGreaterThan(-1);
     expect(ageAt).toBeGreaterThan(buttonAt);
