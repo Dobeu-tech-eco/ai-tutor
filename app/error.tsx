@@ -32,9 +32,9 @@ export default function GlobalError({
         style={{
           fontSize: 12,
           fontWeight: 800,
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          color: "var(--brand-amber-warm)",
+          letterSpacing: "0",
+          textTransform: "none",
+          color: "var(--fg-muted)",
         }}
       >
         Something went wrong

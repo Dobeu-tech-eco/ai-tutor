@@ -1,3 +1,5 @@
+import { connectSrc } from "./lib/csp-connect.mjs";
+
 /** @type {import('next').NextConfig} */
 const csp = [
   "default-src 'self'",
@@ -7,7 +9,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src ${connectSrc(process.env.NEXT_PUBLIC_POSTHOG_HOST)}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

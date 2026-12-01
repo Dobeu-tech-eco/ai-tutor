@@ -162,7 +162,7 @@ export default function WhoItsFor() {
                     borderRadius: "var(--radius-pill)",
                     padding: "6px 12px",
                     font: "700 12px/1 var(--font-sans,Nunito,sans-serif)",
-                    color: "var(--brand-amber-warm)",
+                    color: "var(--fg-heading)",
                     letterSpacing: "0.01em",
                     alignSelf: "flex-start",
                   }}
@@ -233,7 +233,7 @@ export default function WhoItsFor() {
                     height: 56,
                     borderRadius: 16,
                     background: "var(--bg-tint-amber)",
-                    color: "var(--brand-amber-warm)",
+                    color: "var(--fg-heading)",
                   }}
                 >
                   <v.icon aria-hidden="true" style={{ width: 26, height: 26 }} />

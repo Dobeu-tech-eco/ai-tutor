@@ -3,6 +3,6 @@ import type { MetadataRoute } from "next";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-    sitemap: "https://dobeu.tech/sitemap.xml",
+    sitemap: "https://tutor.dobeu.net/sitemap.xml",
   };
 }

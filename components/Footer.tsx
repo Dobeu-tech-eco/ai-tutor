@@ -13,8 +13,8 @@ const LINKS = {
     { label: "dobeu.app",    href: "https://dobeu.app" },
   ],
   legal: [
-    { label: "Privacy policy", href: "/privacy" },
-    { label: "Terms of use",   href: "/terms" },
+    { label: "Privacy", href: "https://dobeu.net/privacy" },
+    { label: "Terms", href: "https://dobeu.net/session-terms" },
   ],
 };
 
@@ -61,9 +61,9 @@ function FooterCol({
       <p
         style={{
           font: "800 12px/1 var(--font-sans,Nunito,sans-serif)",
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          color: "var(--brand-amber-warm)",
+          letterSpacing: "0",
+          textTransform: "none",
+          color: "var(--fg-muted)",
           margin: 0,
         }}
       >
@@ -142,7 +142,7 @@ export default function Footer() {
                 }}
               >
                 <span style={{ color: "var(--fg-wordmark)" }}>Learn with </span>
-                <span style={{ color: "var(--brand-amber-warm)" }}>Dobeu</span>
+                <span style={{ color: "var(--fg-wordmark)" }}>Dobeu</span>
               </span>
             </a>
             <p
@@ -191,7 +191,9 @@ export default function Footer() {
               margin: 0,
             }}
           >
-            Built on the Dobeu Design System
+            <button type="button" className="cookie-text-btn" onClick={() => window.openCookiePreferences?.()}>
+              Cookie preferences
+            </button>
           </p>
         </div>
       </div>

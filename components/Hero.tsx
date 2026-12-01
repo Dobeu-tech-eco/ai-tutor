@@ -1,110 +1,11 @@
 import { ArrowRight, RotateCcw, Clock, TrendingDown, Repeat } from "lucide-react";
+import { sessionFeeCopy } from "@/lib/session-price";
 
 const DIVIDENDS = [
   { icon: Clock,        label: "Fewer hours on admin" },
   { icon: TrendingDown, label: "Leaner tool costs" },
   { icon: Repeat,       label: "Workflows that stick" },
 ];
-
-function DobeuHeroMark() {
-  return (
-    <div
-      className="anim-pop-0"
-      style={{ position: "relative", width: 140, height: 140, display: "flex", alignItems: "center", justifyContent: "center" }}
-    >
-      {/* Outer orbit ring — amber dot */}
-      <div
-        aria-hidden="true"
-        className="anim-orbit-1"
-        style={{ position: "absolute", inset: 0 }}
-      >
-        <span
-          style={{
-            position: "absolute",
-            top: -2,
-            left: "50%",
-            width: 12,
-            height: 12,
-            marginLeft: -6,
-            borderRadius: "50%",
-            background: "var(--brand-amber-warm)",
-            boxShadow: "0 0 12px var(--brand-amber-warm)",
-          }}
-        />
-      </div>
-      {/* Inner orbit ring — indigo dot */}
-      <div
-        aria-hidden="true"
-        className="anim-orbit-2"
-        style={{ position: "absolute", inset: 14 }}
-      >
-        <span
-          style={{
-            position: "absolute",
-            bottom: -1,
-            left: "50%",
-            width: 8,
-            height: 8,
-            marginLeft: -4,
-            borderRadius: "50%",
-            background: "var(--brand-indigo-primary)",
-            opacity: 0.7,
-          }}
-        />
-      </div>
-      {/* Logo with drift */}
-      <div className="anim-drift">
-        <svg
-          width="118"
-          height="118"
-          viewBox="-20 -12 520 520"
-          aria-label="dobeu symbol"
-          style={{
-            display: "block",
-            filter: "drop-shadow(0 18px 44px rgba(107,92,231,0.30))",
-          }}
-        >
-          <defs>
-            <mask id="hm-a">
-              <rect x="-50" y="-50" width="620" height="620" fill="#fff" />
-              <circle cx="315" cy="235" r="78" fill="#000" />
-            </mask>
-            <mask id="hm-c1">
-              <rect x="-50" y="-50" width="620" height="620" fill="#fff" />
-              <circle cx="175" cy="248" r="122" fill="#000" />
-            </mask>
-            <mask id="hm-c1a">
-              <rect x="-50" y="-50" width="620" height="620" fill="#fff" />
-              <circle cx="175" cy="248" r="122" fill="#000" />
-              <circle cx="315" cy="235" r="78" fill="#000" />
-            </mask>
-          </defs>
-          <circle
-            cx="322" cy="258" r="105"
-            fill="#4A3FA8"
-            mask="url(#hm-c1a)"
-            className="anim-pop-2"
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          />
-          <circle
-            cx="175" cy="248" r="122"
-            fill="#6B5CE7"
-            mask="url(#hm-a)"
-            className="anim-pop-1"
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          />
-          <circle
-            cx="315" cy="235" r="78"
-            fill="#F4A261"
-            mask="url(#hm-c1)"
-            className="anim-pop-3"
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          />
-        </svg>
-      </div>
-    </div>
-  );
-}
 
 export default function Hero() {
   return (
@@ -122,12 +23,6 @@ export default function Hero() {
         overflow: "hidden",
       }}
     >
-      {/* Ambient glow blobs */}
-      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0 }}>
-        <div className="hero-glow-1" />
-        <div className="hero-glow-2" />
-      </div>
-
       {/* Content */}
       <div
         style={{
@@ -138,9 +33,6 @@ export default function Hero() {
           alignItems: "center",
         }}
       >
-        {/* Animated mark */}
-        <DobeuHeroMark />
-
         {/* Badge */}
         <div
           className="anim-rise-1"
@@ -153,8 +45,8 @@ export default function Hero() {
             border: "1px solid var(--border-default)",
             color: "var(--fg-heading)",
             font: "800 12px/1 var(--font-sans,Nunito,sans-serif)",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
+            letterSpacing: "0",
+            textTransform: "none",
             padding: "8px 14px",
             borderRadius: "var(--radius-pill)",
           }}
@@ -256,7 +148,7 @@ export default function Hero() {
               className="max-w-xs text-sm leading-5"
               style={{ color: "var(--fg-body)" }}
             >
-              We&apos;ll reply within a day with the session fee. No payment is taken when you request a session.
+              {sessionFeeCopy("hero")}
             </p>
           </div>
           <a
@@ -298,7 +190,7 @@ export default function Hero() {
             >
               <Icon
                 aria-hidden="true"
-                style={{ width: 17, height: 17, color: "var(--brand-amber-warm)", flexShrink: 0 }}
+                style={{ width: 17, height: 17, color: "var(--action)", flexShrink: 0 }}
               />
               {label}
             </span>
@@ -323,8 +215,8 @@ export default function Hero() {
         <span
           style={{
             font: "700 11px var(--font-sans,Nunito,sans-serif)",
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
+            letterSpacing: "0",
+            textTransform: "none",
           }}
         >
           See how

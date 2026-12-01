@@ -35,4 +35,4 @@ export function resolveColorMode(choice: ThemeChoice, prefersDark: boolean): Col
  * Runs before first paint. Sets data-mode from a saved choice, or from
  * prefers-color-scheme when nothing valid is stored.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var saved=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;var mode=(saved==="light"||saved==="dark")?saved:(prefersDark?"dark":"light");document.documentElement.setAttribute("data-mode",mode);}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var q=null;try{q=new URLSearchParams(location.search).get("theme");}catch(e){}var saved=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;var mode=(q==="light"||q==="dark")?q:((saved==="light"||saved==="dark")?saved:(prefersDark?"dark":"light"));document.documentElement.setAttribute("data-mode",mode);}catch(e){}})();`;

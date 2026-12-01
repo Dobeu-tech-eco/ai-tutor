@@ -1,6 +1,6 @@
 # Dobeu AI Coaching — 1-on-1 help setting up AI
 
-Official repository for **dobeu.tech** — personalized, hands-on 1-on-1 coaching on
+Official repository for **tutor.dobeu.net** — personalized, hands-on 1-on-1 coaching on
 putting AI to work in your business: choosing the right tools, building real
 automations, and learning workflows that stick. Built on the Dobeu Design System v3
 (Nunito, indigo/amber).
@@ -49,8 +49,8 @@ npm run lint       # next lint
 
 ## Deploy
 
-Deploys to **Vercel** (project `ai-tutor`, domain **dobeu.tech**). Set the environment
-variables above in the Vercel project settings.
+Deploys to **Vercel** (project `ai-tutor`, domain **tutor.dobeu.net**). Canonical booking URL is `https://tutor.dobeu.net/#book`. `/book` redirects there. Set the environment
+variables above in the Vercel project settings. Do not set `NEXT_PUBLIC_POSTHOG_KEY` or `NEXT_PUBLIC_POSTHOG_HOST` until the gated follow-up. The public session Payment Link defaults in code; prefer a test-mode link in `NEXT_PUBLIC_SESSION_PAYMENT_LINK` when you have one. Never commit a Stripe secret key.
 
 ## Notes
 

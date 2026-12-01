@@ -5,12 +5,14 @@ import WhoItsFor from "@/components/WhoItsFor";
 import BookingForm from "@/components/BookingForm";
 import Footer from "@/components/Footer";
 import { isTutorOverlapEnabled } from "@/lib/tutor-flags";
+import { sessionFeeCopy } from "@/lib/session-price";
 
 export default function HomePage() {
   return (
     <>
+      <a className="skip-link" href="#book">Skip to booking</a>
       <Navbar />
-      <main>
+      <main id="main">
         <Hero />
         <HowItWorks showOverlap={isTutorOverlapEnabled()} />
         <WhoItsFor />
@@ -50,9 +52,7 @@ export default function HomePage() {
                   maxWidth: "44ch",
                 }}
               >
-                Tell us a little about your work. We&apos;ll reply within a day
-                with the session fee and a proposed time. No payment is taken
-                when you request a session.
+                {sessionFeeCopy("book")}
               </p>
             </div>
             <BookingForm />

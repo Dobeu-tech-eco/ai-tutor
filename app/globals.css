@@ -9,11 +9,18 @@
   --brand-indigo-slate:   #5A4FAB;
   --brand-indigo-deep:    #4A3FA8;
   --brand-amber-warm:     #F4A261;
-  /* AA text-on-dark (same hue, lightened). Do not use these as fills.
-     Wordmark #5A4FAB failed at 2.55:1 (header on #1A1A2E) and 2.24:1 (footer on #242440).
-     Section label #6B5CE7 failed at 3.50:1 on #1A1A2E. */
-  --fg-wordmark:       #8F87C8; /* 4.62:1 on #242440, 5.25:1 on #1A1A2E; need 4.5:1 / 3:1 */
-  --fg-section-label:  #8C81ED; /* 5.26:1 on #1A1A2E, 4.62:1 on #242440; need 4.5:1 */
+  /* Look C. Amber stays a mark color, never type. */
+  --ink: #131221;
+  --canvas: #FFFFFF;
+  --action: #5C50D7;
+  --action-fill: #5C50D7;
+  --action-fg: #FAFAFA;
+  --muted: #60606C;
+  --input-border: #8A8798;
+  --input-border-hover: #6F6C82;
+  --error: #8A241C;
+  --fg-wordmark:       #131221;
+  --fg-section-label:  #5C50D7;
 
   /* Surfaces */
   --brand-cream-soft:     #FFF8F0;
@@ -52,57 +59,71 @@
   --radius-pill: 999px;
 }
 
-/* ─── Dark mode (default) ─── */
+/* ─── Light mode (Look C default) ─── */
 :root,
-:root[data-mode="dark"] {
-  --bg-primary:      var(--brand-dark-surface);
-  --bg-secondary:    var(--brand-dark-elevated);
-  --bg-tint-indigo:  var(--brand-border-dark);
-  --bg-tint-amber:   var(--brand-dark-elevated);
-
-  --fg-body:         var(--brand-body-text-dark);
-  --fg-heading:      #F0EEFF;
-  --fg-muted:        #9A9AB0;
-  --fg-eyebrow:      var(--brand-amber-warm);
-  --fg-reject:       var(--semantic-error);
-
-  --cta-bg:          var(--brand-amber-warm);
-  --cta-fg:          var(--brand-text-gray);
-
-  --border-default:  var(--brand-border-dark);
-  --border-subtle:   rgba(224,223,245,0.08);
-
-  --status-success:  var(--semantic-success);
-  --status-error:    var(--semantic-error);
-
-  color-scheme: dark;
-}
-
-/* ─── Light mode ─── */
 :root[data-mode="light"] {
-  --bg-primary:      #FFFFFF;
-  --bg-secondary:    var(--brand-cream-soft);
-  --bg-tint-indigo:  var(--brand-tint-indigo-10);
-  --bg-tint-amber:   var(--brand-tint-amber-10);
+  --bg-primary:      var(--canvas);
+  --bg-secondary:    var(--canvas);
+  --bg-tint-indigo:  #F4F3FB;
+  --bg-tint-amber:   var(--canvas);
 
-  --fg-body:         var(--brand-text-gray);
-  --fg-heading:      var(--brand-indigo-slate);
-  --fg-wordmark:      var(--brand-indigo-slate);
-  --fg-section-label: var(--brand-indigo-primary);
-  --fg-muted:        #727272; /* 4.81:1 on #FFFFFF, 4.57:1 on #FFF8F0 */
-  --fg-eyebrow:      #B45908; /* 4.80:1 on #FFFFFF, 4.56:1 on #FFF8F0 */
-  --fg-reject:       #B45908; /* 4.80:1 on #FFFFFF, 4.56:1 on #FFF8F0; was #E07A5F at 2.95:1 */
+  --fg-body:         var(--ink);
+  --fg-heading:      var(--ink);
+  --fg-wordmark:     var(--ink);
+  --fg-section-label: var(--action);
+  --fg-muted:        var(--muted);
+  --fg-eyebrow:      #60606C;
+  --fg-reject:       #8A241C;
 
-  --cta-bg:          var(--brand-indigo-primary);
-  --cta-fg:          #FFFFFF;
+  --cta-bg:          var(--action-fill);
+  --cta-fg:          var(--action-fg);
+  --brand-indigo-primary: var(--action);
 
-  --border-default:  var(--brand-border-light);
-  --border-subtle:   rgba(45,45,58,0.06);
+  --border-default:  #DFDCF4;
+  --border-subtle:   rgba(19,18,33,0.08);
 
   --status-success:  var(--semantic-success);
-  --status-error:    var(--semantic-error);
+  --status-error:    var(--error);
 
   color-scheme: light;
+}
+
+/* ─── Dark mode (Look C cool invert) ─── */
+:root[data-mode="dark"] {
+  --canvas: #131221;
+  --ink: #F4F3FA;
+  --muted: #9C9CA8;
+  --action: #A8A0F5;
+  --action-fill: #5C50D7;
+  --action-fg: #FAFAFA;
+  --input-border: #9A97A8;
+  --input-border-hover: #B0ADC0;
+  --error: #E98980;
+
+  --bg-primary:      var(--canvas);
+  --bg-secondary:    var(--canvas);
+  --bg-tint-indigo:  #1C1B2E;
+  --bg-tint-amber:   var(--canvas);
+
+  --fg-body:         var(--ink);
+  --fg-heading:      var(--ink);
+  --fg-wordmark:     #F4F3FA;
+  --fg-section-label: #A8A0F5;
+  --fg-muted:        var(--muted);
+  --fg-eyebrow:      #9C9CA8;
+  --fg-reject:       var(--error);
+
+  --cta-bg:          var(--action-fill);
+  --cta-fg:          var(--action-fg);
+  --brand-indigo-primary: var(--action);
+
+  --border-default:  #3A3850;
+  --border-subtle:   rgba(244,243,250,0.08);
+
+  --status-success:  var(--semantic-success);
+  --status-error:    var(--error);
+
+  color-scheme: dark;
 }
 
 /* ─── Base ─── */
@@ -124,20 +145,23 @@ section {
 /* ─── Component utilities ─── */
 @layer components {
   .ds-btn {
-    @apply inline-flex items-center justify-center gap-2 font-bold transition-all
+    @apply inline-flex items-center justify-center gap-2 font-bold
       focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60;
     border-radius: var(--radius-md);
     padding: 12px 20px;
+    min-height: 44px;
     font-size: 14.5px;
+    text-decoration: none;
+    transition: filter 190ms cubic-bezier(0.2, 0, 0, 1), background-color 190ms cubic-bezier(0.2, 0, 0, 1), border-color 190ms cubic-bezier(0.2, 0, 0, 1);
   }
   .ds-btn-primary {
     @apply ds-btn;
     background: var(--cta-bg);
     color: var(--cta-fg);
-    box-shadow: var(--shadow-md);
   }
   .ds-btn-primary:hover {
     filter: brightness(0.94);
+    color: var(--cta-fg);
   }
   .ds-btn-ghost {
     @apply ds-btn;
@@ -159,16 +183,16 @@ section {
     font-size: 16px;
     color: var(--fg-body);
     background: var(--bg-primary);
-    border: 1px solid var(--border-default);
+    border: 2px solid var(--input-border);
     border-radius: var(--radius-md);
     padding: 13px 15px;
     outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1);
     font-family: var(--font-sans, inherit);
   }
   .ds-input:focus {
-    border-color: var(--brand-indigo-primary);
-    box-shadow: var(--shadow-ring-indigo);
+    border-color: var(--action);
+    box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--action);
   }
   .ds-input::placeholder {
     color: var(--fg-muted);
@@ -185,9 +209,9 @@ section {
   .ds-eyebrow {
     display: inline-block;
     font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--fg-eyebrow);
   }
 }
@@ -285,7 +309,16 @@ section {
 }
 
 /* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: no-preference) {
+  .ds-btn-primary:active,
+  .ds-btn-ghost:active {
+    transform: translateY(1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body { transition: none; }
   [class*="anim-"],
   [class*="marquee-"],
   .lift,
@@ -294,7 +327,163 @@ section {
     opacity: 1 !important;
     transform: none !important;
   }
+  .ds-btn,
+  .ds-btn-primary,
+  .ds-btn-ghost,
+  .field input,
+  .field textarea {
+    transition: none !important;
+  }
+  .ds-btn-primary:active,
+  .ds-btn-ghost:active,
+  .ds-btn:active {
+    transform: none !important;
+  }
+  header button,
+  header a,
+  .cookie-text-btn {
+    transition: none !important;
+  }
 }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+.skip-link:focus { top: 1rem; }
+
+.book-form { display: flex; flex-direction: column; gap: 16px; }
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 14px/1.3 var(--font-sans, Nunito, sans-serif);
+  color: var(--fg-heading);
+}
+.field input,
+.field textarea {
+  width: 100%;
+  font: 400 16px/1.45 var(--font-sans, Nunito, sans-serif);
+  color: var(--fg-body);
+  background: var(--canvas);
+  border: 2px solid var(--input-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.field input:hover,
+.field textarea:hover { border-color: var(--input-border-hover); }
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--action);
+}
+.field .err {
+  display: none;
+  margin: 6px 0 0;
+  color: var(--error);
+  font: 600 14px/1.4 var(--font-sans, Nunito, sans-serif);
+}
+.field.is-error .err { display: block; }
+.field.is-error input,
+.field.is-error textarea {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--error);
+}
+.book-micro, .book-lead-in {
+  margin: 0;
+  color: var(--fg-muted);
+  font: 400 0.95rem/1.5 var(--font-sans, Nunito, sans-serif);
+}
+.price-line {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--font-sans, Nunito, sans-serif);
+}
+.price-line a { color: var(--action); }
+.pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.agree {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 40rem;
+  color: var(--fg-body);
+  font: 400 1rem/1.5 var(--font-sans, Nunito, sans-serif);
+}
+.agree input { margin-top: 0.3rem; }
+.form-alert { margin: 0; color: var(--error); font-weight: 600; }
+.book-success { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; }
+.book-success h3 { margin: 0; color: var(--fg-heading); font: 800 1.6rem/1.2 var(--font-sans, Nunito, sans-serif); }
+.book-success:focus { outline: 2px solid var(--action); outline-offset: 4px; }
+.followup { max-width: 40rem; margin: 0 auto; padding: 72px 20px 96px; display: flex; flex-direction: column; gap: 16px; }
+.followup h1, .followup h2 { margin: 0; color: var(--fg-heading); font-family: var(--font-sans, Nunito, sans-serif); }
+.followup-copy { margin: 0; color: var(--fg-body); font: 400 1.05rem/1.55 var(--font-sans, Nunito, sans-serif); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.cookie-banner {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--canvas);
+  color: var(--fg-muted);
+  border-top: 1px solid var(--border-default);
+  font: 400 13px/1.4 var(--font-sans, Nunito, sans-serif);
+}
+.cookie-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.cookie-panel {
+  width: min(100%, 28rem);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--canvas);
+  color: var(--fg-body);
+}
+.cookie-panel h2 { margin: 0; color: var(--fg-heading); font: 800 1.15rem/1.3 var(--font-sans, Nunito, sans-serif); }
+.cookie-row { display: flex; gap: 10px; align-items: flex-start; }
+.cookie-row label { font-weight: 700; }
+.cookie-row p, .cookie-panel > p, .cookie-banner p { margin: 0; }
+.cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cookie-text-btn {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+a[aria-disabled="true"] { opacity: 0.55; }
 
 /* ─── Tutor V2 motion — only when data-tutor-v2=on (flag default off) ─── */
 [data-tutor-v2="on"] .ds-btn-primary,
