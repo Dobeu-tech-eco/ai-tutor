@@ -127,6 +127,7 @@ export default function BookingForm() {
   const sending = status === "sending";
 
   return (
+    <>
     <form id="book-form" className="book-form" onSubmit={onSubmit} noValidate>
       <div className={errors.name ? "field is-error" : "field"}>
         <label htmlFor="name">Name</label>
@@ -189,16 +190,19 @@ export default function BookingForm() {
         <p role="alert" className="form-alert">{message}</p>
       ) : null}
 
-      <button
-        type="submit"
-        className="ds-btn-primary"
-        data-book-cta=""
-        data-final-cta=""
-        disabled={sending}
-        aria-busy={sending}
-      >
-        {sending ? "Sending…" : "Request a session"}
-      </button>
+      <div className="pay-row">
+        <button
+          type="submit"
+          className="ds-btn-primary"
+          data-book-cta=""
+          data-final-cta=""
+          disabled={sending}
+          aria-busy={sending}
+        >
+          {sending ? "Sending…" : "Request a session"}
+        </button>
+        <p className="book-micro">You must be 18 or older. We do not knowingly collect information from children.</p>
+      </div>
       <p className="book-micro">We’ll only use this to reply about your session. No payment is taken on this form.</p>
 
       <p className="price-line">
@@ -235,5 +239,10 @@ export default function BookingForm() {
         </label>
       </div>
     </form>
+    <p className="book-micro">
+      We use your details only to schedule your session. See our{" "}
+      <a href="https://dobeu.net/privacy">Privacy Policy</a>.
+    </p>
+    </>
   );
 }

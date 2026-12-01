@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import BookingForm from "@/components/BookingForm";
 import { connectSrc, posthogConnectSource } from "../lib/csp-connect.mjs";
 import {
   isTestModePaymentLink,
@@ -134,6 +137,26 @@ describe("PostHog stays off without a public phc_ key", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toMatch(/cdn|unpkg|jsdelivr|fonts\.googleapis|stripe\.com/);
     expect(csp).toContain("connectSrc(process.env.NEXT_PUBLIC_POSTHOG_HOST)");
+  });
+});
+
+describe("booking form legal notice", () => {
+  it("renders the privacy notice and the age line verbatim", () => {
+    const html = renderToStaticMarkup(createElement(BookingForm));
+    const text = html.replace(/<[^>]+>/g, "");
+    expect(text).toContain(
+      "We use your details only to schedule your session. See our Privacy Policy.",
+    );
+    expect(text).toContain(
+      "You must be 18 or older. We do not knowingly collect information from children.",
+    );
+    const formEnd = html.indexOf("</form>");
+    expect(html.indexOf('href="https://dobeu.net/privacy"')).toBeGreaterThan(formEnd);
+    const buttonAt = html.indexOf(">Request a session<");
+    const ageAt = html.indexOf("You must be 18 or older. We do not knowingly collect information from children.");
+    expect(buttonAt).toBeGreaterThan(-1);
+    expect(ageAt).toBeGreaterThan(buttonAt);
+    expect(ageAt).toBeLessThan(formEnd);
   });
 });
 
