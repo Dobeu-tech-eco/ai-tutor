@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Email draft — We received your session request</title>
+  <!--
+    Design only. Do not send.
+    Subject: We received your session request
+    From: Jeremy at Dobeu <jeremyw@dobeu.net>
+    Preheader: Jeremy will reach out within a day with a proposed time.
+    $249: omitted until a live Stripe price exists. Then add, after the first
+    paragraph: “The session is $249; no payment is taken until we confirm the booking.”
+    Production should host the mark at https://tutor.dobeu.net/icon-192.png (brand-fix pack)
+    and swap the relative img src. Nunito may not load in all clients; Arial/Helvetica fallback is intended.
+  -->
+  <style>
+    /* Preview chrome only — strip before sending. */
+    .preview-chrome {
+      font-family: Nunito, Arial, Helvetica, sans-serif;
+      background: #f4f3fa;
+      color: #131221;
+      border-bottom: 1px solid #dfdcf4;
+      padding: 16px 24px 20px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .preview-chrome p { margin: 0 0 4px; }
+    .preview-chrome strong { font-weight: 800; }
+    .preview-chrome .tag {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 11px;
+      color: #60606c;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#f4f3fa;color:#131221;">
+  <div class="preview-chrome">
+    <p class="tag">Preview chrome — not part of the sent email. Design only; not sent.</p>
+    <p><strong>From</strong> Jeremy at Dobeu &lt;jeremyw@dobeu.net&gt;</p>
+    <p><strong>Subject</strong> We received your session request</p>
+    <p><strong>Preheader</strong> Jeremy will reach out within a day with a proposed time.</p>
+  </div>
+
+  <!-- preheader (hidden in the body) -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+    Jeremy will reach out within a day with a proposed time.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f3fa;">
+    <tr>
+      <td align="center" style="padding:32px 16px 48px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;background:#ffffff;">
+          <tr>
+            <td style="padding:36px 40px 8px;font-family:Nunito, Arial, Helvetica, sans-serif;">
+              <img src="../shared/mark-72.png" width="36" height="36" alt="" style="display:block;border:0;width:36px;height:36px;" />
+              <p style="margin:12px 0 0;font-size:15px;font-weight:800;letter-spacing:-0.02em;color:#131221;">Learn with Dobeu</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 40px 8px;font-family:Nunito, Arial, Helvetica, sans-serif;">
+              <h1 style="margin:0;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-0.03em;color:#131221;">We’ve got it.</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 40px 8px;font-family:Nunito, Arial, Helvetica, sans-serif;font-size:17px;line-height:1.55;color:#131221;">
+              <p style="margin:0 0 1em;">Jeremy will reach out within a day with a proposed time. Check your inbox — sometimes it lands in spam. This confirmation is not a receipt. No payment is taken when you request a session.</p>
+              <p style="margin:0 0 1em;">If a day goes by and you have not heard from him, look in spam or promotions, then write to <a href="mailto:jeremyw@dobeu.net" style="color:#5C50D7;text-decoration:underline;">jeremyw@dobeu.net</a>.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 40px 36px;font-family:Nunito, Arial, Helvetica, sans-serif;">
+              <a href="https://tutor.dobeu.net/" style="display:inline-block;background:#5C50D7;color:#FAFAFA;font-weight:700;font-size:15px;line-height:1;text-decoration:none;padding:14px 22px;border-radius:999px;">Back to Learn with Dobeu</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 40px 36px;font-family:Nunito, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;color:#60606C;border-top:1px solid #DFDCF4;">
+              <p style="margin:20px 0 0;">Dobeu Tech Solutions LLC · <a href="https://dobeu.net/privacy" style="color:#5C50D7;text-decoration:underline;">Privacy</a></p>
+              <p style="margin:8px 0 0;">This email confirms we received your session request. It is not a bill.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
