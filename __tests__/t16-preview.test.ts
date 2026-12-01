@@ -32,7 +32,7 @@ describe("/book, /privacy, and /terms redirects", () => {
 
   it("301s /privacy and /terms off this host", () => {
     expect(PRIVACY_REDIRECT).toBe("https://dobeu.net/privacy");
-    expect(TERMS_REDIRECT).toBe("https://dobeu.net/terms");
+    expect(TERMS_REDIRECT).toBe("https://dobeu.net/session-terms");
     expect(source("app/privacy/route.ts")).toContain("status: 301");
     expect(source("app/terms/route.ts")).toContain("status: 301");
     expect(source("app/terms/route.ts")).not.toContain("Learn with Dobeu Session Terms");

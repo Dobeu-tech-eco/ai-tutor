@@ -1,6 +1,6 @@
 import { TERMS_REDIRECT } from "@/lib/redirects";
 
-/** 301 to the general site terms. Session terms live at dobeu.net/session-terms. */
+/** 301 to the session terms. This host does not render a tutor /terms page. */
 export function GET(): Response {
   return new Response(null, {
     status: 301,
