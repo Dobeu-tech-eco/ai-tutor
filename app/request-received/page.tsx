@@ -13,7 +13,7 @@ export default function RequestReceivedPage() {
       <p className="book-lead-in">Request received.</p>
       <h1>Thanks — we&apos;ve got it.</h1>
       <p className="followup-copy">
-        You&apos;ve booked one 60-minute Learn with Dobeu session for $249, charged at booking. No other sessions or packages are included.
+        Your session is one 60-minute Learn with Dobeu session for $249, charged at booking. No other sessions or packages are included.
       </p>
       <p className="followup-copy">
         We&apos;ll reach out within 2 business days to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
