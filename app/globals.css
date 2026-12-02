@@ -276,7 +276,7 @@ section {
 }
 
 /* ─── Ambient glow blobs ─── */
-.hero-glow-1 {
+body:not(:has(.lp)) .hero-glow-1 {
   position: absolute;
   top: 8%;
   left: 12%;
@@ -288,7 +288,7 @@ section {
   animation: dDrift 9s ease-in-out infinite;
   pointer-events: none;
 }
-.hero-glow-2 {
+body:not(:has(.lp)) .hero-glow-2 {
   position: absolute;
   bottom: 6%;
   right: 10%;

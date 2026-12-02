@@ -260,7 +260,6 @@ export default function BookingForm() {
                 aria-busy={busy || undefined}
                 aria-disabled={busy || undefined}
               >
-                <span className="spin" aria-hidden="true" />
                 <span className="lbl">{busy ? "Opening checkout…" : "Continue to payment"}</span>{" "}
                 <span className="arrow" aria-hidden="true">→</span>
               </button>

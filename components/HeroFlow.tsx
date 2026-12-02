@@ -15,9 +15,9 @@ export default function HeroFlow() {
       </figcaption>
       <div className="flow" id="flow">
         <svg className="flow-route" viewBox="0 0 100 320" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M46 40 C46 70 60 90 60 120" />
-          <path d="M60 120 C60 150 46 170 46 200" />
-          <path d="M46 200 C46 230 60 250 60 280" />
+          <path d="M22 40 C22 70 78 90 78 120" />
+          <path d="M78 120 C78 150 22 170 22 200" />
+          <path d="M22 200 C22 230 78 250 78 280" />
         </svg>
         <div className="flow-art" aria-hidden="true">
           <div className="flow-mark"><Mark size={104} workflow /></div>

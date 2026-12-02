@@ -24,13 +24,13 @@ export default function LandingMotionInner() {
         const cleanWorkflow = setupWorkflow(context.conditions.desktop, context.conditions.pointer);
 
         const reveal = context.add("reveal", (items: Element[]) => {
-          gsap.fromTo(items.slice(0, 5), { opacity: 0.65, y: 12 }, {
-            opacity: 1,
+          // Transform only: do not fade ink-72/ink-62 text (AC-29 contrast).
+          gsap.fromTo(items.slice(0, 5), { y: 12 }, {
             y: 0,
             duration: 0.24,
             stagger: 0.08,
             ease: "expo.out",
-            clearProps: "opacity,transform",
+            clearProps: "transform",
           });
         });
         ScrollTrigger.batch(".lp .rv", {

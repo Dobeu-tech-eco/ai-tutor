@@ -207,20 +207,7 @@ body:has(.lp) {
 .lp .cta .arrow { display: inline-block; transition: transform var(--t-200) var(--ease); }
 .lp .cta:hover .arrow { transform: translateX(3px); }
 .lp .cta[aria-busy="true"] { background: var(--action-deep); cursor: progress; }
-.lp .cta .spin {
-  display: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: var(--canvas);
-  border-radius: 50%;
-}
-.lp .cta[aria-busy="true"] .spin {
-  display: inline-block;
-  animation: lp-spin 700ms linear infinite;
-}
 .lp .cta[aria-busy="true"] .arrow { display: none; }
-@keyframes lp-spin { to { transform: rotate(360deg); } }
 @media (max-width: 480px) {
   .lp .cta.block-sm { width: 100%; }
 }
@@ -444,15 +431,15 @@ body:has(.lp) {
 .lp .invalid textarea:focus { outline-color: var(--ink); }
 .lp .agree {
   display: grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 44px 1fr;
   gap: 10px;
   align-items: start;
   min-height: 44px;
 }
-.lp .agree input {
-  width: 22px;
-  height: 22px;
-  margin: 3px 0 0;
+.lp .agree input[type="checkbox"] {
+  width: 44px;
+  height: 44px;
+  margin: 0;
   accent-color: var(--ink);
 }
 .lp .agree label {
@@ -547,5 +534,41 @@ html.m .lp #flow li + li .txt { opacity: 0; }
     padding-top: 24px !important;
     padding-bottom: 72px !important;
   }
-  .lp .cta[aria-busy="true"] .spin { display: none !important; }
+}
+
+/* AC-4 / AC-35: on the landing, hover is a colour change only. No filter,
+   box-shadow, gradient or blur on controls. Transitions stay colour/transform. */
+body:has(.lp) .ds-btn {
+  transition: background-color var(--t-200, 200ms) var(--ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color var(--t-200, 200ms) var(--ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    color var(--t-200, 200ms) var(--ease, cubic-bezier(0.16, 1, 0.3, 1));
+  filter: none;
+  box-shadow: none;
+}
+body:has(.lp) .ds-btn-primary:hover,
+body:has(.lp) .ds-btn-ghost:hover {
+  filter: none;
+  box-shadow: none;
+}
+body:has(.lp) .ds-btn-primary:hover {
+  background: var(--action-deep);
+  color: var(--canvas);
+}
+body:has(.lp) .cookie-banner .ds-btn-primary:hover,
+body:has(.lp) .cookie-panel .ds-btn-primary:hover {
+  background: #0c0b16;
+  color: #fff;
+  filter: none;
+}
+body:has(.lp) .ds-btn-ghost:hover {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.lp input,
+.lp textarea,
+body:has(.lp) .ds-input,
+body:has(.lp) .field {
+  transition: border-color var(--t-150, 150ms) var(--ease, cubic-bezier(0.16, 1, 0.3, 1));
+  box-shadow: none;
 }
