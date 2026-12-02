@@ -17,7 +17,7 @@ const FACTS = [
 
 export default function SessionFacts() {
   return (
-    <section className="band" aria-labelledby="terms-h">
+    <section className="band" id="before-booking" aria-labelledby="terms-h">
       <div className="wrap split">
         <div className="band-head rv">
           <h2 id="terms-h">Before you book</h2>

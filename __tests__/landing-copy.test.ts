@@ -41,7 +41,8 @@ describe("landing copy", () => {
     expect(textOf(createElement(HowItWorks))).toContain("What we set up and next steps.");
     expect(source("components/HowItWorks.tsx")).not.toContain("a short playbook");
     expect(source("app/layout.tsx")).not.toContain("Set up AI on the tools you already use.");
-    expect(source("app/landing.css")).toContain("font-size: clamp(38px, 6.2vw, 68px);");
+    expect(source("app/landing.css")).toContain("font-size: var(--type-h1);");
+    expect(source("app/tokens.css")).toContain("--type-h1: clamp(2.375rem, 6.2vw, 4.25rem);");
     expect(hero).not.toContain("anim-rise");
     expect(hero).not.toContain("$249");
     const cta = source("components/BookCta.tsx");
@@ -99,5 +100,36 @@ describe("landing copy", () => {
     expect(track).toContain('document.dispatchEvent(new CustomEvent("lp:track"');
     expect(track).not.toContain("window.dispatchEvent");
     expect(source("components/Analytics.tsx")).toContain('document.addEventListener("lp:track", onTrack)');
+  });
+});
+
+describe("QA round 2 product fixes", () => {
+  it("keeps the workflow route as a wide S-curve, not a 14-unit wobble", () => {
+    const src = source("components/HeroFlow.tsx");
+    expect(src).toContain('d="M22 40 C22 70 78 90 78 120"');
+    expect(src).toContain('d="M78 120 C78 150 22 170 22 200"');
+    expect(src).toContain('d="M22 200 C22 230 78 250 78 280"');
+    expect(src).not.toContain("M46 40");
+  });
+
+  it("gives the terms checkbox a 44×44 hit target", () => {
+    const css = source("app/landing.css");
+    expect(css).toMatch(
+      /\.lp \.agree input\[type="checkbox"\]\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/s,
+    );
+  });
+
+  it("replaces the pay spinner with a label change and does not loop a spin animation", () => {
+    const form = source("components/BookingForm.tsx");
+    const css = source("app/landing.css");
+    expect(form).toContain("Opening checkout…");
+    expect(form).not.toMatch(/className="spin"/);
+    expect(css).not.toMatch(/lp-spin/);
+  });
+
+  it("reveals .rv with transform only", () => {
+    const src = source("components/LandingMotionInner.tsx");
+    expect(src).not.toMatch(/opacity:\s*0\.65/);
+    expect(src).toMatch(/fromTo\(items\.slice\(0, 5\), \{ y: 12 \}/);
   });
 });

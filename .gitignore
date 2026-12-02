@@ -32,6 +32,8 @@ yarn-error.log*
 
 # testing
 /coverage
+/qa/phase-1/
+/qa/phase-2/
 
 # keep large design assets out of the repo
 *.fig

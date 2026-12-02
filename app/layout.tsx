@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./tokens.css";
 import "./landing.css";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { isTutorV2Enabled } from "@/lib/tutor-flags";
@@ -14,9 +15,6 @@ const inter = localFont({
   preload: true,
   adjustFontFallback: "Arial",
 });
-
-const MOTION_GATE_SCRIPT =
-  'try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("m")}catch(e){}';
 
 const siteUrl = "https://tutor.dobeu.net";
 const title = "Learn with Dobeu: a 1-on-1 session to set up AI on your tools";
@@ -65,7 +63,6 @@ export default function RootLayout({
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: MOTION_GATE_SCRIPT }} />
       </head>
       <body
         className="font-sans"

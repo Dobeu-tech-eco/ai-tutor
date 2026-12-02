@@ -37,10 +37,11 @@ describe("compact mobile layout and ink fill (globals.css)", () => {
     expect(css).toMatch(
       /\.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*#131221[\s\S]*?white-space:\s*nowrap/,
     );
-    // Must not be scoped to the landing only (that left 404 / request-received violet).
+    // Default fill must not be scoped to the landing only (that left 404 /
+    // request-received violet). A landing :hover colour rule is fine.
     const landing = source("app/landing.css");
     expect(landing).not.toMatch(
-      /body:has\(\.lp\) \.cookie-banner \.ds-btn-primary/,
+      /body:has\(\.lp\) \.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*#131221/,
     );
   });
 
@@ -60,8 +61,8 @@ describe("reserved banner space (landing.css)", () => {
   const globals = source("app/globals.css");
 
   it("reserves at least the banner height plus 16px via --cookie-banner-space", () => {
-    expect(landing).toMatch(/--cookie-banner-space:\s*112px/);
-    expect(landing).toMatch(/--cookie-banner-space:\s*136px/);
+    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*112px\s*,\s*7rem\s*\)/);
+    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*136px\s*,\s*8\.5rem\s*\)/);
     expect(landing).toMatch(/padding-bottom:\s*var\(--cookie-banner-space\)/);
     expect(landing).toMatch(/scroll-padding-bottom:\s*var\(--cookie-banner-space\)/);
     expect(globals).toMatch(

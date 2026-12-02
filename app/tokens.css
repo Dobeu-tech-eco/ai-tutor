@@ -1,0 +1,61 @@
+:root {
+  --ink: #131221;
+  --ink-72: rgba(19, 18, 33, 0.72);
+  --ink-62: rgba(19, 18, 33, 0.62);
+  --hair: rgba(19, 18, 33, 0.12);
+  --route-stroke: rgba(19, 18, 33, 0.16);
+  --station-ring: rgba(19, 18, 33, 0.35);
+  --canvas: #fff;
+  --action: #5c50d7;
+  --action-deep: #4a3fa8;
+  --mark-violet: #6b5ce7;
+  --mark-deep: #4a3fa8;
+  --mark-amber: #f4a261;
+  --mask-cut: #000;
+  --field-border: #8a8798;
+  --field-hover: #6f6c82;
+  --error: #8a241c;
+
+  --font-sans: var(--font-inter), Arial, sans-serif;
+  --type-h1: clamp(2.375rem, 6.2vw, 4.25rem);
+  --type-h2: clamp(1.75rem, 3.6vw, 2.5rem);
+  --type-h3: clamp(1.1875rem, 1.8vw, 1.3125rem);
+  --type-lede: clamp(1.125rem, 1.9vw, 1.3125rem);
+  --type-body: 1.0625rem;
+  --type-small: 0.9375rem;
+  --type-caption: 0.875rem;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-72: 72px;
+  --space-96: 96px;
+  --space-128: 128px;
+  --section-space: clamp(var(--space-72), 10vw, var(--space-128));
+  --page: 72rem;
+  --measure: 36rem;
+  --gutter: clamp(20px, 5vw, var(--space-48));
+  --header-height: 80px;
+  --header-width: 80rem;
+  --header-gutter: 16px;
+  --motion-cap: 320ms;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --target: 44px;
+  --cta-height: 52px;
+  --t-80: 80ms;
+  --t-150: 150ms;
+  --t-200: 200ms;
+  --t-240: 240ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 960px) {
+  :root { --type-body: 1.125rem; }
+}

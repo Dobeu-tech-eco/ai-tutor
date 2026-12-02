@@ -8,9 +8,7 @@ export function BookCta() {
       data-cta="hero"
       data-book-cta=""
       onClick={() => {
-        const book = document.getElementById("book");
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.setTimeout(() => book?.focus({ preventScroll: true }), reduce ? 0 : 400);
+        window.requestAnimationFrame(() => document.getElementById("book")?.focus({ preventScroll: true }));
       }}
     >
       Book a session <span className="arrow" aria-hidden="true">→</span>

@@ -15,7 +15,7 @@ const STARTS = [
 
 export default function WhoItsFor() {
   return (
-    <section className="band" aria-labelledby="start-h">
+    <section className="band" id="starting-points" aria-labelledby="start-h">
       <div className="wrap split">
         <div className="band-head rv">
           <h2 id="start-h">Where we can start</h2>
