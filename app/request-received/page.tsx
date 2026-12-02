@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { sessionFeeCopy } from "@/lib/session-price";
 
 export const metadata: Metadata = {
   title: "Request received",
@@ -12,16 +11,14 @@ export default function RequestReceivedPage() {
     <main id="main" className="followup">
       <a className="skip-link" href="#main">Skip to content</a>
       <p className="book-lead-in">Request received.</p>
-      <h1>We’ve got it.</h1>
-      <p className="followup-copy">{sessionFeeCopy("success")}</p>
-      <h2>What happens next.</h2>
+      <h1>Thanks — we&apos;ve got it.</h1>
       <p className="followup-copy">
-        You’ll get a confirmation email as well. Jeremy replies from his own address with a proposed time for the session. No payment is taken when you request a session, and none is taken on this page.
+        We&apos;ll reach out within 2 business days to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
       </p>
       <p className="followup-copy">
-        If you don’t see anything within a day, look in spam or promotions, then write to{" "}
-        <a href="mailto:support@dobeu.net">support@dobeu.net</a>.
+        Questions? Email <a href="mailto:jeremyw@dobeu.net">jeremyw@dobeu.net</a>.
       </p>
+      <p className="followup-copy"><Link href="/terms">Session Terms</Link></p>
       <Link href="/" className="ds-btn-primary">Back to Learn with Dobeu</Link>
     </main>
   );
