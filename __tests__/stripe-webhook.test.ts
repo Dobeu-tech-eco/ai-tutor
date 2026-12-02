@@ -1,5 +1,5 @@
-import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import Stripe from "stripe";
+import { describe, expect, it, vi } from "vitest";
 import { BOOKING_CONFIRMED_EVENT } from "@/lib/posthog";
 import {
   bookingConfirmedCapture,
@@ -38,14 +38,26 @@ const fixtureEvent = {
   },
 };
 
-function signedRequest(event: unknown, secret = FIXTURE_SECRET, timestamp = NOW_SEC): Request {
-  const payload = JSON.stringify(event);
-  const signature = createHmac("sha256", secret).update(`${timestamp}.${payload}`).digest("hex");
+const fixturePayload = JSON.stringify(fixtureEvent);
+const tamperedEvent = structuredClone(fixtureEvent);
+tamperedEvent.data.object.amount_total += 100;
+const tamperedPayload = JSON.stringify(tamperedEvent);
+
+function signatureHeader(payload: string, secret = FIXTURE_SECRET): string {
+  return Stripe.webhooks.generateTestHeaderString({ payload, secret, timestamp: NOW_SEC });
+}
+
+function webhookRequest(payload: string, header?: string): Request {
   return new Request("https://tutor.dobeu.net/api/stripe/webhook", {
     method: "POST",
-    headers: { "stripe-signature": `t=${timestamp},v1=${signature}` },
+    headers: header === undefined ? undefined : { "stripe-signature": header },
     body: payload,
   });
+}
+
+function signedRequest(event: unknown): Request {
+  const payload = JSON.stringify(event);
+  return webhookRequest(payload, signatureHeader(payload));
 }
 
 const posthogEnv = {
@@ -56,12 +68,21 @@ const posthogEnv = {
 
 describe("Stripe webhook signature", () => {
   it("accepts a v1 signature for the raw body and rejects a wrong secret", () => {
-    const payload = JSON.stringify(fixtureEvent);
-    const signature = createHmac("sha256", FIXTURE_SECRET).update(`${NOW_SEC}.${payload}`).digest("hex");
-    const header = `t=${NOW_SEC},v1=${signature}`;
-    expect(verifyStripeSignature(payload, header, FIXTURE_SECRET, NOW_SEC * 1000)).toBe(true);
-    expect(verifyStripeSignature(payload, header, "whsec_other", NOW_SEC * 1000)).toBe(false);
-    expect(verifyStripeSignature(payload, header, FIXTURE_SECRET, (NOW_SEC + 301) * 1000)).toBe(false);
+    const header = signatureHeader(fixturePayload);
+    expect(verifyStripeSignature(fixturePayload, header, FIXTURE_SECRET, posthogEnv.nowMs)).toBe(true);
+    expect(verifyStripeSignature(fixturePayload, header, "whsec_other", posthogEnv.nowMs)).toBe(false);
+    expect(verifyStripeSignature(fixturePayload, header, FIXTURE_SECRET, (NOW_SEC + 301) * 1000)).toBe(false);
+  });
+
+  it("agrees with Stripe constructEvent on the original and tampered payloads", () => {
+    const header = signatureHeader(fixturePayload);
+    const verifyWithStripe = (payload: string) =>
+      Stripe.webhooks.constructEvent(payload, header, FIXTURE_SECRET, undefined, undefined, posthogEnv.nowMs);
+
+    expect(verifyWithStripe(fixturePayload)).toMatchObject({ id: EVENT_ID });
+    expect(verifyStripeSignature(fixturePayload, header, FIXTURE_SECRET, posthogEnv.nowMs)).toBe(true);
+    expect(() => verifyWithStripe(tamperedPayload)).toThrow(Stripe.errors.StripeSignatureVerificationError);
+    expect(verifyStripeSignature(tamperedPayload, header, FIXTURE_SECRET, posthogEnv.nowMs)).toBe(false);
   });
 });
 
@@ -134,19 +155,16 @@ describe("booking_confirmed payload", () => {
 });
 
 describe("POST /api/stripe/webhook", () => {
-  it("returns 200 and does not call PostHog when the key is missing", async () => {
-    const calls: string[] = [];
-    const fetchImpl = async (input: RequestInfo | URL) => {
-      calls.push(String(input));
-      return new Response(null, { status: 200 });
-    };
+  it("returns 200 for a valid signature and does not call PostHog when the key is missing", async () => {
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
     const missingKey = await handleStripeWebhook(signedRequest(fixtureEvent), {
       secret: FIXTURE_SECRET,
       posthogHost: posthogEnv.posthogHost,
+      nowMs: posthogEnv.nowMs,
       fetchImpl,
     });
     expect(missingKey.status).toBe(200);
-    expect(calls).toEqual([]);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("returns 503 and does not call PostHog when the webhook secret is unset or empty", async () => {
@@ -169,7 +187,19 @@ describe("POST /api/stripe/webhook", () => {
     expect(calls).toEqual([]);
   });
 
-  it("sends booking_confirmed once, keyed by the Stripe event id", async () => {
+  it("returns 200 and captures once for a valid signed checkout event", async () => {
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
+    const res = await handleStripeWebhook(signedRequest(fixtureEvent), {
+      ...posthogEnv,
+      secret: FIXTURE_SECRET,
+      fetchImpl,
+    });
+
+    expect(res.status).toBe(200);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the same PostHog UUID and insert ID on a retry", async () => {
     const bodies: string[] = [];
     const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit) => {
       bodies.push(String(init?.body));
@@ -192,15 +222,57 @@ describe("POST /api/stripe/webhook", () => {
     expect(bodies[0]).not.toContain("currency");
   });
 
-  it("rejects a bad signature and does not capture", async () => {
-    const calls: string[] = [];
-    const fetchImpl = async () => {
-      calls.push("called");
-      return new Response(null, { status: 200 });
-    };
-    const req = signedRequest(fixtureEvent, "whsec_wrong");
-    const res = await handleStripeWebhook(req, { ...posthogEnv, secret: FIXTURE_SECRET, fetchImpl });
+  const wrongSignature = signatureHeader(fixturePayload, "whsec_wrong");
+
+  it.each([
+    {
+      scenario: "a tampered body",
+      payload: tamperedPayload,
+      header: signatureHeader(fixturePayload),
+      posthogKey: posthogEnv.posthogKey,
+    },
+    {
+      scenario: "a missing signature header",
+      payload: fixturePayload,
+      header: undefined,
+      posthogKey: posthogEnv.posthogKey,
+    },
+    {
+      scenario: "a signature made with the wrong secret",
+      payload: fixturePayload,
+      header: wrongSignature,
+      posthogKey: posthogEnv.posthogKey,
+    },
+    {
+      scenario: "a bad signature without a PostHog key",
+      payload: fixturePayload,
+      header: wrongSignature,
+      posthogKey: undefined,
+    },
+  ])("returns 400 without capture for $scenario", async ({ payload, header, posthogKey }) => {
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
+    const res = await handleStripeWebhook(webhookRequest(payload, header), {
+      ...posthogEnv,
+      posthogKey,
+      secret: FIXTURE_SECRET,
+      fetchImpl,
+    });
+
     expect(res.status).toBe(400);
-    expect(calls).toEqual([]);
+    expect(await res.json()).toEqual({ error: "invalid signature" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("returns 200 and skips capture for a valid signed non-checkout event", async () => {
+    const event = { ...fixtureEvent, type: "charge.succeeded", data: { object: { object: "charge" } } };
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
+    const res = await handleStripeWebhook(signedRequest(event), {
+      ...posthogEnv,
+      secret: FIXTURE_SECRET,
+      fetchImpl,
+    });
+
+    expect(res.status).toBe(200);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
