@@ -11,7 +11,7 @@ export default function RequestReceivedPage() {
     <main id="main" className="followup">
       <a className="skip-link" href="#main">Skip to content</a>
       <p className="book-lead-in">Request received.</p>
-      <h1>Thanks — we’ve got it.</h1>
+      <h1>Thanks — we&apos;ve got it.</h1>
       <p className="followup-copy">
         We&apos;ll reach out within 2 business days to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
       </p>
