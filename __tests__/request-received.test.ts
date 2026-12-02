@@ -8,6 +8,10 @@ it("renders the updated request-received copy and links", () => {
 
   expect(html).toContain("Thanks — we&#x27;ve got it.");
   expect(html).toContain("within 2 business days");
+  expect(html).toContain(
+    '<p class="followup-copy">Your session is one 60-minute Learn with Dobeu session for $249, charged at booking. No other sessions or packages are included.</p>' +
+      '<p class="followup-copy">We&#x27;ll reach out within 2 business days to set your session time. If we can&#x27;t find a time within 30 days, you&#x27;ll get a full refund.</p>',
+  );
   expect(html).toContain('href="mailto:jeremyw@dobeu.net">jeremyw@dobeu.net</a>');
   expect(html).toContain('href="/terms">Session Terms</a>');
   expect(html).not.toMatch(/within a day|confirmation email|no payment is taken/i);
