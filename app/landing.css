@@ -26,13 +26,27 @@
   font-feature-settings: "cv11", "ss01";
   color-scheme: light;
   min-height: 100vh;
-  /* The consent banner is fixed to the bottom. This keeps the pay button and legal lines scrollable above it. */
-  padding-bottom: 112px;
+  /* The consent banner is fixed to the bottom. Reserve that much space so the
+     pay button and legal lines stay scrollable fully above it. The compact
+     mobile banner is taller (actions on their own row), so the variable grows
+     below 640px — see html:has(.lp) and the media query below. */
+  padding-bottom: var(--cookie-banner-space);
 }
 @media (min-width: 960px) {
   .lp { font-size: 18px; }
 }
 html:has(.lp) { scroll-behavior: auto; }
+html {
+  /* Shared by page padding-bottom and scroll-padding-bottom so terms, the
+     price line, and Pay can scroll fully clear of the fixed banner.
+     Small-screen value is at least the compact banner height plus 16px
+     (banner is capped at 120px). */
+  --cookie-banner-space: 112px;
+  scroll-padding-bottom: var(--cookie-banner-space);
+}
+@media (max-width: 639px) {
+  html { --cookie-banner-space: 136px; }
+}
 body:has(.lp) {
   background: #fff;
   color: #131221;
@@ -460,12 +474,6 @@ html.m .lp .rv { opacity: 0; transform: translate3d(0, 12px, 0); }
 html.m .lp #flow .line { transform: scaleY(0); }
 html.m .lp #flow li + li .node i { transform: scale(0); opacity: 0; }
 html.m .lp #flow li + li .txt { opacity: 0; }
-
-body:has(.lp) .cookie-banner .ds-btn-primary,
-body:has(.lp) .cookie-panel .ds-btn-primary {
-  background: #131221;
-  color: #fff;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .lp *,
