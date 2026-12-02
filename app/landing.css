@@ -12,17 +12,22 @@
      below 640px — see html:has(.lp) and the media query below. */
   padding-bottom: var(--cookie-banner-space);
 }
-html:has(.lp) { scroll-behavior: auto; }
+html:has(.lp) {
+  scroll-behavior: auto;
+  /* Scale with root text so sticky offsets follow a wrapping lockup at 200%.
+     5rem equals the 80px default at a 16px root. */
+  --header-height: max(80px, 5rem);
+  scroll-padding-top: calc(var(--header-height) + 8px);
+}
 html {
   /* Shared by page padding-bottom and scroll-padding-bottom so terms, the
      price line, and Pay can scroll fully clear of the fixed banner.
-     Small-screen value is at least the compact banner height plus 16px
-     (banner is capped at 120px). */
-  --cookie-banner-space: 112px;
+     Rem floor scales with 200% text; the px floor keeps the default unchanged. */
+  --cookie-banner-space: max(112px, 7rem);
   scroll-padding-bottom: var(--cookie-banner-space);
 }
 @media (max-width: 639px) {
-  html { --cookie-banner-space: 136px; }
+  html { --cookie-banner-space: max(136px, 8.5rem); }
 }
 body:has(.lp) {
   background: var(--canvas);
@@ -43,9 +48,10 @@ body:has(.lp) {
   border-radius: 4px;
 }
 .lp .skip {
-  position: absolute;
+  position: fixed;
   left: var(--gutter);
-  top: -60px;
+  top: -200vh;
+  max-width: calc(100% - 2 * var(--gutter));
   padding: 10px var(--type-caption);
   background: var(--ink);
   color: var(--canvas);
@@ -54,7 +60,8 @@ body:has(.lp) {
   min-height: var(--target);
   text-decoration: none;
 }
-.lp .skip:focus { top: 12px; }
+.lp .skip:focus,
+.lp .skip:focus-visible { top: 12px; }
 .lp .wrap {
   max-width: var(--page);
   margin: 0 auto;
@@ -88,10 +95,13 @@ body:has(.lp) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-8);
-  height: var(--header-height);
+  min-height: var(--header-height);
+  box-sizing: border-box;
   max-width: var(--header-width);
   margin-inline: auto;
+  padding-block: var(--space-8);
   padding-inline: var(--header-gutter);
 }
 .site-head .brand,
@@ -103,7 +113,11 @@ body:has(.lp) {
 }
 .site-head .brand {
   color: var(--ink);
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   gap: var(--space-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1.1875rem;
   font-weight: 650;
   line-height: 1.15;
@@ -368,13 +382,21 @@ body:has(.lp) {
     gap: 64px;
     align-items: start;
   }
-  .lp .split .band-head { position: sticky; top: 96px; }
+  .lp .split .band-head { position: sticky; top: calc(var(--header-height) + var(--space-16)); }
 }
-.lp #book { scroll-margin-top: calc(var(--header-height) + var(--space-24)); }
+.lp #book { scroll-margin-top: var(--space-16); }
+.lp #agree,
+.lp input[type="text"],
+.lp input[type="email"],
+.lp textarea,
+.lp #pay {
+  scroll-margin-top: calc(var(--header-height) + 8px);
+  scroll-margin-bottom: var(--cookie-banner-space);
+}
 .lp .book-grid { display: grid; gap: 40px; }
 @media (min-width: 960px) {
   .lp .book-grid { grid-template-columns: 0.85fr 1.15fr; gap: 72px; }
-  .lp .book-grid .band-head { position: sticky; top: 96px; margin-bottom: 0; }
+  .lp .book-grid .band-head { position: sticky; top: calc(var(--header-height) + var(--space-16)); margin-bottom: 0; }
 }
 .lp form { display: grid; gap: 22px; max-width: 34rem; }
 .lp .field { display: grid; gap: 8px; }

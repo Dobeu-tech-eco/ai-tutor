@@ -61,8 +61,8 @@ describe("reserved banner space (landing.css)", () => {
   const globals = source("app/globals.css");
 
   it("reserves at least the banner height plus 16px via --cookie-banner-space", () => {
-    expect(landing).toMatch(/--cookie-banner-space:\s*112px/);
-    expect(landing).toMatch(/--cookie-banner-space:\s*136px/);
+    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*112px\s*,\s*7rem\s*\)/);
+    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*136px\s*,\s*8\.5rem\s*\)/);
     expect(landing).toMatch(/padding-bottom:\s*var\(--cookie-banner-space\)/);
     expect(landing).toMatch(/scroll-padding-bottom:\s*var\(--cookie-banner-space\)/);
     expect(globals).toMatch(
