@@ -426,7 +426,7 @@ section {
 .book-success { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; }
 .book-success h3 { margin: 0; color: var(--fg-heading); font: 800 1.6rem/1.2 var(--font-sans, Nunito, sans-serif); }
 .book-success:focus { outline: 2px solid var(--action); outline-offset: 4px; }
-.followup { max-width: 40rem; margin: 0 auto; padding: 72px 20px 96px; display: flex; flex-direction: column; gap: 16px; }
+.followup { max-width: 40rem; margin: 0 auto; padding: 72px 20px max(96px, var(--cookie-banner-space, 112px)); display: flex; flex-direction: column; gap: 16px; }
 .followup h1, .followup h2 { margin: 0; color: var(--fg-heading); font-family: var(--font-sans, Nunito, sans-serif); }
 .followup-copy { margin: 0; color: var(--fg-body); font: 400 1.05rem/1.55 var(--font-sans, Nunito, sans-serif); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -484,6 +484,55 @@ section {
   cursor: pointer;
 }
 a[aria-disabled="true"] { opacity: 0.55; }
+
+/* Compact the open consent banner on small screens so it stays no taller
+   than production (~120px at 390). Decline and Accept all stay on one
+   equal-width nowrap row. Accept all is ink (#131221) on every page —
+   not only on / — so 404 and /request-received cannot turn it violet.
+   Preferences dialog actions share the ink fill but keep their layout. */
+.cookie-banner .ds-btn-primary,
+.cookie-panel .ds-btn-primary {
+  background: #131221;
+  color: #fff;
+  white-space: nowrap;
+}
+.cookie-banner .ds-btn-ghost {
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .cookie-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  .cookie-banner p {
+    line-height: 1.35;
+  }
+  /* Keep a 44px hit target on Manage without stretching the copy block. */
+  .cookie-banner .cookie-text-btn {
+    min-height: 0;
+    padding: 0;
+    display: inline;
+    position: relative;
+  }
+  .cookie-banner .cookie-text-btn::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+  .cookie-banner .cookie-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cookie-banner .cookie-actions .ds-btn-ghost,
+  .cookie-banner .cookie-actions .ds-btn-primary {
+    width: 100%;
+    white-space: nowrap;
+    padding-inline: 12px;
+  }
+}
 
 /* ─── Tutor V2 motion — only when data-tutor-v2=on (flag default off) ─── */
 [data-tutor-v2="on"] .ds-btn-primary,
