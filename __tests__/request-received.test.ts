@@ -28,3 +28,14 @@ it("reserves cookie banner space under the footer on the follow-up shell", () =>
     /body:not\(:has\(\.lp\)\)\s*\{[\s\S]*?padding-bottom:\s*var\(--cookie-banner-space/,
   );
 });
+
+it("underlines in-body Session Terms and email links at 40% and leaves footer nav plain", () => {
+  const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+  expect(css).toMatch(
+    /\.followup-copy a,[\s\S]*?\.lp \.price a \{[\s\S]*?text-decoration:\s*underline;[\s\S]*?text-decoration-thickness:\s*1px;[\s\S]*?text-underline-offset:\s*0\.2em;[\s\S]*?text-decoration-color:\s*color-mix\(in srgb, currentColor 40%, transparent\)/,
+  );
+  expect(css).toMatch(
+    /\.followup-copy a:hover,[\s\S]*?:focus-visible[\s\S]*?text-decoration-color:\s*currentColor/,
+  );
+  expect(css).toMatch(/footer nav a,[\s\S]*?footer p a \{[\s\S]*?text-decoration:\s*none;/);
+});

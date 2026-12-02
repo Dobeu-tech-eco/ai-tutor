@@ -50,6 +50,17 @@ describe("compact mobile layout and ink fill (globals.css)", () => {
     );
   });
 
+
+  it("scales Decline and Accept all with rem type and a 2.75rem hit target", () => {
+    expect(css).toMatch(
+      /\.cookie-banner \.ds-btn \{[\s\S]*?font-size:\s*0\.8125rem;[\s\S]*?min-height:\s*2\.75rem;/,
+    );
+    expect(css).not.toMatch(/\.cookie-banner \.ds-btn \{[\s\S]*?font-size:\s*13px;/);
+    expect(css).toMatch(
+      /\.cookie-banner \.cookie-actions \.ds-btn-ghost,[\s\S]*?flex:\s*1 1 calc\(50% - 0\.25rem\)/,
+    );
+  });
+
   it("sets banner type in rem and keeps a single action row on small screens", () => {
     expect(css).toMatch(/\.cookie-banner \{[\s\S]*?font:\s*400 0\.75rem\//);
     expect(css).toMatch(/@media \(max-width: 639px\)/);

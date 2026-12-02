@@ -435,6 +435,28 @@ body:not(:has(.lp)) {
 .followup h1, .followup h2 { margin: 0; color: var(--ink, var(--fg-heading)); font: 650 var(--type-h2, 1.75rem)/1.12 var(--font-sans, Nunito, sans-serif); }
 .followup-copy { margin: 0; color: var(--ink, var(--fg-body)); font: 400 var(--type-body, 1.0625rem)/1.55 var(--font-sans, Nunito, sans-serif); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* In-body links (Session Terms, email) look clickable. Footer nav stays plain. */
+.followup-copy a,
+.lp .price a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.followup-copy a:hover,
+.followup-copy a:focus-visible,
+.lp .price a:hover,
+.lp .price a:focus-visible {
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
+footer nav a,
+footer p a {
+  text-decoration: none;
+}
+
 .cookie-banner {
   position: fixed;
   inset-inline: 0;
@@ -495,10 +517,8 @@ a[aria-disabled="true"] { opacity: 0.55; }
    44px, nowrap, equal weight. Accept all is ink on every page — not only
    on / — so 404 and /request-received cannot turn it violet. */
 .cookie-banner .ds-btn {
-  /* Keep button type in px so 200% root text doesn't make the actions
-     eat the copy column and blow the banner past the viewport. */
-  font-size: 13px;
-  min-height: 44px;
+  font-size: 0.8125rem;
+  min-height: 2.75rem;
   padding-block: 0;
   padding-inline: 0.5rem;
 }
@@ -546,11 +566,15 @@ a[aria-disabled="true"] { opacity: 0.55; }
   }
   .cookie-banner .cookie-actions {
     display: flex;
-    flex: 0 0 auto;
+    flex: 1 1 12rem;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   .cookie-banner .cookie-actions .ds-btn-ghost,
   .cookie-banner .cookie-actions .ds-btn-primary {
+    /* 50/50 on a wrapped full-width row at 200% text; wrap to a stack
+       if the nowrap label is wider than half the row. */
+    flex: 1 1 calc(50% - 0.25rem);
     width: auto;
     white-space: nowrap;
     padding-inline: 0.75rem;
