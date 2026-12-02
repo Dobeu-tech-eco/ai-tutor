@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
@@ -15,4 +17,14 @@ it("renders the updated request-received copy and links", () => {
   expect(html).toContain('href="mailto:jeremyw@dobeu.net">jeremyw@dobeu.net</a>');
   expect(html).toContain('href="/terms">Session Terms</a>');
   expect(html).not.toMatch(/within a day|confirmation email|no payment is taken/i);
+  expect(html).toContain('class="site-head"');
+  expect(html).toContain("Learn with Dobeu");
+  expect(html).toContain("<footer");
+});
+
+it("reserves cookie banner space under the footer on the follow-up shell", () => {
+  const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+  expect(css).toMatch(
+    /body:not\(:has\(\.lp\)\)\s*\{[\s\S]*?padding-bottom:\s*var\(--cookie-banner-space/,
+  );
 });

@@ -32,26 +32,32 @@ describe("open consent banner", () => {
 
 describe("compact mobile layout and ink fill (globals.css)", () => {
   const css = source("app/globals.css");
+  const landing = source("app/landing.css");
+  const tokens = source("app/tokens.css");
 
   it("keeps Accept all on one line and ink-colored on every page", () => {
     expect(css).toMatch(
-      /\.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*#131221[\s\S]*?white-space:\s*nowrap/,
+      /\.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*var\(--ink\)[\s\S]*?white-space:\s*nowrap/,
     );
+    expect(tokens).toMatch(/--ink-hover:\s*#0c0b16/);
+    expect(css).toMatch(/background:\s*var\(--ink-hover\)/);
+    expect(landing).toMatch(/background:\s*var\(--ink-hover\)/);
+    expect(landing).not.toMatch(/#0c0b16/);
     // Default fill must not be scoped to the landing only (that left 404 /
     // request-received violet). A landing :hover colour rule is fine.
-    const landing = source("app/landing.css");
     expect(landing).not.toMatch(
-      /body:has\(\.lp\) \.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*#131221/,
+      /body:has\(\.lp\) \.cookie-banner \.ds-btn-primary,\s*\.cookie-panel \.ds-btn-primary \{[\s\S]*?background:\s*(#131221|var\(--ink\))/,
     );
   });
 
-  it("stacks the small-screen banner and lays the actions out as two equal columns", () => {
+  it("sets banner type in rem and keeps a single action row on small screens", () => {
+    expect(css).toMatch(/\.cookie-banner \{[\s\S]*?font:\s*400 0\.75rem\//);
     expect(css).toMatch(/@media \(max-width: 639px\)/);
     expect(css).toMatch(
-      /@media \(max-width: 639px\)[\s\S]*\.cookie-banner[\s\S]*flex-direction:\s*column/,
+      /@media \(max-width: 639px\)[\s\S]*\.cookie-banner[\s\S]*flex-direction:\s*row/,
     );
-    expect(css).toMatch(
-      /\.cookie-banner \.cookie-actions[\s\S]*grid-template-columns:\s*1fr 1fr/,
+    expect(css).not.toMatch(
+      /@media \(max-width: 639px\)[\s\S]*\.cookie-banner[\s\S]*flex-direction:\s*column/,
     );
   });
 });
@@ -61,12 +67,9 @@ describe("reserved banner space (landing.css)", () => {
   const globals = source("app/globals.css");
 
   it("reserves at least the banner height plus 16px via --cookie-banner-space", () => {
-    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*112px\s*,\s*7rem\s*\)/);
-    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*136px\s*,\s*8\.5rem\s*\)/);
+    expect(landing).toMatch(/--cookie-banner-space:\s*max\(\s*88px\s*,\s*5\.5rem\s*\)/);
     expect(landing).toMatch(/padding-bottom:\s*var\(--cookie-banner-space\)/);
     expect(landing).toMatch(/scroll-padding-bottom:\s*var\(--cookie-banner-space\)/);
-    expect(globals).toMatch(
-      /padding:\s*72px 20px max\(96px, var\(--cookie-banner-space/,
-    );
+    expect(globals).toMatch(/var\(--cookie-banner-space/);
   });
 });

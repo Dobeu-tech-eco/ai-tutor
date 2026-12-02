@@ -426,9 +426,14 @@ body:not(:has(.lp)) .hero-glow-2 {
 .book-success { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; }
 .book-success h3 { margin: 0; color: var(--fg-heading); font: 800 1.6rem/1.2 var(--font-sans, Nunito, sans-serif); }
 .book-success:focus { outline: 2px solid var(--action); outline-offset: 4px; }
-.followup { max-width: 40rem; margin: 0 auto; padding: 72px 20px max(96px, var(--cookie-banner-space, 112px)); display: flex; flex-direction: column; gap: 16px; }
-.followup h1, .followup h2 { margin: 0; color: var(--fg-heading); font-family: var(--font-sans, Nunito, sans-serif); }
-.followup-copy { margin: 0; color: var(--fg-body); font: 400 1.05rem/1.55 var(--font-sans, Nunito, sans-serif); }
+/* 404 and /request-received render Footer outside main.followup, so the
+   followup padding cannot keep legal links clear of the fixed banner. */
+body:not(:has(.lp)) {
+  padding-bottom: var(--cookie-banner-space, 88px);
+}
+.followup { max-width: 40rem; margin: 0 auto; padding: var(--space-72, 72px) var(--space-24, 20px) max(96px, var(--cookie-banner-space, 88px)); display: flex; flex-direction: column; gap: var(--space-16, 16px); }
+.followup h1, .followup h2 { margin: 0; color: var(--ink, var(--fg-heading)); font: 650 var(--type-h2, 1.75rem)/1.12 var(--font-sans, Nunito, sans-serif); }
+.followup-copy { margin: 0; color: var(--ink, var(--fg-body)); font: 400 var(--type-body, 1.0625rem)/1.55 var(--font-sans, Nunito, sans-serif); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .cookie-banner {
   position: fixed;
@@ -438,12 +443,12 @@ body:not(:has(.lp)) .hero-glow-2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 0.5rem 0.5rem;
+  padding: 0.25rem 0.75rem;
   background: var(--legacy-canvas);
   color: var(--fg-muted);
   border-top: 1px solid var(--border-default);
-  font: 400 13px/1.4 var(--font-sans, Nunito, sans-serif);
+  font: 400 0.75rem/1.25 var(--font-sans, Nunito, sans-serif);
 }
 .cookie-scrim {
   position: fixed;
@@ -485,29 +490,47 @@ body:not(:has(.lp)) .hero-glow-2 {
 }
 a[aria-disabled="true"] { opacity: 0.55; }
 
-/* Compact the open consent banner on small screens so it stays no taller
-   than production (~120px at 390). Decline and Accept all stay on one
-   equal-width nowrap row. Accept all is ink (#131221) on every page —
-   not only on / — so 404 and /request-received cannot turn it violet.
-   Preferences dialog actions share the ink fill but keep their layout. */
+/* Phase 2: rem type, ink tokens, and a single row at every width so the
+   open banner stays ≤72px at 390 / 100% text. Decline and Accept all stay
+   44px, nowrap, equal weight. Accept all is ink on every page — not only
+   on / — so 404 and /request-received cannot turn it violet. */
+.cookie-banner .ds-btn {
+  /* Keep button type in px so 200% root text doesn't make the actions
+     eat the copy column and blow the banner past the viewport. */
+  font-size: 13px;
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: 0.5rem;
+}
 .cookie-banner .ds-btn-primary,
 .cookie-panel .ds-btn-primary {
-  background: #131221;
-  color: #fff;
+  background: var(--ink);
+  color: var(--canvas);
   white-space: nowrap;
+}
+.cookie-banner .ds-btn-primary:hover,
+.cookie-panel .ds-btn-primary:hover {
+  background: var(--ink-hover);
+  color: var(--canvas);
+  filter: none;
 }
 .cookie-banner .ds-btn-ghost {
   white-space: nowrap;
 }
 @media (max-width: 639px) {
   .cookie-banner {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 8px 16px;
-    gap: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    gap: 0.5rem;
   }
   .cookie-banner p {
-    line-height: 1.35;
+    /* 10rem basis: one row at 390 / 100% text, full-width wrap at 200%. */
+    flex: 1 1 10rem;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: break-word;
   }
   /* Keep a 44px hit target on Manage without stretching the copy block. */
   .cookie-banner .cookie-text-btn {
@@ -522,15 +545,15 @@ a[aria-disabled="true"] { opacity: 0.55; }
     inset: -12px;
   }
   .cookie-banner .cookie-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.5rem;
   }
   .cookie-banner .cookie-actions .ds-btn-ghost,
   .cookie-banner .cookie-actions .ds-btn-primary {
-    width: 100%;
+    width: auto;
     white-space: nowrap;
-    padding-inline: 12px;
+    padding-inline: 0.75rem;
   }
 }
 
