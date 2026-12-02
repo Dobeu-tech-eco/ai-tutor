@@ -45,12 +45,9 @@ describe("/book, /privacy, and /terms redirects", () => {
 describe("price flag copy", () => {
   it("shows the approved fee copy and the exact price line", () => {
     expect(SHOW_SESSION_PRICE).toBe(true);
-    expect(sessionFeeCopy("hero")).toContain("$249");
-    expect(sessionFeeCopy("book")).toContain("One session is $249");
     expect(sessionFeeCopy("success")).toBe(
-      "Jeremy will reach out within a day with a proposed time. The session is $249. You pay only when you book through the Stripe checkout, and nothing is charged by sending this request. Check your inbox — sometimes it lands in spam.",
+      "We'll reach out within 2 business days to set your session time. If we can't find a time within 30 days, you'll get a full refund. The session is $249, charged when you book.",
     );
-    expect(sessionFeeCopy("success")).not.toContain("no payment is taken until we confirm the booking");
     expect(PRICE_LINE).toBe("$249 · one session · 60 minutes");
     const form = source("components/BookingForm.tsx");
     expect(form).toContain("PRICE_LINE");
@@ -65,6 +62,13 @@ describe("price flag copy", () => {
     expect(form).toContain("CHECKBOX_AFTER_TERMS");
     expect(form).not.toContain('href="/terms"');
     expect(form).not.toContain("https://dobeu.net/terms");
+  });
+
+  it.each(["hero", "book", "success"] as const)("describes pay-at-booking terms in the %s copy", (slot) => {
+    const copy = sessionFeeCopy(slot);
+    expect(copy).toContain("$249, charged when you book");
+    expect(copy).toContain("within 2 business days");
+    expect(copy).not.toMatch(/within a day|no payment is taken|confirmation[- ]email|email[- ]confirmation|check your inbox/i);
   });
 
   it("keeps $249 out of the title, Open Graph, and sitemap", () => {

@@ -1,5 +1,6 @@
 import { BookCta } from "@/components/BookCta";
 import HeroFlow from "@/components/HeroFlow";
+import { sessionFeeCopy } from "@/lib/session-price";
 
 export default function Hero() {
   return (
@@ -14,7 +15,9 @@ export default function Hero() {
             <div>
               <BookCta />
             </div>
-            <p className="hero-note">60 minutes, one on one. You don&apos;t need to be technical.</p>
+            <p className="hero-note">
+              60 minutes, one on one. You don&apos;t need to be technical. {sessionFeeCopy("hero")}
+            </p>
           </div>
         </div>
         <HeroFlow />

@@ -10,6 +10,7 @@ import {
   CHECKBOX_TERMS_LABEL,
   PRICE_LINE,
   SESSION_TERMS_URL,
+  sessionFeeCopy,
 } from "@/lib/session-price";
 
 type FieldKey = "name" | "email" | "goal" | "agree";
@@ -111,7 +112,7 @@ export default function BookingForm() {
         <div className="band-head rv">
           <h2 id="book-h">Book your session</h2>
           <p className="muted prose">
-            Tell us a little about your work, then pay to confirm. We&apos;ll contact you within 2 business days of payment to set a time.
+            {sessionFeeCopy("book")}
           </p>
         </div>
         <div>

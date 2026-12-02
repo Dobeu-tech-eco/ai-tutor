@@ -22,16 +22,16 @@ export const CHECKBOX_SENTENCE =
 
 const COPY = {
   hidden: {
-    hero: "We'll reply within a day with a proposed time. No payment is taken when you request a session.",
-    book: "Tell us a little about your work. We'll reply within a day with a proposed time. No payment is taken when you request a session.",
+    hero: "We'll reach out within 2 business days to set your session time.",
+    book: "Tell us a little about your work. We'll reach out within 2 business days to set your session time.",
     success:
-      "Jeremy will reach out within a day with a proposed time. Check your inbox — sometimes it lands in spam.",
+      "We'll reach out within 2 business days to set your session time. If we can't find a time within 30 days, you'll get a full refund.",
   },
   shown: {
-    hero: "One session, $249. We'll reply within a day with a proposed time. No payment is taken when you request a session.",
-    book: "Tell us a little about your work. One session is $249. We'll reply within a day with a proposed time. No payment is taken when you request a session.",
+    hero: "One session is $249, charged when you book. We'll reach out within 2 business days to set your session time.",
+    book: "Tell us a little about your work. One session is $249, charged when you book. We'll reach out within 2 business days to set your session time.",
     success:
-      "Jeremy will reach out within a day with a proposed time. The session is $249. You pay only when you book through the Stripe checkout, and nothing is charged by sending this request. Check your inbox — sometimes it lands in spam.",
+      "We'll reach out within 2 business days to set your session time. If we can't find a time within 30 days, you'll get a full refund. The session is $249, charged when you book.",
   },
 } as const;
 
