@@ -41,7 +41,8 @@ describe("landing copy", () => {
     expect(textOf(createElement(HowItWorks))).toContain("What we set up and next steps.");
     expect(source("components/HowItWorks.tsx")).not.toContain("a short playbook");
     expect(source("app/layout.tsx")).not.toContain("Set up AI on the tools you already use.");
-    expect(source("app/landing.css")).toContain("font-size: clamp(38px, 6.2vw, 68px);");
+    expect(source("app/landing.css")).toContain("font-size: var(--type-h1);");
+    expect(source("app/tokens.css")).toContain("--type-h1: clamp(2.375rem, 6.2vw, 4.25rem);");
     expect(hero).not.toContain("anim-rise");
     expect(hero).not.toContain("$249");
     const cta = source("components/BookCta.tsx");

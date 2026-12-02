@@ -11,8 +11,8 @@ export default function HomePage() {
   return (
     <div className="lp">
       <a className="skip" href="#main">Skip to main content</a>
-      <Navbar />
-      <main id="main">
+      <Navbar showRoute />
+      <main id="main" tabIndex={-1}>
         <Hero />
         <HowItWorks />
         <WhoItsFor />

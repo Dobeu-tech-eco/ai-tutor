@@ -18,7 +18,7 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="band" aria-labelledby="session-h">
+    <section className="band" id="session" aria-labelledby="session-h">
       <div className="wrap split">
         <div className="band-head rv">
           <h2 id="session-h">What happens in the session</h2>

@@ -88,6 +88,15 @@ describe("payment link", () => {
     expect(sessionPaymentLink(testLink)).toBe(testLink);
     expect(sessionPaymentLink("sk_live_secret")).toBe(DEFAULT_SESSION_PAYMENT_LINK);
   });
+
+  it("keeps the booking navigation on the live Payment Link with the provided email", () => {
+    const destination = new URL(sessionPaymentLink(undefined));
+    destination.searchParams.set("prefilled_email", "preview@example.com");
+    expect(destination.host).toBe("buy.stripe.com");
+    expect(destination.pathname).toBe("/cNi14ncYa8LT5aya147bW02");
+    expect(destination.searchParams.get("prefilled_email")).toBe("preview@example.com");
+    expect(source("components/BookingForm.tsx")).toContain('searchParams.set("prefilled_email"');
+  });
 });
 
 describe("PostHog stays off without a public phc_ key", () => {
