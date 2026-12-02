@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useCookieConsent } from "@/hooks/use-cookie-consent";
+import { hasGlobalPrivacyControl, shouldAllowOptionalAnalytics } from "@/lib/privacy-signals";
 import {
   posthogClientConfig,
   POSTHOG_EVENTS,
@@ -27,7 +28,7 @@ function watchOnce(
   if (!el || seen.has(event)) return;
   const observer = new IntersectionObserver(
     (entries) => {
-      if (seen.has(event) || !entries.some((entry) => entry.isIntersecting)) return;
+      if (hasGlobalPrivacyControl() || seen.has(event) || !entries.some((entry) => entry.isIntersecting)) return;
       seen.add(event);
       posthog.capture(event, props);
       observer.disconnect();
@@ -44,42 +45,46 @@ function watchOnce(
  * mask_all_inputs, session recording off, autocapture off.
  */
 export function Analytics() {
-  const { consent } = useCookieConsent();
+  const { consent, isGPC } = useCookieConsent();
   const seenViews = useRef(new Set<PostHogEventName>());
   const generation = useRef(0);
   const armed = useRef(false);
 
   useEffect(() => {
+    const token = ++generation.current;
+    if (hasGlobalPrivacyControl()) return;
+
     const config = posthogClientConfig({
       key: process.env.NEXT_PUBLIC_POSTHOG_KEY,
       host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
     });
     if (!config) return;
 
-    const token = ++generation.current;
     const observers: IntersectionObserver[] = [];
     const onClick = (event: MouseEvent) => {
+      if (hasGlobalPrivacyControl()) return;
       const el = (event.target as Element | null)?.closest("a,button");
       if (!el) return;
       const href = el.getAttribute("href");
       if (href !== "#book" && !el.hasAttribute("data-book-cta")) return;
       void import("posthog-js").then(({ default: posthog }) => {
-        if (generation.current !== token) return;
+        if (generation.current !== token || hasGlobalPrivacyControl()) return;
         posthog.capture(POSTHOG_EVENTS.click_book_cta, {
           location: el.getAttribute("data-cta") || "hero",
         });
       });
     };
     const onTrack = (event: Event) => {
+      if (hasGlobalPrivacyControl()) return;
       const detail = (event as CustomEvent<TrackDetail>).detail;
       if (detail?.name !== POSTHOG_EVENTS.click_pay_link) return;
       void import("posthog-js").then(({ default: posthog }) => {
-        if (generation.current !== token) return;
+        if (generation.current !== token || hasGlobalPrivacyControl()) return;
         posthog.capture(POSTHOG_EVENTS.click_pay_link, detail.props);
       });
     };
 
-    if (!consent.analytics) {
+    if (!shouldAllowOptionalAnalytics(consent.analytics)) {
       if (armed.current) {
         void import("posthog-js").then(({ default: posthog }) => {
           if (generation.current !== token) return;
@@ -95,7 +100,7 @@ export function Analytics() {
 
     armed.current = true;
     void import("posthog-js").then(({ default: posthog }) => {
-      if (generation.current !== token) return;
+      if (generation.current !== token || !shouldAllowOptionalAnalytics(consent.analytics)) return;
       if (!posthog.__loaded) {
         posthog.init(config.key, {
           api_host: config.host,
@@ -130,11 +135,12 @@ export function Analytics() {
     });
 
     return () => {
+      generation.current++;
       for (const item of observers) item.disconnect();
       document.removeEventListener("click", onClick);
       document.removeEventListener("lp:track", onTrack);
     };
-  }, [consent.analytics]);
+  }, [consent.analytics, isGPC]);
 
   return null;
 }

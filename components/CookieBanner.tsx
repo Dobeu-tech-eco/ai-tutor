@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { useCookieConsent, type ConsentState } from "@/hooks/use-cookie-consent";
+import { PRIVACY_SIGNAL_NOTICE } from "@/lib/privacy-signals";
 
 const PRIVACY_URL = "https://dobeu.net/privacy";
 
@@ -10,7 +11,7 @@ const PRIVACY_URL = "https://dobeu.net/privacy";
  * opts in. This notice covers tutor.dobeu.net.
  */
 export function CookieBanner() {
-  const { consent, acceptAll, declineAll, savePreferences, isDNT } = useCookieConsent();
+  const { consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
   const [showPrefs, setShowPrefs] = useState(false);
   const [draft, setDraft] = useState<Omit<ConsentState, "decided">>({
     analytics: false,
@@ -44,6 +45,7 @@ export function CookieBanner() {
             Choose which categories you allow on tutor.dobeu.net. Strictly necessary
             cookies cannot be disabled.{" "}
             <a href={PRIVACY_URL}>Privacy</a>
+            {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
           </p>
           <CategoryRow
             label="Strictly necessary"
@@ -101,6 +103,7 @@ export function CookieBanner() {
         >
           Manage
         </button>
+        {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
       </p>
       <div className="cookie-actions">
         <button type="button" className="ds-btn-ghost" onClick={declineAll}>

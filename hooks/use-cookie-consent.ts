@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { hasGlobalPrivacyControl, shouldAllowOptionalAnalytics } from "@/lib/privacy-signals";
 
 export type ConsentCategory = "analytics" | "marketing";
 
@@ -33,7 +34,7 @@ function readConsent(): ConsentState {
     const parsed = JSON.parse(raw) as { analytics?: unknown; marketing?: unknown };
     return {
       decided: true,
-      analytics: Boolean(parsed.analytics),
+      analytics: shouldAllowOptionalAnalytics(Boolean(parsed.analytics)),
       marketing: Boolean(parsed.marketing),
     };
   } catch {
@@ -74,13 +75,6 @@ export function useCookieConsent() {
     return () => window.removeEventListener(CONSENT_EVENT, sync);
   }, []);
 
-  const acceptAll = useCallback(() => {
-    const state: ConsentState = { decided: true, analytics: true, marketing: true };
-    writeCookie(COOKIE_NAME, JSON.stringify({ analytics: true, marketing: true }), COOKIE_MAX_AGE);
-    setConsentState(state);
-    broadcastConsentChange();
-  }, []);
-
   const declineAll = useCallback(() => {
     const state: ConsentState = { decided: true, analytics: false, marketing: false };
     writeCookie(COOKIE_NAME, JSON.stringify({ analytics: false, marketing: false }), COOKIE_MAX_AGE);
@@ -89,13 +83,26 @@ export function useCookieConsent() {
   }, []);
 
   const savePreferences = useCallback((prefs: Omit<ConsentState, "decided">) => {
-    const state: ConsentState = { decided: true, ...prefs };
-    writeCookie(COOKIE_NAME, JSON.stringify(prefs), COOKIE_MAX_AGE);
+    const analytics = shouldAllowOptionalAnalytics(prefs.analytics);
+    const state: ConsentState = { decided: true, ...prefs, analytics };
+    writeCookie(COOKIE_NAME, JSON.stringify({ ...prefs, analytics }), COOKIE_MAX_AGE);
     setConsentState(state);
     broadcastConsentChange();
   }, []);
 
-  return { consent, acceptAll, declineAll, savePreferences, isDNT: isDNT() };
+  const acceptAll = useCallback(() => {
+    savePreferences({ analytics: true, marketing: true });
+  }, [savePreferences]);
+
+  const isGPC = hasGlobalPrivacyControl();
+  return {
+    consent: isGPC && consent.analytics ? { ...consent, analytics: false } : consent,
+    acceptAll,
+    declineAll,
+    savePreferences,
+    isDNT: isDNT(),
+    isGPC,
+  };
 }
 
 declare global {
