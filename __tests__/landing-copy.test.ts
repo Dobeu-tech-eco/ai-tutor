@@ -57,8 +57,9 @@ describe("landing copy", () => {
     expect(priceAt).toBeGreaterThan(-1);
     expect(payAt).toBeGreaterThan(priceAt);
     const text = html.replace(/<[^>]+>/g, "");
+    expect(text).toContain("$249, charged when you book");
     expect(text).toContain("$249 · one session · 60 minutes");
-    expect(text.match(/\$249/g)).toEqual(["$249"]);
+    expect(text.match(/\$249/g)).toEqual(["$249", "$249"]);
     expect(text).toContain("Continue to payment");
     expect(text).toContain(
       "I agree to the Learn with Dobeu Session Terms (opens in a new tab). I get a full refund if I cancel 24 or more hours before my session, one free reschedule, and a full refund if Dobeu cancels.",
