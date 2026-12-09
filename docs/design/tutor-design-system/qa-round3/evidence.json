@@ -1,0 +1,571 @@
+{
+  "base": "http://127.0.0.1:3105",
+  "shots": {
+    "focus-agree-390.png": "/workspace/tutor-dobeu/design-system/qa-round3/focus-agree-390.png",
+    "text200-390-skiplink-unfocused.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-390-skiplink-unfocused.png",
+    "text200-390-skiplink-focused.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-390-skiplink-focused.png",
+    "text200-390-book.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-390-book.png",
+    "text200-1440-book.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-1440-book.png"
+  },
+  "measurements": {
+    "book_form_390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "fontSize": "16px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(136px,8.5rem)",
+      "scrollPaddingTop": "88px",
+      "scrollPaddingBottom": "136px",
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "height": 80,
+        "width": 390
+      },
+      "headerWrap": {
+        "height": 80,
+        "top": 0,
+        "bottom": 80
+      },
+      "brand": {
+        "top": 18,
+        "bottom": 62,
+        "left": 16,
+        "right": 294,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 18,
+        "bottom": 62,
+        "height": 44,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 737.609375,
+        "bottom": 844,
+        "height": 106.390625
+      },
+      "skip": {
+        "top": -1688,
+        "bottom": -1640.8125,
+        "height": 47.1875,
+        "width": 194,
+        "visibleTop": "-1688px"
+      },
+      "skipInViewport": false,
+      "agree": {
+        "top": 95.828125,
+        "bottom": 139.828125,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 327.328125,
+        "bottom": 379.328125,
+        "height": 52
+      },
+      "agreeClearHeader": true,
+      "agreeClearBanner": true,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 401.328125,
+          "bottom": 447.828125,
+          "height": 46.5
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 447.828125,
+          "bottom": 522.328125,
+          "height": 74.5
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    },
+    "focus_agree_390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "fontSize": "16px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(136px,8.5rem)",
+      "scrollPaddingTop": "88px",
+      "scrollPaddingBottom": "136px",
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "height": 80,
+        "width": 390
+      },
+      "headerWrap": {
+        "height": 80,
+        "top": 0,
+        "bottom": 80
+      },
+      "brand": {
+        "top": 18,
+        "bottom": 62,
+        "left": 16,
+        "right": 294,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 18,
+        "bottom": 62,
+        "height": 44,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 737.609375,
+        "bottom": 844,
+        "height": 106.390625
+      },
+      "skip": {
+        "top": -1688,
+        "bottom": -1640.8125,
+        "height": 47.1875,
+        "width": 194,
+        "visibleTop": "-1688px"
+      },
+      "skipInViewport": false,
+      "agree": {
+        "top": 175.828125,
+        "bottom": 219.828125,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 407.328125,
+        "bottom": 459.328125,
+        "height": 52
+      },
+      "agreeClearHeader": true,
+      "agreeClearBanner": true,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 481.328125,
+          "bottom": 527.828125,
+          "height": 46.5
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 527.828125,
+          "bottom": 602.328125,
+          "height": 74.5
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    },
+    "skiplink_unfocused_390_200": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "fontSize": "32px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(136px,8.5rem)",
+      "scrollPaddingTop": "168px",
+      "scrollPaddingBottom": "272px",
+      "header": {
+        "top": 0,
+        "bottom": 160,
+        "height": 160,
+        "width": 390
+      },
+      "headerWrap": {
+        "height": 160,
+        "top": 0,
+        "bottom": 160
+      },
+      "brand": {
+        "top": 19,
+        "bottom": 63,
+        "left": 16,
+        "right": 374,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 93,
+        "bottom": 141,
+        "height": 48,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 737.609375,
+        "bottom": 844,
+        "height": 106.390625
+      },
+      "skip": {
+        "top": -1688,
+        "bottom": -1559.21875,
+        "height": 128.78125,
+        "width": 350,
+        "visibleTop": "-1688px"
+      },
+      "skipInViewport": false,
+      "agree": {
+        "top": 10811.671875,
+        "bottom": 10855.671875,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 11133.671875,
+        "bottom": 11215.265625,
+        "height": 81.59375
+      },
+      "agreeClearHeader": true,
+      "agreeClearBanner": false,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 11237.265625,
+          "bottom": 11423.265625,
+          "height": 186
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 11423.265625,
+          "bottom": 11613.265625,
+          "height": 190
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    },
+    "skiplink_focused_390_200": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "fontSize": "32px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(136px,8.5rem)",
+      "scrollPaddingTop": "168px",
+      "scrollPaddingBottom": "272px",
+      "header": {
+        "top": 0,
+        "bottom": 160,
+        "height": 160,
+        "width": 390
+      },
+      "headerWrap": {
+        "height": 160,
+        "top": 0,
+        "bottom": 160
+      },
+      "brand": {
+        "top": 19,
+        "bottom": 63,
+        "left": 16,
+        "right": 374,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 93,
+        "bottom": 141,
+        "height": 48,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 737.609375,
+        "bottom": 844,
+        "height": 106.390625
+      },
+      "skip": {
+        "top": 12,
+        "bottom": 140.78125,
+        "height": 128.78125,
+        "width": 350,
+        "visibleTop": "12px"
+      },
+      "skipInViewport": true,
+      "agree": {
+        "top": 10811.671875,
+        "bottom": 10855.671875,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 11133.671875,
+        "bottom": 11215.265625,
+        "height": 81.59375
+      },
+      "agreeClearHeader": true,
+      "agreeClearBanner": false,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 11237.265625,
+          "bottom": 11423.265625,
+          "height": 186
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 11423.265625,
+          "bottom": 11613.265625,
+          "height": 190
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    },
+    "book_390_200": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "fontSize": "32px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(136px,8.5rem)",
+      "scrollPaddingTop": "168px",
+      "scrollPaddingBottom": "272px",
+      "header": {
+        "top": 0,
+        "bottom": 160,
+        "height": 160,
+        "width": 390
+      },
+      "headerWrap": {
+        "height": 160,
+        "top": 0,
+        "bottom": 160
+      },
+      "brand": {
+        "top": 19,
+        "bottom": 63,
+        "left": 16,
+        "right": 374,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 93,
+        "bottom": 141,
+        "height": 48,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 737.609375,
+        "bottom": 844,
+        "height": 106.390625
+      },
+      "skip": {
+        "top": -1688,
+        "bottom": -1559.21875,
+        "height": 128.78125,
+        "width": 350,
+        "visibleTop": "-1688px"
+      },
+      "skipInViewport": false,
+      "agree": {
+        "top": -229.328125,
+        "bottom": -185.328125,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 92.671875,
+        "bottom": 174.265625,
+        "height": 81.59375
+      },
+      "agreeClearHeader": false,
+      "agreeClearBanner": true,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 196.265625,
+          "bottom": 382.265625,
+          "height": 186
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 382.265625,
+          "bottom": 572.265625,
+          "height": 190
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    },
+    "book_1440_200": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "fontSize": "32px",
+      "headerHeightToken": "max(80px,5rem)",
+      "cookieSpace": "max(112px,7rem)",
+      "scrollPaddingTop": "168px",
+      "scrollPaddingBottom": "224px",
+      "header": {
+        "top": 0,
+        "bottom": 160,
+        "height": 160,
+        "width": 1440
+      },
+      "headerWrap": {
+        "height": 160,
+        "top": 0,
+        "bottom": 160
+      },
+      "brand": {
+        "top": 58,
+        "bottom": 102,
+        "left": 16,
+        "right": 1273,
+        "height": 44,
+        "text": "Learn with Dobeu"
+      },
+      "studio": {
+        "top": 56,
+        "bottom": 104,
+        "height": 48,
+        "text": "dobeu.net"
+      },
+      "brandFullyInHeader": true,
+      "banner": {
+        "top": 832.703125,
+        "bottom": 900,
+        "height": 67.296875
+      },
+      "skip": {
+        "top": -1800,
+        "bottom": -1722.40625,
+        "height": 77.59375,
+        "width": 406,
+        "visibleTop": "-1800px"
+      },
+      "skipInViewport": false,
+      "agree": {
+        "top": 208.890625,
+        "bottom": 252.890625,
+        "width": 44,
+        "height": 44
+      },
+      "pay": {
+        "top": 409.484375,
+        "bottom": 461.484375,
+        "height": 52
+      },
+      "agreeClearHeader": true,
+      "agreeClearBanner": true,
+      "notices": [
+        {
+          "text": "You must be 18 or older. We do not knowingly collect information from children.",
+          "top": 486.484375,
+          "bottom": 579.484375,
+          "height": 93
+        },
+        {
+          "text": "We use your details only to schedule your session.\nSee our Privacy Policy.",
+          "top": 579.484375,
+          "bottom": 676.484375,
+          "height": 97
+        }
+      ],
+      "noticesClearBanner": true,
+      "overflowX": 0
+    }
+  },
+  "focus_agree_not_duplicate_of_book_form": true,
+  "focus_agree_sha256": "bb0fbce59b888500d7036c79a83f6246f8274aaa9f1aa5168e58a0608bed6a88",
+  "book_form_ref_sha256": "96428e5c2560e7b0e5fc17ceaf3f91d9ac0d3ed100967011ae524785bf0eeb23",
+  "labelFont": {
+    "100pct_390": {
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontSizePx": 16,
+      "linkFontSize": "16px",
+      "rootFontSize": "16px",
+      "label": {
+        "top": 337.828125,
+        "bottom": 457.828125,
+        "height": 120,
+        "text": "I agree to the Learn with Dobeu Session Terms\n(opens in a new tab)\n. I get a ful"
+      },
+      "agree": {
+        "top": 337.828125,
+        "bottom": 381.828125,
+        "width": 44,
+        "height": 44
+      },
+      "headerHeight": 80,
+      "bannerHeight": 106.390625,
+      "bannerTop": 737.609375,
+      "labelClearHeader": true,
+      "labelClearBanner": true,
+      "overflowX": 0
+    },
+    "text200-390-book.png": {
+      "fontSize": "32px",
+      "lineHeight": "48px",
+      "fontSizePx": 32,
+      "linkFontSize": "32px",
+      "rootFontSize": "32px",
+      "label": {
+        "top": 171.671875,
+        "bottom": 651.671875,
+        "height": 480,
+        "text": "I agree to the Learn with Dobeu Session Terms\n(opens in a new tab)\n. I get a ful"
+      },
+      "agree": {
+        "top": 129.671875,
+        "bottom": 173.671875,
+        "width": 44,
+        "height": 44
+      },
+      "headerHeight": 160,
+      "bannerHeight": 106.390625,
+      "bannerTop": 737.609375,
+      "labelClearHeader": true,
+      "labelClearBanner": true,
+      "overflowX": 0
+    },
+    "text200-1440-book.png": {
+      "fontSize": "32px",
+      "lineHeight": "48px",
+      "fontSizePx": 32,
+      "linkFontSize": "32px",
+      "rootFontSize": "32px",
+      "label": {
+        "top": 301.890625,
+        "bottom": 541.890625,
+        "height": 240,
+        "text": "I agree to the Learn with Dobeu Session Terms\n(opens in a new tab)\n. I get a ful"
+      },
+      "agree": {
+        "top": 301.890625,
+        "bottom": 345.890625,
+        "width": 44,
+        "height": 44
+      },
+      "headerHeight": 160,
+      "bannerHeight": 67.296875,
+      "bannerTop": 832.703125,
+      "labelClearHeader": true,
+      "labelClearBanner": true,
+      "overflowX": 0
+    }
+  },
+  "label_shots": {
+    "text200-390-book.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-390-book.png",
+    "text200-1440-book.png": "/workspace/tutor-dobeu/design-system/qa-round3/text200-1440-book.png"
+  },
+  "base_round3b": "http://127.0.0.1:3105"
+}
