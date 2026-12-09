@@ -1,0 +1,660 @@
+{
+  "base": "http://127.0.0.1:3106",
+  "shots": {
+    "home-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/home-390.png",
+    "banner-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/banner-390.png",
+    "hero-end-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/hero-end-390.png",
+    "book-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/book-390.png",
+    "focus-agree-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/focus-agree-390.png",
+    "home-1440.png": "/workspace/tutor-dobeu/design-system/qa-phase2/home-1440.png",
+    "banner-1440.png": "/workspace/tutor-dobeu/design-system/qa-phase2/banner-1440.png",
+    "book-1440.png": "/workspace/tutor-dobeu/design-system/qa-phase2/book-1440.png",
+    "home-390-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/home-390-200pct.png",
+    "banner-390-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/banner-390-200pct.png",
+    "book-390-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/book-390-200pct.png",
+    "home-1440-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/home-1440-200pct.png",
+    "banner-1440-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/banner-1440-200pct.png",
+    "book-1440-200pct.png": "/workspace/tutor-dobeu/design-system/qa-phase2/book-1440-200pct.png",
+    "request-received-390.png": "/workspace/tutor-dobeu/design-system/qa-phase2/request-received-390.png",
+    "request-received-1440.png": "/workspace/tutor-dobeu/design-system/qa-phase2/request-received-1440.png",
+    "book-390-200pct-pay.png": "/workspace/tutor-dobeu/design-system/qa-phase2/book-390-200pct-pay.png"
+  },
+  "measurements": {
+    "home_390_100": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 54,
+      "bannerTop": 790,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "70px",
+      "overflowX": 0,
+      "agree": {
+        "top": 4396.828125,
+        "bottom": 4440.828125,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "pay": {
+        "top": 4628.328125,
+        "bottom": 4680.328125,
+        "w": 350,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "label": {
+        "fontSize": "16px",
+        "top": 4396.828125,
+        "bottom": 4516.828125,
+        "w": 296,
+        "h": 120,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "path": "/"
+    },
+    "hero_end_390": {
+      "headerHeight": 80,
+      "headerBottom": 80,
+      "labels": [
+        {
+          "text": "A client email lands in your inbox The tools you already use",
+          "top": -182.109375,
+          "bottom": -109.265625,
+          "overlapsHeader": false
+        },
+        {
+          "text": "AI drafts a reply Prompted with your notes and past replies",
+          "top": -83.25,
+          "bottom": -14.453125,
+          "overlapsHeader": false
+        },
+        {
+          "text": "You review and edit You keep the judgment",
+          "top": 23.71875,
+          "bottom": 72.265625,
+          "overlapsHeader": true
+        },
+        {
+          "text": "You send it Nothing goes out without you",
+          "top": 120.5625,
+          "bottom": 169.109375,
+          "overlapsHeader": false
+        }
+      ]
+    },
+    "book_390_100": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 54,
+      "bannerTop": 790,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "70px",
+      "overflowX": 0,
+      "agree": {
+        "top": 87.828125,
+        "bottom": 131.828125,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "pay": {
+        "top": 319.328125,
+        "bottom": 371.328125,
+        "w": 350,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "label": {
+        "fontSize": "16px",
+        "top": 87.828125,
+        "bottom": 207.828125,
+        "w": 296,
+        "h": 120,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "path": "/"
+    },
+    "focus_agree_390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 54,
+      "bannerTop": 790,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "70px",
+      "overflowX": 0,
+      "agree": {
+        "top": 175.828125,
+        "bottom": 219.828125,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "pay": {
+        "top": 407.328125,
+        "bottom": 459.328125,
+        "w": 350,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "label": {
+        "fontSize": "16px",
+        "top": 175.828125,
+        "bottom": 295.828125,
+        "w": 296,
+        "h": 120,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "path": "/"
+    },
+    "home_1440_100": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 53,
+      "bannerTop": 847,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "69px",
+      "overflowX": 0,
+      "agree": {
+        "top": 4553.09375,
+        "bottom": 4597.09375,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "pay": {
+        "top": 4711.09375,
+        "bottom": 4763.09375,
+        "w": 256.21875,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "label": {
+        "fontSize": "16px",
+        "top": 4553.09375,
+        "bottom": 4625.09375,
+        "w": 490,
+        "h": 72,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "path": "/"
+    },
+    "book_1440_100": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 53,
+      "bannerTop": 847,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "69px",
+      "overflowX": 0,
+      "agree": {
+        "top": 176.09375,
+        "bottom": 220.09375,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "pay": {
+        "top": 334.09375,
+        "bottom": 386.09375,
+        "w": 256.21875,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "label": {
+        "fontSize": "16px",
+        "top": 176.09375,
+        "bottom": 248.09375,
+        "w": 490,
+        "h": 72,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "path": "/"
+    },
+    "home_390_200": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "32px",
+      "headerHeight": 160,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 167,
+      "bannerTop": 677,
+      "bannerFontSize": "24px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "183px",
+      "overflowX": 0,
+      "agree": {
+        "top": 10867.671875,
+        "bottom": 10911.671875,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "pay": {
+        "top": 11549.671875,
+        "bottom": 11631.265625,
+        "w": 350,
+        "h": 81.59375,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "label": {
+        "fontSize": "32px",
+        "top": 10867.671875,
+        "bottom": 11347.671875,
+        "w": 296,
+        "h": 480,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "path": "/"
+    },
+    "book_390_200": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "32px",
+      "headerHeight": 160,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 167,
+      "bannerTop": 677,
+      "bannerFontSize": "24px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "183px",
+      "overflowX": 0,
+      "agree": {
+        "top": 171.671875,
+        "bottom": 215.671875,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "pay": {
+        "top": 853.671875,
+        "bottom": 935.265625,
+        "w": 350,
+        "h": 81.59375,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "label": {
+        "fontSize": "32px",
+        "top": 171.671875,
+        "bottom": 651.671875,
+        "w": 296,
+        "h": 480,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "path": "/"
+    },
+    "home_1440_200": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "rootFontSize": "32px",
+      "headerHeight": 160,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 67,
+      "bannerTop": 833,
+      "bannerFontSize": "24px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "83px",
+      "overflowX": 0,
+      "agree": {
+        "top": 6381.890625,
+        "bottom": 6425.890625,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "pay": {
+        "top": 6774.484375,
+        "bottom": 6826.484375,
+        "w": 452.421875,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "label": {
+        "fontSize": "32px",
+        "top": 6381.890625,
+        "bottom": 6621.890625,
+        "w": 677.40625,
+        "h": 240,
+        "clearHeader": true,
+        "clearBanner": false
+      },
+      "path": "/"
+    },
+    "book_1440_200": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "rootFontSize": "32px",
+      "headerHeight": 160,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 67,
+      "bannerTop": 833,
+      "bannerFontSize": "24px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "83px",
+      "overflowX": 0,
+      "agree": {
+        "top": 171.890625,
+        "bottom": 215.890625,
+        "w": 44,
+        "h": 44,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "pay": {
+        "top": 564.484375,
+        "bottom": 616.484375,
+        "w": 452.421875,
+        "h": 52,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "label": {
+        "fontSize": "32px",
+        "top": 171.890625,
+        "bottom": 411.890625,
+        "w": 677.40625,
+        "h": 240,
+        "clearHeader": true,
+        "clearBanner": true
+      },
+      "path": "/"
+    },
+    "rr_390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 54,
+      "bannerTop": 790,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "70px",
+      "overflowX": 0,
+      "agree": null,
+      "pay": null,
+      "label": null,
+      "path": "/request-received",
+      "hasSharedHeader": true,
+      "hasRoute": false
+    },
+    "rr_1440": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "rootFontSize": "16px",
+      "headerHeight": 80,
+      "headerUnstick": false,
+      "headerPosition": "sticky",
+      "bannerHeight": 53,
+      "bannerTop": 847,
+      "bannerFontSize": "12px",
+      "acceptLines": 1,
+      "acceptBg": "rgb(19, 18, 33)",
+      "cookieSpace": "69px",
+      "overflowX": 0,
+      "agree": null,
+      "pay": null,
+      "label": null,
+      "path": "/request-received",
+      "hasSharedHeader": true,
+      "hasRoute": false
+    },
+    "book_390_200_pay_scrolled": {
+      "pay": {
+        "top": 171.671875,
+        "bottom": 253.265625,
+        "w": 350,
+        "h": 81.59375
+      },
+      "headerBottom": 160,
+      "headerHeight": 160,
+      "bannerTop": 529,
+      "bannerHeight": 315,
+      "cookieSpace": "331px",
+      "clearHeader": true,
+      "clearBanner": true,
+      "priceLink": {
+        "top": 97.671875,
+        "bottom": 148.671875,
+        "w": 237,
+        "h": 51,
+        "text-decoration-line": "underline",
+        "text-decoration-thickness": "1px",
+        "text-underline-offset": "6.8px",
+        "text-decoration-color": "color(srgb 0.0745098 0.0705882 0.129412 / 0.4)",
+        "font-size": "34px",
+        "color": "rgb(19, 18, 33)"
+      }
+    },
+    "request_received_390_footer": {
+      "footer": {
+        "top": 554.34375,
+        "bottom": 773.84375,
+        "w": 390,
+        "h": 219.5
+      },
+      "banner": {
+        "top": 790,
+        "bottom": 844,
+        "w": 390,
+        "h": 54
+      },
+      "cookieSpace": "70px",
+      "clearBanner": true,
+      "scroll": {
+        "sh": 997,
+        "ch": 844,
+        "sy": 153
+      }
+    },
+    "banner_390_200": {
+      "banner": {
+        "top": 529,
+        "bottom": 844,
+        "w": 390,
+        "h": 315,
+        "font-size": "24px"
+      },
+      "decline": {
+        "top": 644,
+        "bottom": 732,
+        "w": 342,
+        "h": 88,
+        "font-size": "26px",
+        "min-height": "88px",
+        "width": "342px"
+      },
+      "accept": {
+        "top": 748,
+        "bottom": 836,
+        "w": 342,
+        "h": 88,
+        "font-size": "26px",
+        "min-height": "88px",
+        "width": "342px"
+      },
+      "actions": {
+        "top": 644,
+        "bottom": 836,
+        "w": 342,
+        "h": 192,
+        "width": "342px",
+        "flex-direction": "row"
+      },
+      "cookieSpace": "331px",
+      "cookieSpaceInline": "331px"
+    },
+    "banner_390_100": {
+      "banner": {
+        "top": 775,
+        "bottom": 844,
+        "w": 390,
+        "h": 69,
+        "font-size": "12px"
+      },
+      "decline": {
+        "top": 788,
+        "bottom": 832,
+        "w": 93.5,
+        "h": 44,
+        "font-size": "13px",
+        "min-height": "44px",
+        "width": "93.5px"
+      },
+      "accept": {
+        "top": 788,
+        "bottom": 832,
+        "w": 93.5,
+        "h": 44,
+        "font-size": "13px",
+        "min-height": "44px",
+        "width": "93.5px"
+      },
+      "cookieSpace": "85px"
+    },
+    "book_price_link_hover": {
+      "top": 314.671875,
+      "bottom": 365.671875,
+      "w": 237,
+      "h": 51,
+      "text-decoration-line": "underline",
+      "text-decoration-thickness": "1px",
+      "text-underline-offset": "6.8px",
+      "text-decoration-color": "rgb(19, 18, 33)",
+      "color": "rgb(19, 18, 33)"
+    },
+    "request_received_1440_links": {
+      "email": {
+        "top": 398.15625,
+        "bottom": 419.15625,
+        "w": 179,
+        "h": 21,
+        "text-decoration-line": "underline",
+        "text-decoration-thickness": "1px",
+        "text-underline-offset": "3.6px",
+        "text-decoration-color": "color(srgb 0.0745098 0.0705882 0.129412 / 0.4)",
+        "color": "rgb(19, 18, 33)",
+        "font-size": "18px"
+      },
+      "terms": {
+        "top": 442.046875,
+        "bottom": 463.046875,
+        "w": 129,
+        "h": 21,
+        "text-decoration-line": "underline",
+        "text-decoration-thickness": "1px",
+        "text-underline-offset": "3.6px",
+        "text-decoration-color": "color(srgb 0.0745098 0.0705882 0.129412 / 0.4)",
+        "color": "rgb(19, 18, 33)",
+        "font-size": "18px"
+      },
+      "footerNav": {
+        "top": 721.6875,
+        "bottom": 765.6875,
+        "w": 101,
+        "h": 44,
+        "text-decoration-line": "none",
+        "text-decoration-thickness": "auto",
+        "text-decoration-color": "rgb(19, 18, 33)"
+      },
+      "hasHeader": true,
+      "hasFooter": true,
+      "hasRoute": false
+    },
+    "request_received_email_hover": {
+      "top": 398.15625,
+      "bottom": 419.15625,
+      "w": 179,
+      "h": 21,
+      "text-decoration-line": "underline",
+      "text-decoration-thickness": "1px",
+      "text-underline-offset": "3.6px",
+      "text-decoration-color": "rgb(19, 18, 33)",
+      "color": "rgb(19, 18, 33)"
+    }
+  }
+}

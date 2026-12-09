@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-wght.woff2) format("woff2");font-weight:100 900}
+:root{--ink:#131221;--ink-72:rgba(19,18,33,.72);--ink-62:rgba(19,18,33,.62);--hair:rgba(19,18,33,.12);--accent:#5C50D7;--deep:#4A3FA8;--mid:#6B5CE7;--amber:#F4A261;
+--gutter:clamp(20px,5vw,48px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.6;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow:hidden}
+.wrap{max-width:72rem;margin:0 auto;padding:0 var(--gutter)}
+header{position:relative;height:80px;border-bottom:1px solid var(--hair)}
+header .wrap{height:80px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:12px;font-weight:650;font-size:19px;letter-spacing:-.012em;color:var(--ink);text-decoration:none}
+.brand svg{width:32px;height:32px}
+.back{font-size:15px;color:var(--ink-72);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.route{position:absolute;left:0;right:0;bottom:-1px;height:2px}
+.route i{position:absolute;left:0;top:0;height:2px;width:6%;background:var(--accent)}
+.route b{position:absolute;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(19,18,33,.35)}
+.route b.on{background:var(--accent);box-shadow:none}
+h1{margin:0;font-weight:720;letter-spacing:-.035em;line-height:1.04;font-size:clamp(38px,6.2vw,68px)}
+.lede{font-size:clamp(18px,1.9vw,21px);line-height:1.55;color:var(--ink-72);max-width:34rem;margin:0}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--accent);color:#fff;font:600 17px/1 Inter;letter-spacing:-.005em;text-decoration:none}
+.note{font-size:15px;color:var(--ink-72);margin:0}
+.fig{position:relative}
+.cap{font-size:14px;color:var(--ink-62);margin:0 0 18px}
+.fig svg.path{position:absolute;left:0;top:0;overflow:visible}
+.st{position:absolute;display:flex;flex-direction:column;gap:2px;font-size:19px;font-weight:600;letter-spacing:-.012em;line-height:1.3}
+.st small{font-size:15px;font-weight:450;color:var(--ink-62);letter-spacing:0}
+.st.now{color:var(--ink)} .st.next{color:var(--ink-72)}
+/* desktop */
+.d .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;padding-top:72px}
+.d .copy{display:grid;gap:28px;align-content:start}
+.row{display:grid;gap:16px;justify-items:start}
+.d .fig{height:520px;margin-top:6px}
+/* mobile */
+.m header .brand{font-size:18px}
+.m .hero{padding-top:36px;display:grid;gap:28px}
+.m .copy{display:grid;gap:24px}
+.m h1{font-size:38px}
+.m .cta{width:100%;justify-content:center}
+.m .fig{height:520px;margin-top:20px}
+.m .st{font-size:18px;width:auto!important;right:0}
+</style></head>
+<body class="__MODE__">
+<header><div class="wrap">
+<a class="brand" href="#"><svg viewBox="0 0 500 500" aria-hidden="true"><defs>
+<mask id="a" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="315" cy="235" r="78"/></mask>
+<mask id="c1" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/></mask>
+<mask id="c1a" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/><circle cx="315" cy="235" r="78"/></mask></defs>
+<circle cx="322" cy="258" r="105" fill="#4A3FA8" mask="url(#c1a)"/><circle cx="175" cy="248" r="122" fill="#6B5CE7" mask="url(#a)"/><circle cx="315" cy="235" r="78" fill="#F4A261" mask="url(#c1)"/></svg>Learn with Dobeu</a>
+<a class="back" href="#">dobeu.net</a></div>
+<div class="route" aria-hidden="true"><i></i><b class="on" style="left:calc(6% - 3px)"></b><b style="left:34%"></b><b style="left:58%"></b><b style="left:82%"></b></div></header>
+<main class="wrap hero">
+<div class="copy">
+<h1>Start setting up AI on the tools you already use, in one session.</h1>
+<div class="row"><p class="lede">One live, online, 1-on-1 session. Bring the work you'd love to hand off. We set it up together, live, on your real tools while you watch and learn.</p>
+<a class="cta" href="#book">Book a session <span aria-hidden="true">→</span></a>
+<p class="note">60 minutes, one on one. You don't need to be technical.</p></div>
+</div>
+<figure class="fig" style="margin-left:0;margin-right:0;margin-bottom:0">
+<figcaption class="cap">An example workflow. Yours is built around your tools.</figcaption>
+<svg class="path" width="400" height="500" viewBox="0 0 400 500" style="top:44px">
+<path d="M52 116 C 52 150, 118 160, 118 210 S 52 290, 52 340 S 118 400, 118 452" fill="none" stroke="rgba(19,18,33,.16)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="118" cy="210" r="7" fill="#fff" stroke="rgba(19,18,33,.4)" stroke-width="2"/>
+<circle cx="52" cy="340" r="7" fill="#fff" stroke="rgba(19,18,33,.4)" stroke-width="2"/>
+<circle cx="118" cy="452" r="7" fill="#fff" stroke="rgba(19,18,33,.4)" stroke-width="2"/>
+<g transform="translate(-8 -12) scale(.2)"><svg x="0" y="0"/></g>
+<svg x="0" y="4" width="104" height="104" viewBox="0 0 500 500"><defs><mask id="fa" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="315" cy="235" r="78"/></mask>
+<mask id="fc1" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/></mask>
+<mask id="fc1a" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/><circle cx="315" cy="235" r="78"/></mask></defs>
+<circle cx="322" cy="258" r="105" fill="#4A3FA8" mask="url(#fc1a)"/><circle cx="175" cy="248" r="122" fill="#6B5CE7" mask="url(#fa)"/><circle cx="315" cy="235" r="78" fill="#F4A261" mask="url(#fc1)"/></svg>
+</svg>
+<div class="st now" style="left:124px;top:70px;width:300px">A client email lands in your inbox<small>The tools you already use</small></div>
+<div class="st next" style="left:164px;top:236px;width:240px">AI drafts a reply<small>Prompted with your notes and past replies</small></div>
+<div class="st next" style="left:104px;top:360px;width:260px">You review and edit<small>You keep the judgment</small></div>
+<div class="st next" style="left:164px;top:472px;width:240px">You send it<small>Nothing goes out without you</small></div>
+</figure>
+</main>
+</body></html>
