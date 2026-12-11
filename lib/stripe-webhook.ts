@@ -133,20 +133,21 @@ export type WebhookDeps = {
 
 /**
  * 503 and no capture when the webhook secret is missing.
- * 200 and no capture when the PostHog key is missing.
  * 400 when a configured secret does not match the signature.
+ * 200 and no capture for a valid signature when the PostHog key is missing.
  */
 export async function handleStripeWebhook(req: Request, deps: WebhookDeps): Promise<Response> {
   const secret = deps.secret?.trim() ?? "";
-  const config = posthogClientConfig({ key: deps.posthogKey, host: deps.posthogHost });
   if (!secret) return new Response(null, { status: 503 });
-  if (!config) return new Response(null, { status: 200 });
 
   const payload = await req.text();
   const header = req.headers.get("stripe-signature");
   if (!verifyStripeSignature(payload, header, secret, deps.nowMs ?? Date.now())) {
     return Response.json({ error: "invalid signature" }, { status: 400 });
   }
+
+  const config = posthogClientConfig({ key: deps.posthogKey, host: deps.posthogHost });
+  if (!config) return new Response(null, { status: 200 });
 
   let event: unknown;
   try {

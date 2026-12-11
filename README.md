@@ -50,7 +50,7 @@ npm run lint       # next lint
 ## Deploy
 
 Deploys to **Vercel** (project `ai-tutor`, domain **tutor.dobeu.net**). Canonical booking URL is `https://tutor.dobeu.net/#book`. `/book` redirects there. Set the environment
-variables above in the Vercel project settings. Do not set `NEXT_PUBLIC_POSTHOG_KEY` or `NEXT_PUBLIC_POSTHOG_HOST` until the gated follow-up. The public session Payment Link defaults in code; prefer a test-mode link in `NEXT_PUBLIC_SESSION_PAYMENT_LINK` when you have one. Never commit a Stripe secret key.
+variables above in the Vercel project settings. Payment logging is enabled in Production. `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_POSTHOG_KEY`, and `NEXT_PUBLIC_POSTHOG_HOST` were set on Dec 2, 2026. PostHog initialization keeps `mask_all_inputs` enabled and session recording disabled. The public session Payment Link defaults in code; prefer a test-mode link in `NEXT_PUBLIC_SESSION_PAYMENT_LINK` when you have one. Never commit a Stripe secret key.
 
 ## Notes
 
