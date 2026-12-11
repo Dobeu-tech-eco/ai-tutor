@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { SESSION_CONTACT_EMAIL } from "@/lib/contact";
 
 export default function GlobalError({
   error,
@@ -15,63 +18,24 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
-        padding: "clamp(20px,5vw,80px)",
-        background: "var(--bg-primary)",
-        textAlign: "center",
-      }}
-    >
-      <span
-        style={{
-          fontSize: 12,
-          fontWeight: 800,
-          letterSpacing: "0",
-          textTransform: "none",
-          color: "var(--fg-muted)",
-        }}
-      >
-        Something went wrong
-      </span>
-      <h1
-        style={{
-          margin: 0,
-          font: "800 clamp(28px,5vw,44px)/1.12 var(--font-sans,Nunito,sans-serif)",
-          letterSpacing: "-0.02em",
-          color: "var(--fg-heading)",
-        }}
-      >
-        We hit a snag.
-      </h1>
-      <p
-        style={{
-          margin: 0,
-          font: "400 clamp(15px,1.8vw,18px)/1.6 var(--font-sans,Nunito,sans-serif)",
-          color: "var(--fg-body)",
-          maxWidth: "44ch",
-        }}
-      >
-        An unexpected error occurred. Try again — if it keeps happening, email
-        us and we&apos;ll sort it out.
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="ds-btn-primary"
-        style={{
-          font: "700 15px/1 var(--font-sans,Nunito,sans-serif)",
-          padding: "13px 24px",
-          marginTop: 8,
-        }}
-      >
-        Try again
-      </button>
-    </main>
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Navbar />
+      <main id="main" className="followup">
+        <p className="book-lead-in">Something went wrong.</p>
+        <h1>We hit a snag.</h1>
+        <p className="followup-copy">
+          An unexpected error occurred. Try again — if it keeps happening,{" "}
+          <a href={`mailto:${SESSION_CONTACT_EMAIL}`}>email us</a> and we&apos;ll sort it out.
+        </p>
+        <div className="cta-row">
+          <button type="button" onClick={reset} className="ds-btn-primary">
+            Try again
+          </button>
+          <a href="/" className="ds-btn-ghost">Back to home</a>
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }

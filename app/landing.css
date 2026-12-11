@@ -19,15 +19,16 @@ html:has(.lp) {
   --header-height: max(80px, 5rem);
   scroll-padding-top: calc(var(--header-height) + 8px);
 }
+html:has(.lp):has(.site-head[data-unstick]) { scroll-padding-top: 8px; }
 html {
   /* Shared by page padding-bottom and scroll-padding-bottom so terms, the
      price line, and Pay can scroll fully clear of the fixed banner.
      Rem floor scales with 200% text; the px floor keeps the default unchanged. */
-  --cookie-banner-space: max(112px, 7rem);
+  --cookie-banner-space: max(88px, 5.5rem);
   scroll-padding-bottom: var(--cookie-banner-space);
 }
 @media (max-width: 639px) {
-  html { --cookie-banner-space: max(136px, 8.5rem); }
+  html { --cookie-banner-space: max(88px, 5.5rem); }
 }
 body:has(.lp) {
   background: var(--canvas);
@@ -83,6 +84,9 @@ body:has(.lp) {
   z-index: 5;
   background: var(--canvas);
   color: var(--ink);
+}
+.site-head[data-unstick] {
+  position: static;
 }
 .site-head::after {
   position: absolute;
@@ -314,6 +318,11 @@ body:has(.lp) {
   align-items: center;
   min-height: 74px;
   padding-block: var(--space-8);
+}
+@media (max-width: 959px) {
+  .lp .hero-visual { padding-bottom: var(--space-24); }
+  .lp .flow-labels li { padding-block: var(--space-12); }
+  .lp .flow-labels li:first-child { scroll-margin-top: calc(var(--header-height) + var(--space-8)); }
 }
 .lp .flow .node {
   justify-self: start;
@@ -582,8 +591,8 @@ body:has(.lp) .ds-btn-primary:hover {
 }
 body:has(.lp) .cookie-banner .ds-btn-primary:hover,
 body:has(.lp) .cookie-panel .ds-btn-primary:hover {
-  background: #0c0b16;
-  color: #fff;
+  background: var(--ink-hover);
+  color: var(--canvas);
   filter: none;
 }
 body:has(.lp) .ds-btn-ghost:hover {

@@ -87,5 +87,8 @@ describe("POST /api/booking", () => {
     expect(html).toContain(email);
     expect(html).toContain(goal);
     expect(subject + html).not.toMatch(/\b(?:packs?|subscriptions?)\b/i);
+    expect(subject).toBe(`New Learn with Dobeu session request from ${name}`);
+    expect(html).toContain("<h2>New Learn with Dobeu session request</h2>");
+    expect(subject + html).not.toMatch(/coach/i);
   });
 });
