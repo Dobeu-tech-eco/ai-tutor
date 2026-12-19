@@ -7,4 +7,49 @@ Use the approved landing copy and the existing Inter font to carry the dobeu.net
 1. **Phase 1 · Landing handoff** (criteria 1–16, 28–35 on the landing). Centralize the landing tokens, build the persistent header and progress stations, keep the four workflow steps visible, and animate the mark along the workflow. Play the arrival only for a qualifying studio referral. Verify first paint, focus, reduced motion at load and mid-visit, reflow, accessibility and performance.
 2. **Phase 2 · Booking and shared pages** (criteria 17–38). Apply the system to the booking form, confirmation, 404, error boundary and cookie controls. Keep confirmation copy and checkout behavior intact. Change the internal notification heading and subject. Verify consent, form states, and the booking POST and intercepted payment navigation at both viewport sizes.
 
-The first draft PR targets `main`, and the second targets the Phase 1 branch. Verify each exact-head Git-integrated Vercel preview and record the visual, accessibility and performance evidence. For protected previews, measure the local production build without a bypass token. Merge and production publishing require Jeremy’s decision.
+Phase 1 landed on main. Phase 2 targets main in #38. Verify the Git-integrated Vercel preview again whenever the release commit changes. For protected previews, measure the local production build without a bypass token. The [fullauto checklist](.harness/end-state.md) tracks release work.
+
+## GTM and UX review
+
+The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence and remaining owners. Keep the verified production offer of one $249 tutorial. Lead with a business owner's recurring task and measure paid first sessions.
+
+- [x] Phase 1 landed in #35. Verify the studio links into the tutor and the tutor links back.
+- [x] Consolidate the QA coverage from #44 and #45 into Phase 2 in #38. Exercise form errors, retry, checkout navigation, consent and shared pages.
+- [x] Review Mobbin patterns, compare two mobile directions in Figma and align the tutor with the studio's palette and mark. Cover light, dark and system appearance.
+- [x] Review public pages, metadata, redirects and the source of all 28 studio dashboard routes. Record the [dashboard checks](.harness/gtm/20261218-2359/dashboards.md).
+- [ ] Verify signed-in dashboard states with representative data and assistive technology. Resolve the reporting and recovery risks in the studio project.
+- [ ] Move the tutor and studio Figma files together when the named project folder is available.
+- [x] Record Jeremy’s approval to merge and publish after release checks pass.
+- [ ] Obtain legal approval for the final consent changes, and verify the matching Vercel preview. Recheck the paid event and both directions of the studio handoff before release.
+- [ ] Publish after the release checks pass and compare confirmed first sessions after launch.
+
+## Redesign follow-up
+
+[Phase 2](https://github.com/Dobeu-tech-eco/ai-tutor/pull/38) is open for review. Keep the $249 offer and review the [studio and tutor designs](.harness/gtm/20261218-2359/competitor-profiling.md) side by side. The checklist distinguishes the reviewed preview from follow-up changes.
+
+- [x] Verify the preview at `348d918`. Consent persisted and checkout showed $249 with the email filled in. Testing stopped before payment.
+- [x] Keep keyboard focus on the page after saving from the banner and on the opener after saving from the footer. Remove duplicate space around the receipt and 404 footer.
+- [x] Add a Chromium CI step for booking, motion, appearance and axe checks against the production build.
+- [ ] Repeat the preview and [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the final release commit. Include appearance storage, privacy signals and the distinction between analytics and server payment confirmation.
+- [ ] Verify the error boundary reset in a running app, inspect first paint for returning visitors and short windows, and check any inbox rules for the new booking subject.
+- [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials.
+
+## Branch review and engineering backlog
+
+Reviewed against `main` at `a37fdc9` and Phase 2 at `348d918` on December 19, 2026. Checkboxes below distinguish work already in the repository from proposals that still need a decision. The July changes build on one another, so each task appears once.
+
+| Source branch | Reviewed tip | Coverage and next step |
+| --- | --- | --- |
+| `add-claude-github-actions-1781977416118` | `4fff5d121d1a2526e2850fa0f9cecc11c895a68e` | PR review and mention-triggered assistance are separate from existing CI. See automation below. |
+| `chore/next15-migration-2026-07-25` | `a4cd2e105211e972f067e2be61fbb34d2b952faf` | Headers, booking limits and recovery pages landed separately. The framework upgrade, license and contributor guidance remain open. |
+| `chore/sentry-instrumentation-2026-07-25` | `d0c9ecb7e684419609e22b2000708b2b1e562221` | Adds browser, edge and server error reporting to the migration. See observability below. |
+| `backup/2026-07-26` | `318994ed4393981c54b7a7518ff46327b0501065` | Contains the migration and Sentry history plus local skills, hooks and session state. Review reusable tooling separately from machine data. |
+| `ecc-tools/ai-tutor-1786521392182` | `bc035ab12f3b47271256ef07822247672f08ba56` | Project conventions, Claude and Codex instructions and role definitions overlap the July tooling proposal. |
+| `cto/t16-inputs` | `b24f7646be2f3a5ce104b9877d73399c02835cb2` | All 105 reference files match [the inputs](docs/t16-inputs/BRIEF.md) in #28. Both trees have Git ID `76f1cce664bc0ac6e3a60b297dade78f4575094f`. |
+
+- [x] Verify CSP and security headers, throttling before parsing, Retry-After, 404 and error handling on main (`0289dc5` and subsequent changes). Preserve the current booking and terms flows in #28, #29 and #38.
+- [ ] **Framework and dependencies** — Re-evaluate the Next 15 and React 19 migration against the current supported versions. Resolve the invalid ESLint options in #42 with compatible tooling and regenerate the lockfile, rerun the advisory check and verify booking, redirects, analytics, motion and the production build.
+- [ ] **License** — Ask Legal to confirm the proprietary notice and rights holder before adopting a repository license.
+- [ ] **Observability** — Evaluate opt-in Sentry reporting in the browser, server and edge runtimes. Confirm that missing configuration sends nothing. Exclude booking details and keep replay disabled pending privacy review.
+- [ ] **Automation** — Decide independently on automatic Claude review and mention-triggered assistance. Review permissions, trusted triggers, cost and ownership before enabling either workflow.
+- [ ] **Contributor tooling** — Consolidate relevant Ruflo and ECC conventions, reviewer, explorer and documentation roles. Review hooks, agent settings and local cache exclusions. Keep generated identities, session history and private memory out of version control.

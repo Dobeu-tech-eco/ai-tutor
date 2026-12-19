@@ -28,21 +28,21 @@ function writeCookie(name: string, value: string, maxAge: number) {
 }
 
 function readConsent(): ConsentState {
-  const raw = parseCookie(COOKIE_NAME);
-  if (!raw) return { decided: false, analytics: false, marketing: false };
   try {
+    const raw = parseCookie(COOKIE_NAME);
+    if (!raw) return { decided: false, analytics: false, marketing: false };
     const parsed = JSON.parse(raw) as { analytics?: unknown; marketing?: unknown };
     return {
       decided: true,
-      analytics: shouldAllowOptionalAnalytics(Boolean(parsed.analytics)),
-      marketing: Boolean(parsed.marketing),
+      analytics: shouldAllowOptionalAnalytics(parsed.analytics === true),
+      marketing: parsed.marketing === true,
     };
   } catch {
     return { decided: false, analytics: false, marketing: false };
   }
 }
 
-function isDNT(): boolean {
+export function isDNT(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
   return navigator.doNotTrack === "1" || (window as Window & { doNotTrack?: string }).doNotTrack === "yes";
 }
@@ -52,6 +52,8 @@ function broadcastConsentChange() {
 }
 
 export function useCookieConsent() {
+  // Match the server snapshot until browser privacy signals are available.
+  const [mounted, setMounted] = useState(false);
   const [consent, setConsentState] = useState<ConsentState>({
     decided: false,
     analytics: false,
@@ -59,6 +61,7 @@ export function useCookieConsent() {
   });
 
   useEffect(() => {
+    setMounted(true);
     if (isDNT()) {
       setConsentState({ decided: true, analytics: false, marketing: false });
       return;
@@ -94,13 +97,13 @@ export function useCookieConsent() {
     savePreferences({ analytics: true, marketing: true });
   }, [savePreferences]);
 
-  const isGPC = hasGlobalPrivacyControl();
+  const isGPC = mounted && hasGlobalPrivacyControl();
   return {
     consent: isGPC && consent.analytics ? { ...consent, analytics: false } : consent,
     acceptAll,
     declineAll,
     savePreferences,
-    isDNT: isDNT(),
+    isDNT: mounted && isDNT(),
     isGPC,
   };
 }

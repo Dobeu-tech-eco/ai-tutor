@@ -1,8 +1,33 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
+import { headerShouldUnstick } from "@/lib/header-stick";
 
 export default function Navbar({ showRoute = false }: { showRoute?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const apply = () => {
+      el.toggleAttribute(
+        "data-unstick",
+        headerShouldUnstick(el.getBoundingClientRect().height, window.innerHeight),
+      );
+    };
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    window.addEventListener("resize", apply);
+    apply();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, []);
+
   return (
-    <header className="site-head">
+    <header ref={ref} className="site-head">
       <div className="wrap">
         <a className="brand" href="/" aria-label="Learn with Dobeu, home">
           <Mark />

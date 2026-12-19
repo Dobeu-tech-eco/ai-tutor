@@ -43,10 +43,15 @@ export default function BookingForm() {
   const agreeRef = useRef<HTMLInputElement>(null);
   const payRef = useRef<HTMLButtonElement>(null);
 
-  function clearIfValid(key: FieldKey, values: { name: string; email: string; goal: string; agree: boolean }) {
+  function clearIfValid(key: FieldKey) {
     setErrors((current) => {
       if (!current[key]) return current;
-      const next = fieldErrors(values);
+      const next = fieldErrors({
+        name: nameRef.current?.value ?? "",
+        email: emailRef.current?.value ?? "",
+        goal: goalRef.current?.value ?? "",
+        agree: agreeRef.current?.checked ?? false,
+      });
       if (next[key]) return current;
       const copy = { ...current };
       delete copy[key];
@@ -122,20 +127,14 @@ export default function BookingForm() {
               <input
                 id="name"
                 name="name"
+                maxLength={120}
                 ref={nameRef}
                 type="text"
                 autoComplete="name"
                 required
                 aria-invalid={errors.name ? true : undefined}
                 aria-describedby={errors.name ? "name-err" : undefined}
-                onInput={(event) =>
-                  clearIfValid("name", {
-                    name: event.currentTarget.value,
-                    email: emailRef.current?.value ?? "",
-                    goal: goalRef.current?.value ?? "",
-                    agree: agreeRef.current?.checked ?? false,
-                  })
-                }
+                onInput={() => clearIfValid("name")}
               />
               <p className="err" id="name-err" role="alert" hidden={!errors.name}>
                 {FIELD_ERRORS.name}
@@ -147,6 +146,7 @@ export default function BookingForm() {
               <input
                 id="email"
                 name="email"
+                maxLength={254}
                 ref={emailRef}
                 type="email"
                 autoComplete="email"
@@ -154,14 +154,7 @@ export default function BookingForm() {
                 required
                 aria-invalid={errors.email ? true : undefined}
                 aria-describedby={errors.email ? "email-hint email-err" : "email-hint"}
-                onInput={(event) =>
-                  clearIfValid("email", {
-                    name: nameRef.current?.value ?? "",
-                    email: event.currentTarget.value,
-                    goal: goalRef.current?.value ?? "",
-                    agree: agreeRef.current?.checked ?? false,
-                  })
-                }
+                onInput={() => clearIfValid("email")}
               />
               <p className="hint" id="email-hint">
                 We&apos;ll use this to set a time.
@@ -176,18 +169,12 @@ export default function BookingForm() {
               <textarea
                 id="goal"
                 name="goal"
+                maxLength={2000}
                 ref={goalRef}
                 required
                 aria-invalid={errors.goal ? true : undefined}
                 aria-describedby={errors.goal ? "goal-err" : undefined}
-                onInput={(event) =>
-                  clearIfValid("goal", {
-                    name: nameRef.current?.value ?? "",
-                    email: emailRef.current?.value ?? "",
-                    goal: event.currentTarget.value,
-                    agree: agreeRef.current?.checked ?? false,
-                  })
-                }
+                onInput={() => clearIfValid("goal")}
               />
               <p className="err" id="goal-err" role="alert" hidden={!errors.goal}>
                 {FIELD_ERRORS.goal}
@@ -208,14 +195,7 @@ export default function BookingForm() {
                 required
                 aria-invalid={errors.agree ? true : undefined}
                 aria-describedby={errors.agree ? "agree-err" : undefined}
-                onChange={(event) =>
-                  clearIfValid("agree", {
-                    name: nameRef.current?.value ?? "",
-                    email: emailRef.current?.value ?? "",
-                    goal: goalRef.current?.value ?? "",
-                    agree: event.currentTarget.checked,
-                  })
-                }
+                onChange={() => clearIfValid("agree")}
               />
               <label htmlFor="agree">
                 {CHECKBOX_BEFORE_TERMS}

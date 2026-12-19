@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useCookieConsent, type ConsentState } from "@/hooks/use-cookie-consent";
 import { PRIVACY_SIGNAL_NOTICE } from "@/lib/privacy-signals";
 
@@ -12,6 +12,8 @@ const PRIVACY_URL = "https://dobeu.net/privacy";
  */
 export function CookieBanner() {
   const { consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const banner = useRef<HTMLDivElement>(null);
   const [showPrefs, setShowPrefs] = useState(false);
   const [draft, setDraft] = useState<Omit<ConsentState, "decided">>({
     analytics: false,
@@ -28,18 +30,51 @@ export function CookieBanner() {
     };
   }, [consent]);
 
-  if (isDNT) return null;
-  if (consent.decided && !showPrefs) return null;
+  useEffect(() => {
+    const el = banner.current;
+    const root = document.documentElement;
+    if (!el) {
+      root.style.setProperty("--cookie-banner-space", "0px");
+      return () => { root.style.removeProperty("--cookie-banner-space"); };
+    }
+    const observer = new ResizeObserver(() => {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      root.style.setProperty("--cookie-banner-space", `${height + 16}px`);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-banner-space");
+    };
+  }, [consent.decided, isDNT]);
 
-  if (showPrefs) {
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cookie-prefs-title"
-        className="cookie-scrim"
-      >
-        <div className="cookie-panel">
+  useEffect(() => {
+    if (showPrefs) dialog.current?.showModal();
+  }, [showPrefs]);
+
+  if (isDNT) return null;
+
+  function commitChoice(save: () => void) {
+    save();
+    dialog.current?.close();
+    // Closing restores the opener. Only the banner opener is about to disappear.
+    if (banner.current?.contains(document.activeElement)) {
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
+  }
+
+  return (
+    <>
+      {showPrefs && (
+        <dialog
+          ref={dialog}
+          aria-labelledby="cookie-prefs-title"
+          className="cookie-panel"
+          onClose={() => setShowPrefs(false)}
+        >
+          <button type="button" className="cookie-close" onClick={() => dialog.current?.close()}>
+            Close
+          </button>
           <h2 id="cookie-prefs-title">Cookie preferences</h2>
           <p>
             Choose which categories you allow on tutor.dobeu.net. Strictly necessary
@@ -57,7 +92,8 @@ export function CookieBanner() {
           <CategoryRow
             label="Analytics"
             description="PostHog, only after you opt in. Form fields are masked and session recording is off."
-            checked={draft.analytics}
+            checked={draft.analytics && !isGPC}
+            disabled={isGPC}
             onChange={(value) => setDraft((current) => ({ ...current, analytics: value }))}
           />
           <CategoryRow
@@ -67,53 +103,53 @@ export function CookieBanner() {
             onChange={(value) => setDraft((current) => ({ ...current, marketing: value }))}
           />
           <div className="cookie-actions">
-            <button type="button" className="ds-btn-primary" onClick={() => { savePreferences(draft); setShowPrefs(false); }}>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(() => savePreferences(draft))}>
               Save preferences
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => { acceptAll(); setShowPrefs(false); }}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(acceptAll)}>
               Accept all
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => { declineAll(); setShowPrefs(false); }}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
               Decline all
             </button>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      role="dialog"
-      aria-labelledby="cookie-banner-title"
-      data-testid="cookie-banner"
-      className="cookie-banner"
-    >
-      <p id="cookie-banner-title">
-        Optional cookies on tutor.dobeu.net stay off until you choose.{" "}
-        <a href={PRIVACY_URL}>Privacy</a>
-        {" · "}
-        <button
-          type="button"
-          className="cookie-text-btn"
-          onClick={() => {
-            setDraft({ analytics: false, marketing: false });
-            setShowPrefs(true);
-          }}
+        </dialog>
+      )}
+      {!consent.decided && (
+        <div
+          ref={banner}
+          role="dialog"
+          aria-labelledby="cookie-banner-title"
+          data-testid="cookie-banner"
+          className="cookie-banner"
         >
-          Manage
-        </button>
-        {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
-      </p>
-      <div className="cookie-actions">
-        <button type="button" className="ds-btn-ghost" onClick={declineAll}>
-          Decline
-        </button>
-        <button type="button" className="ds-btn-primary" onClick={acceptAll}>
-          Accept all
-        </button>
-      </div>
-    </div>
+          <p id="cookie-banner-title">
+            Optional cookies on tutor.dobeu.net stay off until you choose.{" "}
+            <a href={PRIVACY_URL}>Privacy</a>
+            {" · "}
+            <button
+              type="button"
+              className="cookie-text-btn"
+              onClick={() => {
+                setDraft({ analytics: false, marketing: false });
+                setShowPrefs(true);
+              }}
+            >
+              Manage
+            </button>
+            {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
+          </p>
+          <div className="cookie-actions">
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
+              Decline
+            </button>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(acceptAll)}>
+              Accept all
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -144,7 +180,7 @@ function CategoryRow({
       <div>
         <label htmlFor={id}>
           {label}
-          {disabled ? <span> Always on</span> : null}
+          {disabled && checked ? <span> Always on</span> : null}
         </label>
         <p id={`${id}-desc`}>{description}</p>
       </div>

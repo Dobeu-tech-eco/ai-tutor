@@ -8,17 +8,10 @@
  */
 import { test, expect } from "@playwright/test";
 
-const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3103";
+import { base } from "./local";
 
 test("landing animations only use transform and opacity", async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as unknown as { __animProps?: Set<string> }).__animProps = new Set();
-  });
-  await page.exposeBinding("reportAnim", (_, prop: string) => {
-    // filled from page later
-    return prop;
-  });
-  await page.goto(`${BASE}/`, { waitUntil: "load" });
+  await page.goto(base.href, { waitUntil: "load" });
   const props = await page.evaluate(async () => {
     const found = new Set<string>();
     const sample = () => {
@@ -29,7 +22,7 @@ test("landing animations only use transform and opacity", async ({ page }) => {
           const keyframes = effect?.getKeyframes?.() ?? [];
           for (const frame of keyframes) {
             for (const key of Object.keys(frame)) {
-              if (key === "offset" || key === "easing" || key === "composite") continue;
+              if (key === "computedOffset" || key === "offset" || key === "easing" || key === "composite") continue;
               found.add(key);
             }
           }
@@ -52,4 +45,34 @@ test("landing animations only use transform and opacity", async ({ page }) => {
   const allowed = new Set(["transform", "opacity", "translate", "rotate", "scale", "offset-path", "offset-distance"]);
   const disallowed = props.filter((p) => !allowed.has(p) && !p.startsWith("offset"));
   expect(disallowed, `unexpected animated properties: ${props.join(", ")}`).toEqual([]);
+});
+
+test("arrival plays only on a fresh studio referral with motion enabled", async ({ page }) => {
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      if (this.hasAttribute("data-arrival-disc")) this.setAttribute("data-played", "");
+      return animate.apply(this, args);
+    };
+  });
+  const played = page.locator("[data-arrival-disc][data-played]");
+  const ready = page.locator("#flow[data-active]");
+  const referer = "https://dobeu.net/";
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(base.href, { referer });
+  await expect(played).toHaveCount(3);
+  await page.reload();
+  await expect(ready).toBeAttached();
+  await expect(played).toHaveCount(0);
+  await page.goto(base.href, { referer: "https://example.org/" });
+  await expect(ready).toBeAttached();
+  await expect(played).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(base.href, { referer });
+  await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+  await expect(played).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(ready).toBeAttached();
+  await expect(played).toHaveCount(0);
 });

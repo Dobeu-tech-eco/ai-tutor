@@ -4,15 +4,15 @@ export function Mark({ size = 32, workflow = false }: { size?: number; workflow?
     <svg width={size} height={size} viewBox="0 0 500 500" aria-hidden="true">
       <defs>
         <mask id={id + "-violet"} maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500">
-          <rect width="500" height="500" fill="var(--canvas)" />
+          <rect width="500" height="500" fill="white" />
           <circle cx="315" cy="235" r="78" fill="var(--mask-cut)" />
         </mask>
         <mask id={id + "-amber"} maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500">
-          <rect width="500" height="500" fill="var(--canvas)" />
+          <rect width="500" height="500" fill="white" />
           <circle cx="175" cy="248" r="122" fill="var(--mask-cut)" />
         </mask>
         <mask id={id + "-deep"} maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500">
-          <rect width="500" height="500" fill="var(--canvas)" />
+          <rect width="500" height="500" fill="white" />
           <circle cx="175" cy="248" r="122" fill="var(--mask-cut)" />
           <circle cx="315" cy="235" r="78" fill="var(--mask-cut)" />
         </mask>

@@ -47,11 +47,10 @@ function watchOnce(
 export function Analytics() {
   const { consent, isGPC } = useCookieConsent();
   const seenViews = useRef(new Set<PostHogEventName>());
-  const generation = useRef(0);
   const armed = useRef(false);
 
   useEffect(() => {
-    const token = ++generation.current;
+    let cancelled = false;
     if (hasGlobalPrivacyControl()) return;
 
     const config = posthogClientConfig({
@@ -68,7 +67,7 @@ export function Analytics() {
       const href = el.getAttribute("href");
       if (href !== "#book" && !el.hasAttribute("data-book-cta")) return;
       void import("posthog-js").then(({ default: posthog }) => {
-        if (generation.current !== token || hasGlobalPrivacyControl()) return;
+        if (cancelled || hasGlobalPrivacyControl()) return;
         posthog.capture(POSTHOG_EVENTS.click_book_cta, {
           location: el.getAttribute("data-cta") || "hero",
         });
@@ -79,7 +78,7 @@ export function Analytics() {
       const detail = (event as CustomEvent<TrackDetail>).detail;
       if (detail?.name !== POSTHOG_EVENTS.click_pay_link) return;
       void import("posthog-js").then(({ default: posthog }) => {
-        if (generation.current !== token || hasGlobalPrivacyControl()) return;
+        if (cancelled || hasGlobalPrivacyControl()) return;
         posthog.capture(POSTHOG_EVENTS.click_pay_link, detail.props);
       });
     };
@@ -87,20 +86,16 @@ export function Analytics() {
     if (!shouldAllowOptionalAnalytics(consent.analytics)) {
       if (armed.current) {
         void import("posthog-js").then(({ default: posthog }) => {
-          if (generation.current !== token) return;
+          if (cancelled) return;
           if (posthog.__loaded) posthog.opt_out_capturing();
         });
       }
-      return () => {
-        for (const item of observers) item.disconnect();
-        document.removeEventListener("click", onClick);
-        document.removeEventListener("lp:track", onTrack);
-      };
+      return () => { cancelled = true; };
     }
 
     armed.current = true;
     void import("posthog-js").then(({ default: posthog }) => {
-      if (generation.current !== token || !shouldAllowOptionalAnalytics(consent.analytics)) return;
+      if (cancelled || !shouldAllowOptionalAnalytics(consent.analytics)) return;
       if (!posthog.__loaded) {
         posthog.init(config.key, {
           api_host: config.host,
@@ -135,7 +130,7 @@ export function Analytics() {
     });
 
     return () => {
-      generation.current++;
+      cancelled = true;
       for (const item of observers) item.disconnect();
       document.removeEventListener("click", onClick);
       document.removeEventListener("lp:track", onTrack);
