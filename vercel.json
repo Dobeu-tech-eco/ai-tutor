@@ -1,0 +1,8 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "qa/tutor-landing-accessibility": false,
+      "qa/tutor-booking-flow": false
+    }
+  }
+}
