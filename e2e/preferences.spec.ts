@@ -166,3 +166,45 @@ test("Do Not Track overrides stored opt-in on a return visit", async ({ page, co
   await expect(page.getByRole("button", { name: "Cookie preferences" })).toHaveCount(0);
   await expect(page.getByLabel("Appearance")).toBeVisible();
 });
+
+test("stored preferences require booleans and update without a reload", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "dobeu_cookie_consent",
+    value: encodeURIComponent(JSON.stringify({ analytics: "false", marketing: 1 })),
+    url: base.href,
+  }]);
+  await page.goto(base.href);
+  const open = page.getByRole("button", { name: "Cookie preferences" });
+  const analytics = page.getByRole("checkbox", { name: "Analytics" });
+  const marketing = page.getByRole("checkbox", { name: "Marketing communications" });
+  await open.click();
+  await expect(analytics).not.toBeChecked();
+  await expect(marketing).not.toBeChecked();
+  await marketing.check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await open.click();
+  await expect(analytics).not.toBeChecked();
+  await expect(marketing).toBeChecked();
+  await page.getByRole("button", { name: "Decline all" }).click();
+  await page.reload();
+  await open.click();
+  await expect(marketing).not.toBeChecked();
+});
+
+test("Try again recovers from a one-time header error", async ({ page }) => {
+  await page.addInitScript(() => {
+    const observe = ResizeObserver.prototype.observe;
+    ResizeObserver.prototype.observe = function (target, options) {
+      if (target.matches("header.site-head")) {
+        ResizeObserver.prototype.observe = observe;
+        throw new Error("Simulated header measurement failure");
+      }
+      return observe.call(this, target, options);
+    };
+  });
+  await page.goto(base.href);
+  await expect(page.getByRole("heading", { name: "We hit a snag." })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("#book-form")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});

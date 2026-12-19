@@ -44,8 +44,11 @@ npm run dev        # local dev server
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run test       # vitest unit tests
-npm run lint       # next lint
+npm run lint       # ESLint CLI with the Next.js Core Web Vitals rules
+npm run test:e2e   # Playwright against a local production server on port 3103
 ```
+
+Run lint separately from the production build. Next.js 14’s bundled lint command passes legacy options that ESLint 10 no longer accepts. CI runs both checks on Node 22. See the [browser test instructions](.harness/gtm/20261218-2359/qa.md#repeat-locally).
 
 ## Deploy
 

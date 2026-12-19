@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { hasGlobalPrivacyControl, shouldAllowOptionalAnalytics } from "@/lib/privacy-signals";
 
 export type ConsentCategory = "analytics" | "marketing";
@@ -27,9 +27,16 @@ function writeCookie(name: string, value: string, maxAge: number) {
   document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secure}`;
 }
 
-function readConsent(): ConsentState {
+function getCookieSnapshot() {
   try {
-    const raw = parseCookie(COOKIE_NAME);
+    return isDNT() ? null : parseCookie(COOKIE_NAME);
+  } catch {
+    return null;
+  }
+}
+
+function readConsent(raw: string | null | undefined): ConsentState {
+  try {
     if (!raw) return { decided: false, analytics: false, marketing: false };
     const parsed = JSON.parse(raw) as { analytics?: unknown; marketing?: unknown };
     return {
@@ -47,63 +54,40 @@ export function isDNT(): boolean {
   return navigator.doNotTrack === "1" || (window as Window & { doNotTrack?: string }).doNotTrack === "yes";
 }
 
-function broadcastConsentChange() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(CONSENT_EVENT));
+function subscribe(onChange: () => void) {
+  window.addEventListener(CONSENT_EVENT, onChange);
+  return () => window.removeEventListener(CONSENT_EVENT, onChange);
 }
 
 export function useCookieConsent() {
-  // Match the server snapshot until browser privacy signals are available.
-  const [mounted, setMounted] = useState(false);
-  const [consent, setConsentState] = useState<ConsentState>({
-    decided: false,
-    analytics: false,
-    marketing: false,
-  });
-
-  useEffect(() => {
-    setMounted(true);
-    if (isDNT()) {
-      setConsentState({ decided: true, analytics: false, marketing: false });
-      return;
-    }
-    setConsentState(readConsent());
-
-    const sync = () =>
-      setConsentState(
-        isDNT()
-          ? { decided: true, analytics: false, marketing: false }
-          : readConsent(),
-      );
-    window.addEventListener(CONSENT_EVENT, sync);
-    return () => window.removeEventListener(CONSENT_EVENT, sync);
-  }, []);
-
-  const declineAll = useCallback(() => {
-    const state: ConsentState = { decided: true, analytics: false, marketing: false };
-    writeCookie(COOKIE_NAME, JSON.stringify({ analytics: false, marketing: false }), COOKIE_MAX_AGE);
-    setConsentState(state);
-    broadcastConsentChange();
-  }, []);
+  // The server snapshot is undefined. In the browser null means no readable cookie.
+  const raw = useSyncExternalStore(subscribe, getCookieSnapshot, () => undefined);
+  const dnt = raw !== undefined && isDNT();
+  const isGPC = raw !== undefined && hasGlobalPrivacyControl();
+  const consent = dnt
+    ? { decided: true, analytics: false, marketing: false }
+    : readConsent(raw);
 
   const savePreferences = useCallback((prefs: Omit<ConsentState, "decided">) => {
     const analytics = shouldAllowOptionalAnalytics(prefs.analytics);
-    const state: ConsentState = { decided: true, ...prefs, analytics };
     writeCookie(COOKIE_NAME, JSON.stringify({ ...prefs, analytics }), COOKIE_MAX_AGE);
-    setConsentState(state);
-    broadcastConsentChange();
+    window.dispatchEvent(new Event(CONSENT_EVENT));
   }, []);
+
+  const declineAll = useCallback(() => {
+    savePreferences({ analytics: false, marketing: false });
+  }, [savePreferences]);
 
   const acceptAll = useCallback(() => {
     savePreferences({ analytics: true, marketing: true });
   }, [savePreferences]);
 
-  const isGPC = mounted && hasGlobalPrivacyControl();
   return {
-    consent: isGPC && consent.analytics ? { ...consent, analytics: false } : consent,
+    consent,
     acceptAll,
     declineAll,
     savePreferences,
-    isDNT: mounted && isDNT(),
+    isDNT: dnt,
     isGPC,
   };
 }
