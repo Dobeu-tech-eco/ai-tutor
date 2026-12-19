@@ -10,7 +10,19 @@ Based on new-dobeu-net at 664c74b. The review changes cover 24 page templates. A
 
 With synthetic accounts on local Supabase, the desktop and mobile Chromium suites checked visibility of posted invoices, customer isolation, expired sessions and ticket handling. Production policy disallows browser requests to local Supabase. The company MFA deep-link checks timed out against that policy and passed in the intended local development configuration on desktop and mobile Chromium. The portal accessibility suite checks the overview, assets, files, invoices, projects, settings and tickets across Light, Dark and System (dark device). All 42 combinations passed the horizontal overflow and serious/critical axe checks. The studio home and Labs also passed the existing axe checks.
 
-Still verify populated admin detail pages with assistive technology on physical devices. This run used seeded customer records and component-level failure cases. It does not establish accessibility compliance for all 28 templates.
+Still verify populated admin, company and portal pages with real screen readers on physical devices. Automated checks alone cannot establish full WCAG compliance.
+
+## December 19 full 28-template audit
+
+Based on `new-dobeu-net` `main` at `c57ccb7` with a local Supabase stack and synthetic AAL2 admin, company admin and customer records covering all 28 dashboard templates (16 `/admin/*`, 2 `/company/*`, 10 `/portal/*`) across desktop (1440×900) and mobile (390×844) in Light, Dark and System (dark) modes (168 total checks).
+
+The baseline audit passed all 168 route loads and horizontal overflow checks (`<= 1px`) but uncovered three real accessibility defects:
+
+1. All three dashboard layouts (`admin`, `company`, `portal`) lacked `id="main"` on `<main>`, leaving the global `Skip to main content` link without a target on every dashboard page.
+2. `<Badge tone="amber">` in light mode failed WCAG AA contrast (2.80:1) on `/admin/intakes`, `/admin/intakes/[id]`, `/admin/tickets`, `/admin/tickets/[id]`, `/portal/tickets` and `/portal/tickets/[id]`.
+3. Dark-mode `--destructive` failed WCAG AA contrast (2.36:1 on dark cards) on `/admin/projects/[id]` ("Danger zone") and `/company/members` ("Disable").
+
+[Studio PR #438](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/438) fixes all three defects, adds layout unit assertions for `#main`, and expands `e2e/portal-accessibility.spec.ts` to cover all 10 populated portal routes, both company routes and (when scoped `ADMIN_EMAILS` is configured) all 16 admin routes. Re-running the 168-check audit on PR #438 passed **168/168** with zero route errors, zero horizontal overflows, zero missing `#main` targets and zero axe WCAG A/AA violations. Physical devices and real screen readers remain pending.
 
 ## Host ownership
 

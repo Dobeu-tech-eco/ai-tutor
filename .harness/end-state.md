@@ -21,12 +21,12 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [x] Verify both studio links and the arrival animation with reduced motion.
 - [x] Cover validation, retry, intercepted checkout, appearance, privacy signals and accessible recovery.
 - [x] Record local Lighthouse and automated accessibility results.
-- [x] Exercise signed-in customer data, recovery and portal reflow across modes.
-- [ ] Finish admin and company states and assistive technology checks on physical devices.
+- [x] Exercise signed-in customer data, recovery and automated accessibility across all 28 populated admin, company and portal templates in Light, Dark and System ([studio #435](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/435), [studio #438](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/438)).
+- [ ] Finish assistive technology and screen reader checks on physical devices.
 - [x] Link both design systems and compare light and dark modes in the shared guide.
 - [ ] Put both design systems in the named Figma project.
-- [x] Verify consent persistence and the Stripe handoff on the Phase 2 preview at `348d918`.
-- [ ] Repeat preview verification and obtain Legal approval on the same final release commit.
+- [x] Verify consent persistence, immediate keyboard reopen, privacy signals, appearance and reciprocal links on the deployed `257e2ee` build (#47).
+- [ ] Obtain Legal approval on the final release commit (`257e2ee`).
 - [x] Verify hosted sandbox payment and local replay of the paid event.
 - [ ] Verify external webhook delivery and the owner notification together before publishing.
 - [ ] After release, reconcile first paid sessions with Stripe.

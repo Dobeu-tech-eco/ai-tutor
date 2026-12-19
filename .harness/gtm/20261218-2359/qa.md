@@ -17,18 +17,22 @@ The only failing receipt SEO check is crawlability. Keep noindex on this transac
 
 ## Live sites and preview
 
-One Lighthouse lab run per device preset on December 19. Both live sites link to each other. The live tutor used the code already deployed before #47.
+Post-merge Lighthouse lab runs on December 19 against live production (`tutor.dobeu.net` at `257e2ee` from #47; `dobeu.net` at `c57ccb7` after studio #435, #436 and #437 merged). Both live sites link to each other, `/book` redirects 307 to `/#book`, and `/request-received` preserves `noindex`.
 
-| Homepage | Preset | Performance | Accessibility | Best practices | SEO | LCP | Blocking time | CLS |
+| Live page | Preset | Performance | Accessibility | Best practices | SEO | LCP | Blocking time | CLS |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tutor.dobeu.net | Mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 ms | 0 |
-| tutor.dobeu.net | Desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 ms | 0 |
-| dobeu.net | Mobile | 91 | 100 | 100 | 100 | 2.7 s | 240 ms | 0 |
-| dobeu.net | Desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 ms | 0 |
+| tutor.dobeu.net/ | Mobile | 100 | 100 | 100 | 100 | 1.0 s | 10 ms | 0 |
+| tutor.dobeu.net/ | Desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 ms | 0 |
+| tutor.dobeu.net/request-received | Mobile | 100 | 100 | 100 | 63 | 0.9 s | 0 ms | 0 |
+| tutor.dobeu.net/request-received | Desktop | 100 | 100 | 100 | 63 | 0.2 s | 0 ms | 0.006 |
+| dobeu.net/ | Mobile | 97 | 100 | 100 | 100 | 2.6 s | 10 ms | 0 |
+| dobeu.net/ | Desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 ms | 0 |
+| dobeu.net/labs | Mobile | 98 | 100 | 100 | 100 | 2.4 s | 0 ms | 0 |
+| dobeu.net/labs | Desktop | 100 | 100 | 100 | 100 | 0.5 s | 0 ms | 0 |
 
-The studio mobile run identified the hero heading as the largest content element. Profile first-render work and the shared JavaScript chunk with 27 KiB of estimated unused code before changing the landing page. These measurements are separate from [studio dashboard PR #435](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/435), whose protected preview redirected to Vercel login.
+On `new-dobeu-net` `main` CI ([run 50504726489](https://github.com/Dobeu-tech-eco/new-dobeu-net/actions/runs/50504726489)), hosted mobile Lighthouse completed six runs without warnings, scoring 97 on Home (LCP 2.1 s, TBT 150 ms, CLS 0) and 92 on Labs (LCP 3.2 s, TBT 140 ms, CLS 0), with 100 in accessibility, best practices and SEO.
 
-Tutor preview c519d16 scored 100 for performance and accessibility, 92 for best practices and 66 for SEO on both presets. The site blocked the injected Vercel feedback script and Vercel set an X-Robots-Tag of noindex. Keep the preview excluded from search and preserve the production content security policy.
+Live Chromium checks on `tutor.dobeu.net` (`257e2ee`) confirmed immediate keyboard reopen of Cookie preferences (focus moves to Close), post-save focus on `main#main`, persistent banner suppression on reload, footer reopen focus retention, GPC overriding analytics opt-in (`{"analytics":false,"marketing":true}`), DNT hiding consent controls, Light/Dark appearance toggling with zero WCAG A/AA axe violations, and zero page errors. Live dark-mobile Chromium checks on `dobeu.net` (`c57ccb7`) confirmed zero WCAG A/AA axe violations and reciprocal links to `tutor.dobeu.net`.
 
 ## Browser coverage
 
