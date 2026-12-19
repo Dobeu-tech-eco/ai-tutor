@@ -6,7 +6,7 @@ import { isDNT } from "@/hooks/use-cookie-consent";
 
 export default function Preferences() {
   const [choice, setChoice] = useState<ThemeChoice | null>(null);
-  const [canManage, setCanManage] = useState(false);
+  const canManage = choice !== null && !isDNT();
 
   useEffect(() => {
     function load() {
@@ -23,7 +23,6 @@ export default function Preferences() {
     }
 
     load();
-    setCanManage(!isDNT());
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);

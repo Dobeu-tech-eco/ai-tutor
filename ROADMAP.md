@@ -7,7 +7,7 @@ Use the approved landing copy and the existing Inter font to carry the dobeu.net
 1. **Phase 1 · Landing handoff** (criteria 1–16, 28–35 on the landing). Centralize the landing tokens, build the persistent header and progress stations, keep the four workflow steps visible, and animate the mark along the workflow. Play the arrival only for a qualifying studio referral. Verify first paint, focus, reduced motion at load and mid-visit, reflow, accessibility and performance.
 2. **Phase 2 · Booking and shared pages** (criteria 17–38). Apply the system to the booking form, confirmation, 404, error boundary and cookie controls. Keep confirmation copy and checkout behavior intact. Change the internal notification heading and subject. Verify consent, form states, and the booking POST and intercepted payment navigation at both viewport sizes.
 
-Phase 1 landed on main. Phase 2 targets main in #38. Verify the Git-integrated Vercel preview again whenever the release commit changes. For protected previews, measure the local production build without a bypass token. The [fullauto checklist](.harness/end-state.md) tracks release work.
+Both phases landed on main in #35 and #38. Verify the Git-integrated Vercel preview again whenever the release commit changes. For protected previews, measure the local production build without a bypass token. The [fullauto checklist](.harness/end-state.md) tracks release work.
 
 ## GTM and UX review
 
@@ -25,13 +25,14 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 
 ## Redesign follow-up
 
-[Phase 2](https://github.com/Dobeu-tech-eco/ai-tutor/pull/38) is open for review. Keep the $249 offer and review the [studio and tutor designs](.harness/gtm/20261218-2359/competitor-profiling.md) side by side. The checklist distinguishes the reviewed preview from follow-up changes.
+[Phase 2](https://github.com/Dobeu-tech-eco/ai-tutor/pull/38) merged with the keyboard fixes from #46. Keep the $249 offer and review the [studio and tutor designs](.harness/gtm/20261218-2359/competitor-profiling.md) side by side. The checklist distinguishes the reviewed preview from follow-up changes.
 
 - [x] Verify the preview at `348d918`. Consent persisted and checkout showed $249 with the email filled in. Testing stopped before payment.
 - [x] Keep keyboard focus on the page after saving from the banner and on the opener after saving from the footer. Remove duplicate space around the receipt and 404 footer.
 - [x] Add a Chromium CI step for booking, motion, appearance and axe checks against the production build.
 - [ ] Repeat the preview and [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the final release commit. Include appearance storage, privacy signals and the distinction between analytics and server payment confirmation.
-- [ ] Verify the error boundary reset in a running app, inspect first paint for returning visitors and short windows, and check any inbox rules for the new booking subject.
+- [x] Verify the error boundary reset after a one-time header failure in Chromium, Firefox and WebKit.
+- [ ] Inspect first paint for returning visitors and short windows, and check inbox rules for the new booking subject.
 - [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials.
 
 ## Branch review and engineering backlog
@@ -48,7 +49,8 @@ Reviewed against `main` at `a37fdc9` and Phase 2 at `348d918` on December 19, 20
 | `cto/t16-inputs` | `b24f7646be2f3a5ce104b9877d73399c02835cb2` | All 105 reference files match [the inputs](docs/t16-inputs/BRIEF.md) in #28. Both trees have Git ID `76f1cce664bc0ac6e3a60b297dade78f4575094f`. |
 
 - [x] Verify CSP and security headers, throttling before parsing, Retry-After, 404 and error handling on main (`0289dc5` and subsequent changes). Preserve the current booking and terms flows in #28, #29 and #38.
-- [ ] **Framework and dependencies** — Re-evaluate the Next 15 and React 19 migration against the current supported versions. Resolve the invalid ESLint options in #42 with compatible tooling and regenerate the lockfile, rerun the advisory check and verify booking, redirects, analytics, motion and the production build.
+- [x] **Lint migration** — Run ESLint 10 directly with the Core Web Vitals flat config in #42. Verify the lockfile with a clean install, repeat the audit and test booking, redirects, privacy signals, motion and the production build.
+- [ ] **Framework and dependencies** — Evaluate the supported Next.js and React upgrade path. Address the remaining Next.js and PostCSS audit findings and check ESLint peer support in the import, React and JSX accessibility plugins.
 - [ ] **License** — Ask Legal to confirm the proprietary notice and rights holder before adopting a repository license.
 - [ ] **Observability** — Evaluate opt-in Sentry reporting in the browser, server and edge runtimes. Confirm that missing configuration sends nothing. Exclude booking details and keep replay disabled pending privacy review.
 - [ ] **Automation** — Decide independently on automatic Claude review and mention-triggered assistance. Review permissions, trusted triggers, cost and ownership before enabling either workflow.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import Followup from "@/components/Followup";
 import { SESSION_CONTACT_EMAIL } from "@/lib/contact";
@@ -28,7 +29,7 @@ export default function GlobalError({
         <button type="button" onClick={reset} className="ds-btn-primary">
           Try again
         </button>
-        <a href="/" className="ds-btn-ghost">Back to home</a>
+        <Link href="/" className="ds-btn-ghost">Back to home</Link>
       </div>
     </Followup>
   );

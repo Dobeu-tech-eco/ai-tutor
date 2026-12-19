@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Mark } from "@/components/Mark";
 import { headerShouldUnstick } from "@/lib/header-stick";
@@ -29,10 +30,10 @@ export default function Navbar({ showRoute = false }: { showRoute?: boolean }) {
   return (
     <header ref={ref} className="site-head">
       <div className="wrap">
-        <a className="brand" href="/" aria-label="Learn with Dobeu, home">
+        <Link className="brand" href="/" aria-label="Learn with Dobeu, home">
           <Mark />
           Learn with Dobeu
-        </a>
+        </Link>
         <a className="studio-link" href="https://dobeu.net/">dobeu.net</a>
       </div>
       {showRoute && (
