@@ -54,6 +54,15 @@ export function CookieBanner() {
 
   if (isDNT) return null;
 
+  function commitChoice(save: () => void) {
+    save();
+    dialog.current?.close();
+    // Closing restores the opener. Only the banner opener is about to disappear.
+    if (banner.current?.contains(document.activeElement)) {
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
+  }
+
   return (
     <>
       {showPrefs && (
@@ -94,13 +103,13 @@ export function CookieBanner() {
             onChange={(value) => setDraft((current) => ({ ...current, marketing: value }))}
           />
           <div className="cookie-actions">
-            <button type="button" className="ds-btn-primary" onClick={() => { savePreferences(draft); dialog.current?.close(); }}>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(() => savePreferences(draft))}>
               Save preferences
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => { acceptAll(); dialog.current?.close(); }}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(acceptAll)}>
               Accept all
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => { declineAll(); dialog.current?.close(); }}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
               Decline all
             </button>
           </div>
@@ -131,10 +140,10 @@ export function CookieBanner() {
             {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
           </p>
           <div className="cookie-actions">
-            <button type="button" className="ds-btn-ghost" onClick={declineAll}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
               Decline
             </button>
-            <button type="button" className="ds-btn-primary" onClick={acceptAll}>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(acceptAll)}>
               Accept all
             </button>
           </div>
