@@ -10,7 +10,7 @@ export default function Hero() {
           <h1>Start setting up AI on the tools you already use, in one session.</h1>
           <div className="hero-rest">
             <p className="lede">
-              One live, online, 1-on-1 session. Bring the work you&apos;d love to hand off. We set it up together, live, on your real tools while you watch and learn.
+              Bring a task you repeat in your business, like drafting replies to customers. In a live, one-on-one tutorial, we’ll set up a workflow together and you’ll practice using it.
             </p>
             <div>
               <BookCta />

@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+import { source } from "axe-core";
+
+import { base } from "./local";
+
+declare global {
+  interface Window {
+    axe: typeof import("axe-core");
+  }
+}
+
+test.use({ reducedMotion: "reduce", colorScheme: "dark" });
+
+for (const width of [320, 768, 1440]) {
+  for (const path of ["/", "/request-received", "/missing-tutorial"]) {
+    test(`${path} appearance, keyboard and accessibility at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const response = await page.goto(new URL(path, base).href);
+      expect(response?.status()).toBe(path.startsWith("/missing") ? 404 : 200);
+      await page.addScriptTag({ content: source });
+      const html = page.locator("html");
+      const picker = page.getByLabel("Appearance");
+      await expect(html).toHaveAttribute("data-mode", "dark");
+      await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+      const check = async () => {
+        await page.evaluate(() => document.fonts.ready);
+        expect(await html.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        const issues = await page.evaluate(async () => {
+          const { violations } = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+          });
+          return violations.map(v => [v.id, v.nodes.map(n => n.target)]);
+        });
+        expect(issues).toEqual([]);
+      };
+      await check();
+      await page.emulateMedia({ colorScheme: "light" });
+      await expect(html).toHaveAttribute("data-mode", "light");
+      await check();
+      await picker.selectOption("dark");
+      await expect(html).toHaveAttribute("data-mode", "dark");
+      await page.reload();
+      await expect(picker).toHaveValue("dark");
+      await picker.selectOption("light");
+      await page.emulateMedia({ colorScheme: "dark" });
+      await expect(html).toHaveAttribute("data-mode", "light");
+      await picker.selectOption("system");
+      await expect(html).toHaveAttribute("data-mode", "dark");
+
+      const manage = page.getByRole("button", { name: "Manage", exact: true });
+      await manage.focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.locator("dialog");
+      await expect(dialog.getByText("Close", { exact: true })).toBeFocused();
+      if (width === 320 && path === "/") {
+        await page.addScriptTag({ content: source });
+        await check();
+        expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+      }
+      await page.keyboard.press("Escape");
+      await expect(manage).toBeFocused();
+      await page.getByRole("button", { name: "Decline", exact: true }).click();
+      const reopen = page.getByRole("button", { name: "Cookie preferences" });
+      await reopen.click();
+      await expect(dialog.getByRole("checkbox", { name: "Analytics" })).not.toBeChecked();
+      await dialog.getByText("Save preferences").click();
+      await expect(reopen).toBeFocused();
+    });
+  }
+}
+
+test("honors GPC without hydration errors and remembers a declined choice", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", err => errors.push(err.message));
+  await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
+  await page.goto(base.href);
+  await expect(page.getByTestId("cookie-banner")).toContainText("privacy signal was honored");
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Analytics" })).toBeDisabled();
+  await page.getByRole("button", { name: "Decline all" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("system follows the device even with storage disabled", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("Unavailable"); } });
+  });
+  await page.goto(base.href);
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+});
+
+test("only the public landing is canonical and the studio booking link resolves", async ({ page }) => {
+  await page.goto(new URL("/book?theme=dark", base).href);
+  await expect(page).toHaveURL(new URL("/?theme=dark#book", base).href);
+  await expect(page.locator("link[rel=canonical]")).toHaveJSProperty("href", "https://tutor.dobeu.net/");
+  await expect(page.locator("header .studio-link")).toHaveAttribute("href", "https://dobeu.net/");
+  await page.goto(new URL("/request-received", base).href);
+  await expect(page.locator("link[rel=canonical]")).toHaveCount(0);
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
+});

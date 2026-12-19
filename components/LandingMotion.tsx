@@ -10,9 +10,14 @@ export function LandingMotion() {
     let active = true;
     let frame = 0;
     let stopArrival: (() => void) | undefined;
-    const firstFrame = requestAnimationFrame(() => {
+    // Avoid downloading the motion bundle until motion is allowed.
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const allowArrival = !preference.matches;
+    const loadMotion = () => {
+      if (frame || preference.matches) return;
+      preference.removeEventListener("change", loadMotion);
       frame = requestAnimationFrame(() => {
-        stopArrival = playHandoffArrival();
+        if (allowArrival) stopArrival = playHandoffArrival();
         import("./LandingMotionInner")
           .then((module) => {
             if (active) setInner(() => module.default);
@@ -21,9 +26,12 @@ export function LandingMotion() {
             // The server-rendered labels and mark remain visible.
           });
       });
-    });
+    };
+    const firstFrame = requestAnimationFrame(loadMotion);
+    preference.addEventListener("change", loadMotion);
 
     return () => {
+      preference.removeEventListener("change", loadMotion);
       active = false;
       cancelAnimationFrame(firstFrame);
       cancelAnimationFrame(frame);

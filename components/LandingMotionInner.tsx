@@ -142,7 +142,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
     scrollTrigger: {
       ...(desktop
         ? { trigger: hero, start: "top top", end: "bottom bottom" }
-        : { trigger: flow, start: "top 82%", end: "bottom 45%" }),
+        : { trigger: flow, start: "top 82%", end: "bottom 70%" }),
       scrub,
       onRefresh: () => {
         markSize = discs.clientWidth;

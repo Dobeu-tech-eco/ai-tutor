@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Followup from "@/components/Followup";
 
 export const metadata: Metadata = {
   title: "Request received",
@@ -8,8 +9,7 @@ export const metadata: Metadata = {
 
 export default function RequestReceivedPage() {
   return (
-    <main id="main" className="followup">
-      <a className="skip-link" href="#main">Skip to content</a>
+    <Followup>
       <p className="book-lead-in">Request received.</p>
       <h1>Thanks — we&apos;ve got it.</h1>
       <p className="followup-copy">
@@ -21,8 +21,8 @@ export default function RequestReceivedPage() {
       <p className="followup-copy">
         Questions? Email <a href="mailto:jeremyw@dobeu.net">jeremyw@dobeu.net</a>.
       </p>
-      <p className="followup-copy"><Link href="/terms">Session Terms</Link></p>
+      <p className="followup-copy"><a href="/terms">Session Terms</a></p>
       <Link href="/" className="ds-btn-primary">Back to Learn with Dobeu</Link>
-    </main>
+    </Followup>
   );
 }

@@ -77,8 +77,8 @@ export async function POST(req: Request): Promise<Response> {
       to,
       replyTo: email,
       // Strip control characters so a crafted name can't tamper with the subject.
-      subject: `New coaching request from ${name.replace(/[\r\n\t]+/g, " ")}`,
-      html: `<h2>New Coach Connect request</h2>
+      subject: `New Learn with Dobeu session request from ${name.replace(/[\r\n\t]+/g, " ")}`,
+      html: `<h2>New Learn with Dobeu session request</h2>
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Goal:</strong></p>

@@ -1,20 +1,22 @@
 :root {
-  --ink: #131221;
+  --ink: var(--legacy-ink);
+  --ink-hover: #0c0b16;
   --ink-72: rgba(19, 18, 33, 0.72);
   --ink-62: rgba(19, 18, 33, 0.62);
   --hair: rgba(19, 18, 33, 0.12);
   --route-stroke: rgba(19, 18, 33, 0.16);
   --station-ring: rgba(19, 18, 33, 0.35);
-  --canvas: #fff;
-  --action: #5c50d7;
+  --canvas: var(--legacy-canvas);
+  --action: #5140ad;
+  --paper: #faf6ed;
   --action-deep: #4a3fa8;
   --mark-violet: #6b5ce7;
   --mark-deep: #4a3fa8;
   --mark-amber: #f4a261;
   --mask-cut: #000;
-  --field-border: #8a8798;
-  --field-hover: #6f6c82;
-  --error: #8a241c;
+  --field-border: var(--input-border);
+  --field-hover: var(--input-border-hover);
+  --error: var(--legacy-error);
 
   --font-sans: var(--font-inter), Arial, sans-serif;
   --type-h1: clamp(2.375rem, 6.2vw, 4.25rem);
@@ -58,4 +60,18 @@
 
 @media (min-width: 960px) {
   :root { --type-body: 1.125rem; }
+}
+
+/* Studio ink and parchment. Keep the tutor's light reading surface white. */
+:root[data-mode="dark"] {
+  --ink-hover: #fff;
+  --ink-72: rgb(247 241 233 / 78%);
+  --ink-62: rgb(247 241 233 / 68%);
+  --hair: rgb(247 241 233 / 18%);
+  --route-stroke: rgb(247 241 233 / 32%);
+  --station-ring: rgb(247 241 233 / 55%);
+  --action: #c9bbff;
+  --action-deep: #ddd4ff;
+  --paper: #28242e;
+  --mark-deep: #9284ec;
 }

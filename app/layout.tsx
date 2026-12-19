@@ -19,7 +19,7 @@ const inter = localFont({
 const siteUrl = "https://tutor.dobeu.net";
 const title = "Learn with Dobeu: a 1-on-1 session to set up AI on your tools";
 const description =
-  "One live, online, 1-on-1 session to set up AI workflows on the tools you already use.";
+  "Book a live, 60-minute AI tutorial for business owners. Practice a recurring task, like drafting customer replies, using the tools you already have.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,7 +37,6 @@ export const metadata: Metadata = {
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   manifest: "/site.webmanifest",
-  alternates: { canonical: siteUrl },
   openGraph: {
     title,
     description,
