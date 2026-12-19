@@ -1,6 +1,6 @@
 # Measuring first tutorials
 
-Use confirmed paid checkouts for the primary outcome. Reconcile the Stripe records with the server's booking_confirmed events after launch. Confirm the webhook receives only the intended product or filter the reporting source by product. The current event does not establish first-time customer status. Determine repeat bookings in the authorized transaction system.
+Use confirmed paid checkouts for the primary outcome. Reconcile the Stripe records with the server's booking_confirmed events after launch. The webhook checks the configured tutor Payment Link and paid status. A signed fixture verifies that a failed capture returns a retryable response and the retry sends the same event ID and amount. This leaves a real sandbox payment and downstream delivery to verify. The current event does not establish first-time customer status. Determine repeat bookings in the authorized transaction system.
 
 | Signal | Interpretation |
 | --- | --- |

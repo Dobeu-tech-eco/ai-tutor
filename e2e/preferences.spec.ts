@@ -103,3 +103,45 @@ test("only the public landing is canonical and the studio booking link resolves"
   await expect(page.locator("link[rel=canonical]")).toHaveCount(0);
   await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
 });
+
+for (const width of [390, 1440]) {
+  test(`the open notice leaves payment and footer controls reachable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(new URL("/#book", base).href);
+    await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    const banner = page.getByTestId("cookie-banner");
+    await expect(banner).toBeVisible();
+    if (width === 390) {
+      expect(await banner.evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(72);
+    }
+    for (const target of [page.locator("#pay"), page.locator("footer nav a").last()]) {
+      await target.evaluate(el => el.scrollIntoView({ block: "end", behavior: "instant" }));
+      await expect.poll(() => target.evaluate(el => {
+        const notice = document.querySelector('[data-testid="cookie-banner"]')!;
+        const rect = el.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= notice.getBoundingClientRect().top;
+      })).toBe(true);
+    }
+    await banner.getByRole("button", { name: "Decline", exact: true }).click();
+    await expect(banner).toHaveCount(0);
+    await expect(page.locator("html")).toHaveCSS("scroll-padding-bottom", "0px");
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+    await expect(banner).toHaveCount(0);
+  });
+}
+
+test("Do Not Track overrides stored opt-in on a return visit", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "dobeu_cookie_consent",
+    value: encodeURIComponent(JSON.stringify({ analytics: true, marketing: true })),
+    url: base.href,
+  }]);
+  await page.addInitScript(() => Object.defineProperty(navigator, "doNotTrack", { value: "1" }));
+  await page.goto(base.href);
+  await expect(page.locator("html")).toHaveCSS("scroll-padding-bottom", "0px");
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cookie preferences" })).toHaveCount(0);
+  await expect(page.getByLabel("Appearance")).toBeVisible();
+});

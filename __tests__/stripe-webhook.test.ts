@@ -199,6 +199,25 @@ describe("POST /api/stripe/webhook", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it("asks Stripe to retry a failed analytics delivery and preserves the paid event", async () => {
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const deps = { ...posthogEnv, secret: FIXTURE_SECRET, fetchImpl };
+    const failed = await handleStripeWebhook(signedRequest(fixtureEvent), deps);
+    expect(failed.status).toBe(500);
+    const retry = await handleStripeWebhook(signedRequest(fixtureEvent), deps);
+    expect(retry.status).toBe(200);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const [first, second] = fetchImpl.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    expect(second).toEqual(first);
+    expect(second).toMatchObject({
+      event: BOOKING_CONFIRMED_EVENT,
+      uuid: stripeEventUuid(EVENT_ID),
+      properties: { amount: 24900, session_id: SESSION_ID },
+    });
+  });
+
   it("sends the same PostHog UUID and insert ID on a retry", async () => {
     const bodies: string[] = [];
     const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit) => {
