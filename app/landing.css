@@ -79,7 +79,13 @@ body:has(.lp) {
   color: var(--ink);
 }
 .site-head[data-unstick] {
-  position: static;
+  /* Keep the progress track anchored to the header as it scrolls away. */
+  position: relative;
+}
+/* Even the minimum 80px header exceeds 20% here, before JS measures it. */
+@media (height < 400px) {
+  .site-head { position: relative; }
+  html { scroll-padding-top: 8px; }
 }
 .site-head::after {
   position: absolute;

@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { BOOKING_CONFIRMED_EVENT, posthogClientConfig, type PostHogClientConfig } from "@/lib/posthog";
 
-/** Payment Link this preview confirms. Not a secret. */
+/** Production tutorial Payment Link. */
 export const SESSION_PAYMENT_LINK_ID = "plink_1UhkBmE3mTl1yIUc3vY9hsbF";
 
 /** UUID v5 namespace for booking_confirmed. Not a secret. */
@@ -79,9 +79,14 @@ export function verifyStripeSignature(
 }
 
 /** Pulls session id, amount, and the event timestamp. Drops currency and any customer fields. */
-export function bookingConfirmedFromEvent(event: unknown): BookingConfirmed | null {
+export function bookingConfirmedFromEvent(
+  event: unknown,
+  sandboxLinkId?: string,
+): BookingConfirmed | null {
   if (!event || typeof event !== "object") return null;
   const record = event as Record<string, unknown>;
+  const live = sandboxLinkId === undefined;
+  if (record.livemode !== live) return null;
   if (record.type !== "checkout.session.completed") return null;
   if (typeof record.id !== "string" || !record.id) return null;
   if (typeof record.created !== "number") return null;
@@ -91,7 +96,7 @@ export function bookingConfirmedFromEvent(event: unknown): BookingConfirmed | nu
   if (!session || typeof session !== "object") return null;
   const checkout = session as Record<string, unknown>;
   if (checkout.object !== "checkout.session") return null;
-  if (checkout.payment_link !== SESSION_PAYMENT_LINK_ID) return null;
+  if (checkout.livemode !== live || checkout.payment_link !== (sandboxLinkId ?? SESSION_PAYMENT_LINK_ID)) return null;
   if (checkout.payment_status !== "paid") return null;
   if (typeof checkout.id !== "string" || !checkout.id) return null;
   if (typeof checkout.amount_total !== "number") return null;
@@ -124,6 +129,7 @@ export function bookingConfirmedCapture(
 }
 
 export type WebhookDeps = {
+  sandboxLinkId?: string;
   secret?: string;
   posthogKey?: string;
   posthogHost?: string;
@@ -156,7 +162,7 @@ export async function handleStripeWebhook(req: Request, deps: WebhookDeps): Prom
     return Response.json({ error: "invalid payload" }, { status: 400 });
   }
 
-  const confirmed = bookingConfirmedFromEvent(event);
+  const confirmed = bookingConfirmedFromEvent(event, deps.sandboxLinkId);
   if (!confirmed) return new Response(null, { status: 200 });
 
   const body = bookingConfirmedCapture(config, confirmed);

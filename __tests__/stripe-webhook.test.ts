@@ -1,5 +1,6 @@
 import Stripe from "stripe";
-import { describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/stripe/webhook/route";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BOOKING_CONFIRMED_EVENT } from "@/lib/posthog";
 import {
   bookingConfirmedCapture,
@@ -19,12 +20,14 @@ const SESSION_ID = "cs_test_session_1";
 const fixtureEvent = {
   id: EVENT_ID,
   object: "event",
+  livemode: true,
   type: "checkout.session.completed",
   created: NOW_SEC,
   data: {
     object: {
       id: SESSION_ID,
       object: "checkout.session",
+      livemode: true,
       payment_link: SESSION_PAYMENT_LINK_ID,
       payment_status: "paid",
       amount_total: 24900,
@@ -293,5 +296,57 @@ describe("POST /api/stripe/webhook", () => {
 
     expect(res.status).toBe(200);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("sandbox payment isolation", () => {
+  const sandbox = structuredClone(fixtureEvent);
+  sandbox.livemode = false;
+  sandbox.data.object.livemode = false;
+  sandbox.data.object.payment_link = "plink_Sandbox1";
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it("requires matching event, session, environment and link", () => {
+    const link = sandbox.data.object.payment_link;
+    expect(bookingConfirmedFromEvent(sandbox, link)?.amount).toBe(24900);
+    expect(bookingConfirmedFromEvent(sandbox)).toBeNull();
+    expect(bookingConfirmedFromEvent(sandbox, "plink_other")).toBeNull();
+    expect(bookingConfirmedFromEvent({ ...sandbox, livemode: true }, link)).toBeNull();
+    const mixed = structuredClone(sandbox);
+    mixed.data.object.livemode = true;
+    expect(bookingConfirmedFromEvent(mixed, link)).toBeNull();
+    expect(bookingConfirmedFromEvent(fixtureEvent, SESSION_PAYMENT_LINK_ID)).toBeNull();
+  });
+
+  it("fails closed until a separate sandbox destination is configured and retries there", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW_SEC * 1000);
+    const send = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", send);
+    vi.stubEnv("NEXT_PUBLIC_SESSION_PAYMENT_LINK", "https://buy.stripe.com/test_example");
+    vi.stubEnv("STRIPE_SANDBOX_WEBHOOK_SECRET", FIXTURE_SECRET);
+    vi.stubEnv("STRIPE_SANDBOX_PAYMENT_LINK_ID", sandbox.data.object.payment_link);
+    vi.stubEnv("POSTHOG_SANDBOX_HOST", "https://sandbox.example.com");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_live");
+    vi.stubEnv("POSTHOG_SANDBOX_KEY", "phc_live");
+    expect((await POST(signedRequest(sandbox))).status).toBe(503);
+    vi.stubEnv("POSTHOG_SANDBOX_KEY", "phc_sandbox");
+    expect((await POST(signedRequest(fixtureEvent))).status).toBe(200);
+    expect(send).not.toHaveBeenCalled();
+    expect((await POST(signedRequest(sandbox))).status).toBe(500);
+    expect((await POST(signedRequest(sandbox))).status).toBe(200);
+    expect(send.mock.calls[0]).toEqual(send.mock.calls[1]);
+    const [url, init] = send.mock.calls[0];
+    expect(url).toBe("https://sandbox.example.com/capture/");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      api_key: "phc_sandbox", event: BOOKING_CONFIRMED_EVENT, properties: { amount: 24900 },
+    });
   });
 });

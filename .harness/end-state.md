@@ -9,10 +9,10 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 | 1 | Studio referral and landing | First tutorial | app/page.tsx, components/Hero.tsx | - | design | done |
 | 2 | Booking, shared pages and appearance | First tutorial | app, components, hooks | 1 | design | done |
 | 3 | GTM review and device test suite | Quality assurance | e2e, .harness/gtm | 2 | normal | done |
-| 4 | Signed-in studio and physical device verification | Studio | new-dobeu-net | 3 | normal | todo |
-| 5 | Shared Figma project placement | Design | Dobeu team drafts | 3 | mechanical | todo |
-| 6 | Legal review, preview and payment verification | Release | PR #38 | 3 | normal | in-progress |
-| 7 | Publish and measure first paid sessions | Release | tutor.dobeu.net | 6 | normal | todo |
+| 4 | Signed-in studio and physical device verification | Studio | new-dobeu-net | 3 | normal | in-progress |
+| 5 | Shared Figma project placement | Design | Dobeu team drafts | 3 | mechanical | in-progress |
+| 6 | Legal review, preview and payment verification | Release | Final candidate | 3 | normal | in-progress |
+| 7 | Publish and measure first paid sessions | Release | tutor.dobeu.net | 4, 5, 6 | normal | todo |
 
 ## Acceptance criteria
 
@@ -21,9 +21,12 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [x] Verify both studio links and the arrival animation with reduced motion.
 - [x] Cover validation, retry, intercepted checkout, appearance, privacy signals and accessible recovery.
 - [x] Record local Lighthouse and automated accessibility results.
-- [ ] Exercise signed-in studio data and recovery and review with assistive technology on physical devices.
+- [x] Exercise signed-in customer data, recovery and portal reflow across modes.
+- [ ] Finish admin and company states and assistive technology checks on physical devices.
+- [x] Link both design systems and compare light and dark modes in the shared guide.
 - [ ] Put both design systems in the named Figma project.
 - [x] Verify consent persistence and the Stripe handoff on the Phase 2 preview at `348d918`.
 - [ ] Repeat preview verification and obtain Legal approval on the same final release commit.
-- [ ] Verify the sandbox payment, delivery and notification before publishing.
+- [x] Verify hosted sandbox payment and local replay of the paid event.
+- [ ] Verify external webhook delivery and the owner notification together before publishing.
 - [ ] After release, reconcile first paid sessions with Stripe.

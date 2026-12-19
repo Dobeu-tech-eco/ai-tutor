@@ -69,6 +69,33 @@ for (const width of [320, 768, 1440]) {
   }
 }
 
+test("preferences can reopen before a queued close event fires", async ({ page }) => {
+  await page.goto(base.href);
+  const manage = page.getByRole("button", { name: "Manage", exact: true });
+  await manage.press("Enter");
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("checkbox", { name: "Analytics" }).check();
+
+  // Close and reopen in one browser task, then wait for the first close event.
+  await manage.evaluate(async opener => {
+    if (!(opener instanceof HTMLButtonElement)) throw new Error("Expected a Manage button");
+    const panel = document.querySelector<HTMLDialogElement>("dialog[open]")!;
+    const closed = new Promise<void>(resolve => {
+      panel.addEventListener("close", () => resolve(), { once: true });
+    });
+    panel.querySelector<HTMLButtonElement>(".cookie-close")!.click();
+    opener.click();
+    await closed;
+  });
+
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { name: "Analytics" })).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+});
+
 for (const action of ["Save preferences", "Decline all", "Accept all"]) {
   test(`Manage → ${action} leaves keyboard focus on main`, async ({ page }) => {
     await page.goto(base.href);
@@ -207,4 +234,37 @@ test("Try again recovers from a one-time header error", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("#book-form")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
+test("the server page avoids a returning visitor banner flash and a sticky short header", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "dobeu_cookie_consent",
+    value: encodeURIComponent(JSON.stringify({ analytics: false, marketing: false })),
+    url: base.href,
+  }]);
+  await page.setViewportSize({ width: 780, height: 320 });
+  let resume!: () => void;
+  const hold = new Promise<void>(resolve => { resume = resolve; });
+  await page.route("**/*", async route => {
+    if (route.request().resourceType() === "script") await hold;
+    await route.continue();
+  });
+  const banner = page.getByTestId("cookie-banner");
+  const header = page.locator(".site-head");
+  try {
+    await page.goto(base.href, { waitUntil: "commit" });
+    await expect(banner).toBeAttached();
+    await expect(banner).toBeHidden();
+    await expect(header).toHaveCSS("position", "relative");
+  } finally {
+    resume();
+  }
+  await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await expect(header).toHaveCSS("position", "relative");
+  const track = page.locator(".header-route");
+  const trackBottom = await track.evaluate(el => el.getBoundingClientRect().bottom);
+  expect(trackBottom).toBeCloseTo(await header.evaluate(el => el.getBoundingClientRect().bottom), 0);
+  await page.setViewportSize({ width: 780, height: 820 });
+  await expect(header).toHaveCSS("position", "sticky");
 });

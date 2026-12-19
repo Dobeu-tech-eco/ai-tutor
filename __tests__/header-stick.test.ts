@@ -24,8 +24,8 @@ describe("headerShouldUnstick", () => {
 describe("sticky header CSS", () => {
   const css = readFileSync(resolve(__dirname, "../app/landing.css"), "utf8");
 
-  it("is sticky by default and static when data-unstick is set", () => {
+  it("is sticky by default and anchors the track when data-unstick is set", () => {
     expect(css).toMatch(/\.site-head \{[\s\S]*?position:\s*sticky/);
-    expect(css).toMatch(/\.site-head\[data-unstick\] \{[\s\S]*?position:\s*static/);
+    expect(css).toMatch(/\.site-head\[data-unstick\] \{[\s\S]*?position:\s*relative/);
   });
 });

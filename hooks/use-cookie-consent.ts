@@ -87,6 +87,7 @@ export function useCookieConsent() {
     acceptAll,
     declineAll,
     savePreferences,
+    ready: raw !== undefined,
     isDNT: dnt,
     isGPC,
   };
