@@ -11,7 +11,7 @@ const PRIVACY_URL = "https://dobeu.net/privacy";
  * opts in. This notice covers tutor.dobeu.net.
  */
 export function CookieBanner() {
-  const { consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
+  const { ready, consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
   const dialog = useRef<HTMLDialogElement>(null);
   const banner = useRef<HTMLDivElement>(null);
   const [showPrefs, setShowPrefs] = useState(false);
@@ -33,6 +33,7 @@ export function CookieBanner() {
   useEffect(() => {
     const el = banner.current;
     const root = document.documentElement;
+    if (!ready) return;
     if (!el) {
       root.style.setProperty("--cookie-banner-space", "0px");
       return () => { root.style.removeProperty("--cookie-banner-space"); };
@@ -46,7 +47,7 @@ export function CookieBanner() {
       observer.disconnect();
       root.style.removeProperty("--cookie-banner-space");
     };
-  }, [consent.decided, isDNT]);
+  }, [ready, consent.decided, isDNT]);
 
   useEffect(() => {
     if (showPrefs) dialog.current?.showModal();
@@ -121,6 +122,7 @@ export function CookieBanner() {
           role="dialog"
           aria-labelledby="cookie-banner-title"
           data-testid="cookie-banner"
+          data-pending={ready ? undefined : ""}
           className="cookie-banner"
         >
           <p id="cookie-banner-title">

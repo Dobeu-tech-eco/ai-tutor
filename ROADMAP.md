@@ -17,7 +17,10 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Consolidate the QA coverage from #44 and #45 into Phase 2 in #38. Exercise form errors, retry, checkout navigation, consent and shared pages.
 - [x] Review Mobbin patterns, compare two mobile directions in Figma and align the tutor with the studio's palette and mark. Cover light, dark and system appearance.
 - [x] Review public pages, metadata, redirects and the source of all 28 studio dashboard routes. Record the [dashboard checks](.harness/gtm/20261218-2359/dashboards.md).
-- [ ] Verify signed-in dashboard states with representative data and assistive technology. Resolve the reporting and recovery risks in the studio project.
+- [x] Correct dashboard counts and read failures. Run signed-in portal checks for seven pages across desktop and mobile in Light, Dark and System.
+- [ ] Finish populated studio admin and company checks with screen readers and physical devices.
+- [ ] Resolve the competing tutor hostname expectations in the studio project before any routing change. Keep the existing paid booking destination.
+- [x] Link both systems and mobile studies in a [shared Figma guide](https://www.figma.com/design/kaAediuy2aDwfEOPqmc7RZ?node-id=11-3) with editable light and dark variables.
 - [ ] Move the tutor and studio Figma files together when the named project folder is available.
 - [x] Record Jeremy’s approval to merge and publish after release checks pass.
 - [ ] Obtain legal approval for the final consent changes, and verify the matching Vercel preview. Recheck the paid event and both directions of the studio handoff before release.
@@ -32,7 +35,9 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Add a Chromium CI step for booking, motion, appearance and axe checks against the production build.
 - [ ] Repeat the preview and [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the final release commit. Include appearance storage, privacy signals and the distinction between analytics and server payment confirmation.
 - [x] Verify the error boundary reset after a one-time header failure in Chromium, Firefox and WebKit.
-- [ ] Inspect first paint for returning visitors and short windows, and check inbox rules for the new booking subject.
+- [x] Verify returning visitors and short windows before hydration in all three browser engines.
+- [ ] Check inbox rules for the new booking subject with the mailbox owner.
+- [x] Verify a paid $249 hosted Stripe test checkout, receipt return and isolated local retry.
 - [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials.
 
 ## Branch review and engineering backlog
@@ -50,8 +55,10 @@ Reviewed against `main` at `a37fdc9` and Phase 2 at `348d918` on December 19, 20
 
 - [x] Verify CSP and security headers, throttling before parsing, Retry-After, 404 and error handling on main (`0289dc5` and subsequent changes). Preserve the current booking and terms flows in #28, #29 and #38.
 - [x] **Lint migration** — Run ESLint 10 directly with the Core Web Vitals flat config in #42. Verify the lockfile with a clean install, repeat the audit and test booking, redirects, privacy signals, motion and the production build.
-- [ ] **Framework and dependencies** — Evaluate the supported Next.js and React upgrade path. Address the remaining Next.js and PostCSS audit findings and check ESLint peer support in the import, React and JSX accessibility plugins.
+- [x] **Framework and dependencies** — Evaluate the supported Next.js and React upgrade path. Address the remaining Next.js and PostCSS audit findings and check ESLint peer support in the import, React and JSX accessibility plugins.
 - [ ] **License** — Ask Legal to confirm the proprietary notice and rights holder before adopting a repository license.
-- [ ] **Observability** — Evaluate opt-in Sentry reporting in the browser, server and edge runtimes. Confirm that missing configuration sends nothing. Exclude booking details and keep replay disabled pending privacy review.
-- [ ] **Automation** — Decide independently on automatic Claude review and mention-triggered assistance. Review permissions, trusted triggers, cost and ownership before enabling either workflow.
-- [ ] **Contributor tooling** — Consolidate relevant Ruflo and ECC conventions, reviewer, explorer and documentation roles. Review hooks, agent settings and local cache exclusions. Keep generated identities, session history and private memory out of version control.
+- [x] **Observability** — Evaluate opt-in Sentry reporting in the browser, server and edge runtimes. Confirm that missing configuration sends nothing. Exclude booking details and keep replay disabled pending privacy review.
+- [x] **Automation** — Decide independently on automatic Claude review and mention-triggered assistance. Review permissions, trusted triggers, cost and ownership before enabling either workflow.
+- [x] **Contributor tooling** — Consolidate relevant Ruflo and ECC conventions, reviewer, explorer and documentation roles. Review hooks, agent settings and local cache exclusions. Keep generated identities, session history and private memory out of version control.
+
+The [contributor guide](CONTRIBUTING.md) records the decisions to defer Sentry and both automatic workflows. The [scorecard](.harness/gtm/20261218-2359/readiness.md) records framework validation and remaining peer warnings.

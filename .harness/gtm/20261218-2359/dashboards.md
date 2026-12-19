@@ -2,7 +2,21 @@
 
 The tutor repository has no signed-in UI. These checks cover every dashboard page template found under `app/(site)` on new-dobeu-net at `2bc8f5c`. Paths below correspond to each route's page.tsx. Line numbers refer to that revision. Findings are based on source review. The studio team reports a tested shared #main skip target in all three layouts in its local changes at `8a0fb33`. Verify once integrated.
 
-Prioritize failures that look like real business data. An owner who sees zero customers or a pending invoice may act on the wrong information. Next address incomplete totals and repeated control labels. Test signed-in data states at narrow and wide widths, enlarged text, keyboard only, and light, dark and system appearance. No authenticated runtime results are claimed here.
+Prioritize failures that look like real business data. An owner who sees zero customers or a pending invoice may act on the wrong information. Next address incomplete totals and repeated control labels. Test signed-in data states at narrow and wide widths, enlarged text, keyboard only, and light, dark and system appearance. The table below records the original review. The December 19 follow-up separates runtime coverage from remaining manual checks.
+
+## December 19 follow-up
+
+Based on new-dobeu-net at 664c74b. The review changes cover 24 page templates. Admin counts include rows outside the preview. Related-list failures stay separate. In the portal a failed profile lookup withholds the editable form and keeps recovery available. Missing payment links, partial ticket data and membership failures now have distinct states.
+
+With synthetic accounts on local Supabase, the desktop and mobile Chromium suites checked visibility of posted invoices, customer isolation, expired sessions and ticket handling. Production policy disallows browser requests to local Supabase. The company MFA deep-link checks timed out against that policy and passed in the intended local development configuration on desktop and mobile Chromium. The portal accessibility suite checks the overview, assets, files, invoices, projects, settings and tickets across Light, Dark and System (dark device). All 42 combinations passed the horizontal overflow and serious/critical axe checks. The studio home and Labs also passed the existing axe checks.
+
+Still verify populated admin detail pages with assistive technology on physical devices. This run used seeded customer records and component-level failure cases. It does not establish accessibility compliance for all 28 templates.
+
+## Host ownership
+
+The studio’s tutor-host tests expect membership and software rundowns at tutor.dobeu.net, including a Calendly /book. The separate deployed tutor offers a paid tutorial there and redirects /book to /#book. Preserve the existing paid destination and settle host ownership before changing routing or DNS. Keep discovery and membership activity out of paid totals.
+
+## Original page inventory
 
 | Route | Lines | Verification and recommended change |
 | --- | --- | --- |

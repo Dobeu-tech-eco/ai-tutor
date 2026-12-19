@@ -260,6 +260,8 @@ footer p a {
   text-decoration: none;
 }
 
+/* Keep the server markup inert until the browser has read consent and DNT. */
+.cookie-banner[data-pending] { display: none; }
 .cookie-banner {
   position: fixed;
   inset-inline: 0;

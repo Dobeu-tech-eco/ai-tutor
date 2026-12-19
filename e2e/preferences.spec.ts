@@ -208,3 +208,36 @@ test("Try again recovers from a one-time header error", async ({ page }) => {
   await expect(page.locator("#book-form")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
 });
+
+test("the server page avoids a returning visitor banner flash and a sticky short header", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "dobeu_cookie_consent",
+    value: encodeURIComponent(JSON.stringify({ analytics: false, marketing: false })),
+    url: base.href,
+  }]);
+  await page.setViewportSize({ width: 780, height: 320 });
+  let resume!: () => void;
+  const hold = new Promise<void>(resolve => { resume = resolve; });
+  await page.route("**/*", async route => {
+    if (route.request().resourceType() === "script") await hold;
+    await route.continue();
+  });
+  const banner = page.getByTestId("cookie-banner");
+  const header = page.locator(".site-head");
+  try {
+    await page.goto(base.href, { waitUntil: "commit" });
+    await expect(banner).toBeAttached();
+    await expect(banner).toBeHidden();
+    await expect(header).toHaveCSS("position", "relative");
+  } finally {
+    resume();
+  }
+  await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await expect(header).toHaveCSS("position", "relative");
+  const track = page.locator(".header-route");
+  const trackBottom = await track.evaluate(el => el.getBoundingClientRect().bottom);
+  expect(trackBottom).toBeCloseTo(await header.evaluate(el => el.getBoundingClientRect().bottom), 0);
+  await page.setViewportSize({ width: 780, height: 820 });
+  await expect(header).toHaveCSS("position", "sticky");
+});
