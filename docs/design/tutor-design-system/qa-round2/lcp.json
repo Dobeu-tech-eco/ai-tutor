@@ -1,0 +1,28 @@
+{
+  "1440": {
+    "lcp": {
+      "startTime": 56,
+      "size": 151011,
+      "url": null,
+      "tag": "H1",
+      "id": "",
+      "text": "Start setting up AI on the tools you already use, in one session.",
+      "isH1": true
+    },
+    "err": null,
+    "title": "Start setting up AI on the tools you already use, in one session."
+  },
+  "390": {
+    "lcp": {
+      "startTime": 44,
+      "size": 45250,
+      "url": null,
+      "tag": "H1",
+      "id": "",
+      "text": "Start setting up AI on the tools you already use, in one session.",
+      "isH1": true
+    },
+    "err": null,
+    "title": "Start setting up AI on the tools you already use, in one session."
+  }
+}

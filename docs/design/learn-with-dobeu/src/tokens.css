@@ -1,0 +1,78 @@
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-VariableFont_opsz_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --navy: #1a1a2e;
+  --navy-deep: #0f0f1f;
+  --cream: #f0eeff;
+  --body: #e0e0e0;
+  --mute: #9a9ab0;
+  --amber: #f4a261;
+  --w: 1280px;
+  --h: 769px;
+  --inset-x: 96px;
+  --inset-y: 80px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--cream);
+  font-family: Inter, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.frame {
+  width: var(--w);
+  height: var(--h);
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--navy) 0%, var(--navy-deep) 78%);
+  overflow: hidden;
+}
+
+.brand {
+  position: absolute;
+  top: var(--inset-y);
+  left: var(--inset-x);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand img {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.brand .wordmark {
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+}
+
+.brand-mark-only {
+  position: absolute;
+  top: var(--inset-y);
+  left: var(--inset-x);
+}
+
+.brand-mark-only img {
+  width: 56px;
+  height: 56px;
+  display: block;
+}

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(inter-latin-wght.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;width:1800px;height:1560px;background:#fff;font-family:Inter;color:#131221;padding:56px 64px;position:relative}
+h2{font-size:28px;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}p.s{margin:0 0 28px;color:rgba(19,18,33,.72);font-size:17px;max-width:900px}
+.row{display:flex;gap:48px;align-items:flex-start}
+.fr{border:1px solid rgba(19,18,33,.14);border-radius:12px;overflow:hidden;background:#fff}
+.cap{font-size:15px;color:rgba(19,18,33,.72);margin-top:10px;line-height:1.45}
+.cap b{color:#131221;font-weight:650}
+.strip{display:flex;gap:28px;margin-top:20px}
+.strip .it{width:440px}.strip .fr{height:300px;position:relative}
+ol{margin:14px 0 0;padding-left:20px;font-size:15px;color:rgba(19,18,33,.8);line-height:1.5;max-width:520px}
+</style></head><body>
+<h2>Learn with Dobeu: tutor landing, hero and header (draft)</h2>
+<p class="s">Static draft for the SPEC. Inter, white canvas, ink type, accent on the one CTA only. The dobeu.net discs and route become the header progress line and the hero workflow route. No glow, glass, stat strips or mono labels.</p>
+<div class="row">
+ <div><div class="fr" style="width:880px"><img src="draft-hero-desktop-1440x900.png" width="878"></div><div class="cap"><b>Desktop 1440×900.</b> 80px header, same geometry as dobeu.net. Route line under the header fills with scroll; stations are unlabeled progress, not links.</div><ol style="max-width:860px">
+ <li><b>Header.</b> Mark + "Learn with Dobeu" + a quiet "dobeu.net" back link. No nav links, no header CTA.</li>
+ <li><b>Route line.</b> 2px violet fill on a hairline, scaleX by scroll. Four stations match the four content sections.</li>
+ <li><b>Hero.</b> Approved H1 (passed QA at e2b9c76). One CTA. One muted note.</li>
+ <li><b>Workflow route.</b> The mark is assembled at station 1. On scroll the three discs separate and travel the route; at the last station they re-assemble.</li>
+ <li><b>All four step labels are visible from first paint</b> (muted, AA). Only the active step is full ink.</li></ol></div>
+ <div><div class="fr" style="width:390px"><img src="draft-hero-mobile-390x844@2x.png" width="388"></div><div class="cap" style="max-width:390px"><b>Mobile 390×844@2x.</b> CTA fully above the fold. Workflow route starts below it.</div></div>
+</div>
+<h2 style="margin-top:44px">Handoff from dobeu.net to tutor (one arrival, 240ms)</h2>
+<div class="strip">
+ <div class="it"><div class="fr"><img src="_frameA.png" style="height:300px;margin-left:-40px"></div><div class="cap"><b>1. dobeu.net hero.</b> Three discs on the route (existing Look C scene).</div></div>
+ <div class="it"><div class="fr"><svg width="440" height="300" viewBox="0 0 440 300"><path d="M60 40 C 80 160, 140 250, 260 230 S 380 120, 410 80" fill="none" stroke="#C9C3F5" stroke-width="3" stroke-linecap="round"/><circle cx="130" cy="160" r="52" fill="#6B5CE7"/><circle cx="168" cy="92" r="34" fill="#F4A261"/><circle cx="262" cy="196" r="44" fill="#4A3FA8"/></svg></div><div class="cap"><b>2. Tutor, first frame.</b> Header geometry identical. Discs start where dobeu.net left them (only when arriving from dobeu.net).</div></div>
+ <div class="it"><div class="fr"><svg width="440" height="300" viewBox="0 0 440 300"><path d="M130 190 C 130 230, 230 240, 230 280" fill="none" stroke="rgba(19,18,33,.16)" stroke-width="3" stroke-linecap="round"/><svg x="70" y="40" width="160" height="160" viewBox="0 0 500 500"><defs><mask id="a" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="315" cy="235" r="78"/></mask><mask id="c1" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/></mask><mask id="c1a" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="500"><rect width="500" height="500" fill="#fff"/><circle cx="175" cy="248" r="122"/><circle cx="315" cy="235" r="78"/></mask></defs><circle cx="322" cy="258" r="105" fill="#4A3FA8" mask="url(#c1a)"/><circle cx="175" cy="248" r="122" fill="#6B5CE7" mask="url(#a)"/><circle cx="315" cy="235" r="78" fill="#F4A261" mask="url(#c1)"/></svg></svg></div><div class="cap"><b>3. Settled, ≤240ms.</b> Discs lock into the mark at station 1. H1 and CTA never wait on this.</div></div>
+</div>
+</body></html>

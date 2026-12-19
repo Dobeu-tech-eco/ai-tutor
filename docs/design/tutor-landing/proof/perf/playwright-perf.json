@@ -1,0 +1,48 @@
+{
+  "url": "http://127.0.0.1:8741/tutor/",
+  "conditions": "Playwright Chromium, 390x844 @3x, isMobile, CDP CPU throttle 4x, 150ms RTT / 1.6 Mbps down",
+  "runs": [
+    {
+      "run": 1,
+      "lcpMs": 668,
+      "cls": 0,
+      "inpMaxMs": 48,
+      "interactionsMeasured": 49,
+      "scroll": {
+        "avgFps": 60,
+        "p95FrameMs": 16.8,
+        "frames": 179
+      }
+    },
+    {
+      "run": 2,
+      "lcpMs": 612,
+      "cls": 0,
+      "inpMaxMs": 40,
+      "interactionsMeasured": 36,
+      "scroll": {
+        "avgFps": 60,
+        "p95FrameMs": 16.8,
+        "frames": 179
+      }
+    },
+    {
+      "run": 3,
+      "lcpMs": 620,
+      "cls": 0,
+      "inpMaxMs": 40,
+      "interactionsMeasured": 91,
+      "scroll": {
+        "avgFps": 60,
+        "p95FrameMs": 16.7,
+        "frames": 179
+      }
+    }
+  ],
+  "median": {
+    "lcpMs": 620,
+    "cls": 0,
+    "inpMaxMs": 40,
+    "avgFps": 60
+  }
+}
