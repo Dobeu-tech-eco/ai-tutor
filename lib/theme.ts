@@ -32,8 +32,8 @@ export function resolveColorMode(choice: ThemeChoice, prefersDark: boolean): Col
 }
 
 /**
- * Runs before first paint. Sets data-mode from a saved choice, or from
- * prefers-color-scheme when nothing valid is stored.
+ * Match Preferences before first paint. A valid URL choice takes priority,
+ * including ?theme=system, which follows the OS even over a saved override.
  */
 export const THEME_BOOT_SCRIPT = `(function(){
   var theme, saved;

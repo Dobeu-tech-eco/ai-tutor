@@ -4,22 +4,23 @@ The final build passed lint, TypeScript, 101 Vitest cases across 15 files and Ne
 
 ## Lighthouse 13.9.0
 
-One local run per preset on the application code in d4121b2. The subsequent integration added tests and excluded the two QA branches from Vercel builds without changing application code. These are simulated lab measurements with no production service configuration or opted-in analytics. Field performance and the protected preview remain unverified.
+One local run per preset on the December 19 keyboard-focus follow-up. These simulated lab measurements used no production service configuration or opted-in analytics. The [Phase 2 preview](readiness.md) was checked separately at `348d918`. Field performance remains unverified.
 
 | Page | Preset | Performance | Accessibility | Best practices | SEO | LCP | Blocking time | CLS | Transfer |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Landing | Mobile | 100 | 100 | 100 | 100 | 0.8 s | 0 ms | 0 | 238 KiB |
 | Landing | Desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 ms | 0 | 238 KiB |
 | Receipt | Mobile | 100 | 100 | 100 | 63 | 0.8 s | 0 ms | 0 | 191 KiB |
-| Receipt | Desktop | 100 | 100 | 100 | 63 | 0.2 s | 0 ms | 0 | 191 KiB |
+| Receipt | Desktop | 100 | 100 | 100 | 63 | 0.2 s | 0 ms | 0.006 | 191 KiB |
 
 The only failing receipt SEO check is crawlability. Keep noindex on this transactional page. Lighthouse also identified network dependency chains and mobile render-blocking assets. Reassess these on the deployed site before changing critical styles or font loading.
 
 ## Browser coverage
 
-23 checks passed on each of Chromium, Firefox and WebKit. The suite used local HTTP for Chromium and Firefox. WebKit used a local TLS proxy with a temporary certificate because the production CSP upgraded asset requests.
+27 checks passed on each of Chromium, Firefox and WebKit. The suite used local HTTP for Chromium and Firefox. WebKit used a local TLS proxy with a temporary certificate because the production CSP upgraded asset requests.
 
 - Axe reported zero violations in the selected WCAG A and AA rules on the landing, receipt and 404 at 320, 768 and 1440 CSS pixels in both color schemes. The open preferences dialog was scanned on the 320px landing.
+- The three ways to save a choice from Manage previously left focus on the document body. Saving, accepting or declining now focuses main when the banner opener disappears. Opening from the footer preserves focus on that button even if the banner was still visible.
 - Tested system changes, manual overrides, reload persistence, disabled storage, GPC, Escape, focus return, decline and reopening. Reflow checks include a 390px viewport at twice the default root text size and a short 1024 × 320 window.
 - Verified that the open notice clears the payment and footer actions at 390 and 1440 pixels, that declining releases its reserved space, and that Do Not Track hides consent controls even after an earlier opt-in.
 - Arrival plays on a fresh studio referral with motion enabled. Reloading, a different referral and enabling motion later in the visit all keep the arrival off.

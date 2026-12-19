@@ -11,7 +11,7 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 | 3 | GTM review and device test suite | Quality assurance | e2e, .harness/gtm | 2 | normal | done |
 | 4 | Signed-in studio and physical device verification | Studio | new-dobeu-net | 3 | normal | todo |
 | 5 | Shared Figma project placement | Design | Dobeu team drafts | 3 | mechanical | todo |
-| 6 | Legal review, preview and payment verification | Release | PR #38 | 3 | normal | todo |
+| 6 | Legal review, preview and payment verification | Release | PR #38 | 3 | normal | in-progress |
 | 7 | Publish and measure first paid sessions | Release | tutor.dobeu.net | 6 | normal | todo |
 
 ## Acceptance criteria
@@ -23,6 +23,7 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [x] Record local Lighthouse and automated accessibility results.
 - [ ] Exercise signed-in studio data and recovery and review with assistive technology on physical devices.
 - [ ] Put both design systems in the named Figma project.
-- [ ] Confirm the reviewed Git preview and a legal pass on the same commit.
+- [x] Verify consent persistence and the Stripe handoff on the Phase 2 preview at `348d918`.
+- [ ] Repeat preview verification and obtain Legal approval on the same final release commit.
 - [ ] Verify the sandbox payment, delivery and notification before publishing.
 - [ ] After release, reconcile first paid sessions with Stripe.

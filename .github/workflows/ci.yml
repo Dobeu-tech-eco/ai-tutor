@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, cto/tutor-ds-phase2]
 
 jobs:
   verify:
@@ -19,3 +19,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Check booking, accessibility and appearance in Chromium
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3103 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3103/ -o /dev/null
+          npm run test:e2e -- --browser=chromium --workers=2

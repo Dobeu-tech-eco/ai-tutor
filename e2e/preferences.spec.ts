@@ -69,6 +69,27 @@ for (const width of [320, 768, 1440]) {
   }
 }
 
+for (const action of ["Save preferences", "Decline all", "Accept all"]) {
+  test(`Manage → ${action} leaves keyboard focus on main`, async ({ page }) => {
+    await page.goto(base.href);
+    await expect(page.getByRole("button", { name: "Cookie preferences" })).toBeAttached();
+    await page.getByRole("button", { name: "Manage", exact: true }).press("Enter");
+    await page.locator("dialog[open]").getByRole("button", { name: action }).press("Enter");
+    await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+    await expect(page.locator("main")).toBeFocused();
+  });
+}
+
+test("a footer opener keeps focus even when saving removes the banner", async ({ page }) => {
+  await page.goto(new URL("/request-received", base).href);
+  const opener = page.getByRole("button", { name: "Cookie preferences" });
+  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+  await opener.press("Enter");
+  await page.locator("dialog[open]").getByRole("button", { name: "Save preferences" }).press("Enter");
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
 test("honors GPC without hydration errors and remembers a declined choice", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", err => errors.push(err.message));
