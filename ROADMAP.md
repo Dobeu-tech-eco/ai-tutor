@@ -17,14 +17,14 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Consolidate the QA coverage from #44 and #45 into Phase 2 in #38. Exercise form errors, retry, checkout navigation, consent and shared pages.
 - [x] Review Mobbin patterns, compare two mobile directions in Figma and align the tutor with the studio's palette and mark. Cover light, dark and system appearance.
 - [x] Review public pages, metadata, redirects and the source of all 28 studio dashboard routes. Record the [dashboard checks](.harness/gtm/20261218-2359/dashboards.md).
-- [x] Correct dashboard counts and read failures. Run signed-in portal checks for seven pages across desktop and mobile in Light, Dark and System.
-- [ ] Profile studio mobile rendering against the [December 19 measurements](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview). Recheck the hero and shared scripts in new-dobeu-net.
+- [x] Correct dashboard counts and read failures. Run signed-in portal checks for seven pages across desktop and mobile in Light, Dark and System (landed in #435), then audit all 28 populated admin, company and portal templates and fix `#main` skip targets plus badge and dark-mode destructive contrast in [studio #438](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/438).
+- [x] Profile studio mobile rendering against the [December 19 measurements](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview). Recheck the hero and shared scripts in new-dobeu-net (landed in #437; `main` CI scored 97 Home / 92 Labs and live `dobeu.net` scored 97 Home / 98 Labs mobile).
 - [ ] Finish populated studio admin and company checks with screen readers and physical devices.
 - [ ] Resolve the competing tutor hostname expectations in the studio project before any routing change. Keep the existing paid booking destination.
 - [x] Link both systems and mobile studies in a [shared Figma guide](https://www.figma.com/design/kaAediuy2aDwfEOPqmc7RZ?node-id=11-3) with editable light and dark variables.
 - [ ] Move the tutor and studio Figma files together when the named project folder is available.
 - [x] Record Jeremy’s approval to merge and publish after release checks pass.
-- [ ] Obtain legal approval for the final consent changes, and verify the matching Vercel preview. Recheck the paid event and both directions of the studio handoff before release.
+- [ ] Obtain legal approval for the final consent changes on `257e2ee` (#47). Live production checks on `tutor.dobeu.net` and `dobeu.net` passed (both directions of the studio handoff, consent persistence, immediate keyboard reopen, GPC/DNT, appearance isolation, and 100 across all four Lighthouse categories); Legal sign-off and external paid-event delivery remain open.
 - [ ] Publish after the release checks pass and compare confirmed first sessions after launch.
 
 ## Redesign follow-up
