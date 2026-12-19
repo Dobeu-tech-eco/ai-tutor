@@ -18,6 +18,7 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Review Mobbin patterns, compare two mobile directions in Figma and align the tutor with the studio's palette and mark. Cover light, dark and system appearance.
 - [x] Review public pages, metadata, redirects and the source of all 28 studio dashboard routes. Record the [dashboard checks](.harness/gtm/20261218-2359/dashboards.md).
 - [x] Correct dashboard counts and read failures. Run signed-in portal checks for seven pages across desktop and mobile in Light, Dark and System.
+- [ ] Profile studio mobile rendering against the [December 19 measurements](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview). Recheck the hero and shared scripts in new-dobeu-net.
 - [ ] Finish populated studio admin and company checks with screen readers and physical devices.
 - [ ] Resolve the competing tutor hostname expectations in the studio project before any routing change. Keep the existing paid booking destination.
 - [x] Link both systems and mobile studies in a [shared Figma guide](https://www.figma.com/design/kaAediuy2aDwfEOPqmc7RZ?node-id=11-3) with editable light and dark variables.
@@ -35,6 +36,7 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Add a Chromium CI step for booking, motion, appearance and axe checks against the production build.
 - [ ] Repeat the preview and [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the final release commit. Include appearance storage, privacy signals and the distinction between analytics and server payment confirmation.
 - [x] Verify the error boundary reset after a one-time header failure in Chromium, Firefox and WebKit.
+- [x] Keep preferences open when a visitor closes and immediately reopens the dialog. Discard unconfirmed edits.
 - [x] Verify returning visitors and short windows before hydration in all three browser engines.
 - [ ] Check inbox rules for the new booking subject with the mailbox owner.
 - [x] Verify a paid $249 hosted Stripe test checkout, receipt return and isolated local retry.

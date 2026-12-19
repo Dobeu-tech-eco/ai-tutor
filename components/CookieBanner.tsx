@@ -14,16 +14,17 @@ export function CookieBanner() {
   const { ready, consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
   const dialog = useRef<HTMLDialogElement>(null);
   const banner = useRef<HTMLDivElement>(null);
-  const [showPrefs, setShowPrefs] = useState(false);
   const [draft, setDraft] = useState<Omit<ConsentState, "decided">>({
     analytics: false,
     marketing: false,
   });
 
+  // Native close events arrive asynchronously. Let the dialog own its open state
+  // so an earlier close cannot undo an immediate keyboard reopen.
   useEffect(() => {
     window.openCookiePreferences = () => {
       setDraft({ analytics: consent.analytics, marketing: consent.marketing });
-      setShowPrefs(true);
+      dialog.current?.showModal();
     };
     return () => {
       delete window.openCookiePreferences;
@@ -49,10 +50,6 @@ export function CookieBanner() {
     };
   }, [ready, consent.decided, isDNT]);
 
-  useEffect(() => {
-    if (showPrefs) dialog.current?.showModal();
-  }, [showPrefs]);
-
   if (isDNT) return null;
 
   function commitChoice(save: () => void) {
@@ -66,12 +63,11 @@ export function CookieBanner() {
 
   return (
     <>
-      {showPrefs && (
+      {ready && (
         <dialog
           ref={dialog}
           aria-labelledby="cookie-prefs-title"
           className="cookie-panel"
-          onClose={() => setShowPrefs(false)}
         >
           <button type="button" className="cookie-close" onClick={() => dialog.current?.close()}>
             Close
@@ -134,7 +130,7 @@ export function CookieBanner() {
               className="cookie-text-btn"
               onClick={() => {
                 setDraft({ analytics: false, marketing: false });
-                setShowPrefs(true);
+                dialog.current?.showModal();
               }}
             >
               Manage

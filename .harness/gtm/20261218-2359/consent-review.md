@@ -13,7 +13,7 @@ Review the exact commit proposed for publication. Record the reviewed SHA and de
 
 ## Keyboard review for the release preview
 
-1. Start without a saved decision. On the landing, receipt and 404, use Tab to reach Manage. Open it with Enter. Escape should return focus to Manage and leave the banner in place.
+1. Start without a saved decision. On the landing, receipt and 404, use Tab to reach Manage. Open it with Enter. Escape should return focus to Manage and leave the banner in place. Reopen immediately and verify focus on Close and no unsaved changes.
 2. On separate fresh visits, choose Save preferences, Accept all and Decline all from Manage. Verify the notice closes and focus moves to the main landmark without scrolling. Tab should continue within the page.
 3. While the banner is visible, open Cookie preferences in the footer. Save, then confirm focus stays on that footer button. Repeat after a decision is already stored.
 4. Repeat with a screen reader on a phone and desktop. Record device, browser, assistive technology, commit and any missed announcements. Automated keyboard checks alone cannot establish this result.

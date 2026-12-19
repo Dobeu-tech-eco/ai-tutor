@@ -69,6 +69,33 @@ for (const width of [320, 768, 1440]) {
   }
 }
 
+test("preferences can reopen before a queued close event fires", async ({ page }) => {
+  await page.goto(base.href);
+  const manage = page.getByRole("button", { name: "Manage", exact: true });
+  await manage.press("Enter");
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("checkbox", { name: "Analytics" }).check();
+
+  // Close and reopen in one browser task, then wait for the first close event.
+  await manage.evaluate(async opener => {
+    if (!(opener instanceof HTMLButtonElement)) throw new Error("Expected a Manage button");
+    const panel = document.querySelector<HTMLDialogElement>("dialog[open]")!;
+    const closed = new Promise<void>(resolve => {
+      panel.addEventListener("close", () => resolve(), { once: true });
+    });
+    panel.querySelector<HTMLButtonElement>(".cookie-close")!.click();
+    opener.click();
+    await closed;
+  });
+
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { name: "Analytics" })).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+});
+
 for (const action of ["Save preferences", "Decline all", "Accept all"]) {
   test(`Manage → ${action} leaves keyboard focus on main`, async ({ page }) => {
     await page.goto(base.href);
