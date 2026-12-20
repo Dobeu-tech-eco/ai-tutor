@@ -52,6 +52,25 @@ describe("Look C contrast tokens", () => {
     expect(contrast("#60606C", "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("uses one action violet per mode and no failing legacy status colours", () => {
+    const tokens = readFileSync(resolve(__dirname, "../app/tokens.css"), "utf8");
+    const landing = readFileSync(resolve(__dirname, "../app/landing.css"), "utf8");
+    const lightAction = token(tokens, "--action").toUpperCase();
+    const darkAction = token(ruleBlock(tokens, ':root[data-mode="dark"]'), "--action").toUpperCase();
+    expect(lightAction).toBe("#5140AD");
+    expect(token(ruleBlock(css, ":root {"), "--legacy-action")).toBe(lightAction);
+    const dark = ruleBlock(css, ':root[data-mode="dark"]');
+    expect(token(dark, "--legacy-action").toUpperCase()).toBe(darkAction);
+    expect(token(dark, "--fg-section-label").toUpperCase()).toBe(darkAction);
+    expect(ruleBlock(css, ".ds-btn-ghost {")).toContain("color: var(--action);");
+    for (const sheet of [css, tokens, landing]) {
+      expect(sheet).not.toMatch(/#5C50D7|#A8A0F5/i);
+      expect(sheet).not.toContain("--semantic-");
+      expect(sheet).not.toContain("--legacy-radius-");
+    }
+    expect(contrast(lightAction, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("dark text and links meet 4.5:1 on #131221", () => {
     const dark = ruleBlock(css, ':root[data-mode="dark"]');
     expect(contrast(token(dark, "--fg-wordmark"), "#131221")).toBeGreaterThanOrEqual(4.5);

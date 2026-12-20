@@ -29,7 +29,7 @@ export default function OverlapMark() {
           </g>
           <g data-overlap-orb="violet">
             <g mask="url(#overlap-cut-violet)">
-              <circle cx="175" cy="248" r="122" fill="var(--brand-indigo-primary)" />
+              <circle cx="175" cy="248" r="122" fill="var(--mark-violet)" />
               <path className={styles.highlight} data-overlap-highlight d="M102 202a88 88 0 0 1 38-36" />
             </g>
           </g>

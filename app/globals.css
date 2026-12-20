@@ -12,15 +12,13 @@
   /* Look C. Amber stays a mark color, never type. */
   --legacy-ink: #131221;
   --legacy-canvas: #FFFFFF;
-  --legacy-action: #5C50D7;
-  --action-fill: #5C50D7;
-  --action-fg: #FAFAFA;
+  --legacy-action: #5140AD;
   --muted: #60606C;
   --input-border: #8A8798;
   --input-border-hover: #6F6C82;
   --legacy-error: #8A241C;
   --fg-wordmark:       #131221;
-  --fg-section-label:  #5C50D7;
+  --fg-section-label:  #5140AD;
 
   /* Surfaces */
   --brand-cream-soft:     #FFF8F0;
@@ -39,11 +37,6 @@
   --brand-border-light:    #E0DFF5;
   --brand-border-dark:     #2A2A45;
 
-  /* Semantic */
-  --semantic-success: #4CAF50;
-  --semantic-warning: #F4A261;
-  --semantic-error:   #E07A5F;
-
   /* Shadows */
   --shadow-xs: 0 1px 2px rgba(26,26,46,0.06);
   --shadow-sm: 0 2px 6px rgba(26,26,46,0.08);
@@ -51,12 +44,6 @@
   --shadow-lg: 0 16px 40px rgba(26,26,46,0.14);
   --shadow-ring-indigo: 0 0 0 3px rgba(107,92,231,0.22);
   --shadow-ring-amber:  0 0 0 3px rgba(244,162,97,0.25);
-
-  /* Radius */
-  --legacy-radius-sm:   6px;
-  --legacy-radius-md:   12px;
-  --legacy-radius-lg:   20px;
-  --legacy-radius-pill: 999px;
 }
 
 /* ─── Light mode (Look C default) ─── */
@@ -75,15 +62,8 @@
   --fg-eyebrow:      #60606C;
   --fg-reject:       #8A241C;
 
-  --cta-bg:          var(--action-fill);
-  --cta-fg:          var(--action-fg);
-  --brand-indigo-primary: var(--legacy-action);
-
   --border-default:  #DFDCF4;
   --border-subtle:   rgba(19,18,33,0.08);
-
-  --status-success:  var(--semantic-success);
-  --status-error:    var(--legacy-error);
 
   color-scheme: light;
 }
@@ -93,9 +73,7 @@
   --legacy-canvas: #1c1922;
   --legacy-ink: #f9f3e9;
   --muted: #9C9CA8;
-  --legacy-action: #A8A0F5;
-  --action-fill: #5C50D7;
-  --action-fg: #FAFAFA;
+  --legacy-action: #C9BBFF;
   --input-border: #9A97A8;
   --input-border-hover: #B0ADC0;
   --legacy-error: #E98980;
@@ -108,20 +86,13 @@
   --fg-body:         var(--legacy-ink);
   --fg-heading:      var(--legacy-ink);
   --fg-wordmark:     #F4F3FA;
-  --fg-section-label: #A8A0F5;
+  --fg-section-label: #C9BBFF;
   --fg-muted:        var(--muted);
   --fg-eyebrow:      #9C9CA8;
   --fg-reject:       var(--legacy-error);
 
-  --cta-bg:          var(--action-fill);
-  --cta-fg:          var(--action-fg);
-  --brand-indigo-primary: var(--legacy-action);
-
   --border-default:  #3A3850;
   --border-subtle:   rgba(244,243,250,0.08);
-
-  --status-success:  var(--semantic-success);
-  --status-error:    var(--legacy-error);
 
   color-scheme: dark;
 }
@@ -147,7 +118,7 @@ section {
   .ds-btn {
     @apply inline-flex items-center justify-center gap-2 font-bold
       focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60;
-    border-radius: var(--legacy-radius-md);
+    border-radius: var(--radius-md);
     padding: 12px 20px;
     min-height: 44px;
     font-size: 0.9375rem;
@@ -166,7 +137,7 @@ section {
   .ds-btn-ghost {
     @apply ds-btn;
     background: transparent;
-    color: var(--brand-indigo-primary);
+    color: var(--action);
     border: 1px solid var(--border-default);
   }
   .ds-btn-ghost:hover {

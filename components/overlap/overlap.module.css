@@ -167,7 +167,7 @@
   block-size: 0.65rem;
   flex: none;
   border-radius: 50%;
-  background: var(--brand-indigo-primary);
+  background: var(--mark-violet);
 }
 
 .beat[data-tone="amber"] .dot { background: var(--brand-amber-warm); }
