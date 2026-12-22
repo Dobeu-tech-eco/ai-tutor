@@ -31,4 +31,6 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [ ] Obtain Legal approval on the final release commit on `main`, not `257e2ee`. Later merges #49 and #50 changed colours, landing copy, page metadata and the contact address.
 - [x] Verify hosted sandbox payment and local replay of the paid event.
 - [ ] Verify external webhook delivery and the owner notification together before publishing. See [the verification steps](../docs/sandbox-verification.md). This needs authorization and an approved test inbox.
+- [x] Keep `tutor.dobeu.net` with the paid tutorial (Jeremy, December 22, 2026).
+- [ ] Update studio plan items 92 and 158, which still move `tutor.dobeu.net` to Software Rundowns.
 - [ ] After release, reconcile first paid sessions with Stripe.
