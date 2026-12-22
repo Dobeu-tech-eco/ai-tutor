@@ -68,6 +68,11 @@ jobs:
           # in this file, because GitHub expression-lexes run: blocks and
           # rejects the whole workflow when it finds it in a script.
           EXPR_OPEN = "$" + "{{"
+          # The only expression resolved here: exactly one matrix axis, nothing else.
+          MATRIX_AXIS_RE = re.compile(r"^\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}$")
+          # Text that is YAML syntax this parser did not resolve (block scalar
+          # indicator, anchor, alias, tag, nested collection) or not one label.
+          OPAQUE_RE = re.compile(r"^$|^[|>&*!\[{]|\s")
           ALLOWLIST_PATH = Path(".github/runner-policy-allowlist.yml")
 
 
@@ -144,14 +149,17 @@ jobs:
               return block, i
 
 
+          def is_block_scalar(value):
+              return value[:1] in ("|", ">")
+
+
           def parse_scalar_or_list(lines, i, key_indent, inline):
               """Parse the value of a key: inline scalar/flow, block list, or block map.
               Returns (kind, value, next_i) where kind in scalar|list|map|empty."""
               inline = inline.strip()
-              if inline.startswith("|") or inline.startswith(">"):
-                  # Block scalar: consume deeper lines, content irrelevant here.
-                  _, nxt = collect_block(lines, i + 1, key_indent)
-                  return "scalar", "", nxt
+              if is_block_scalar(inline):
+                  block, nxt = collect_block(lines, i + 1, key_indent)
+                  return "scalar", " ".join(c for _, c in block), nxt
               if inline:
                   # Possibly a multi-line flow collection.
                   while inline.startswith("[") and inline.count("[") > inline.count("]") and i + 1 < len(lines):
@@ -191,14 +199,16 @@ jobs:
                   if ind == bind:
                       k, v = key_of(content)
                       if k is not None:
+                          sub, _ = collect_block(block, j + 1, bind)
                           if v.strip():
                               vv = v.strip()
                               if vv.startswith("[") and vv.endswith("]"):
                                   result[k] = split_flow(vv[1:-1])
+                              elif is_block_scalar(vv):
+                                  result[k] = " ".join(c for _, c in sub)
                               else:
                                   result[k] = unquote(vv)
                           else:
-                              sub = [b for b in block[j + 1:] if b[0] > bind]
                               vals = [unquote(c[1:].strip()) for c in sub
                                       if c[1].startswith("- ") or c[1] == "-"]
                               if vals:
@@ -226,10 +236,17 @@ jobs:
                       while j < len(sub):
                           sind, scontent = sub[j]
                           sk, sv = key_of(scontent)
+                          if sind != sub[0][0]:
+                              j += 1
+                              continue
                           if sk == "include":
+                              if sv.strip():
+                                  return axes, includes, True  # expression or flow list
                               # List of mappings; gather per-entry key: value pairs.
                               entry = None
                               for eind, econtent in sub[j + 1:]:
+                                  if eind <= sind and not econtent.startswith("-"):
+                                      break
                                   if econtent.startswith("- ") or econtent == "-":
                                       if entry:
                                           includes.append(entry)
@@ -245,10 +262,7 @@ jobs:
                                           entry[ek] = unquote(ev)
                               if entry:
                                   includes.append(entry)
-                              break
-                          if sk == "exclude":
-                              break
-                          if sk is not None:
+                          elif sk is not None and sk != "exclude":
                               if sv.strip().startswith("["):
                                   axes[sk] = split_flow(sv.strip()[1:sv.strip().rfind("]")])
                               elif sv.strip():
@@ -337,6 +351,62 @@ jobs:
               return "custom", []
 
 
+          def resolve_labels(labels, job):
+              """Classify one runs-on label set, resolving matrix-axis expressions.
+              Return (status, labels, detail). status: ok|hosted|unresolved. Anything
+              that cannot be read as a label is unresolved, never ok."""
+              literals = [l for l in labels if EXPR_OPEN not in l]
+              # Every job instance keeps the literal labels, so a literal
+              # 'self-hosted' settles the whole set whatever the expressions yield.
+              if classify_labels(literals)[0] == "self":
+                  return "ok", labels, ""
+              if not labels:
+                  return "unresolved", [], "empty runs-on"
+              hosted, resolved, details, problems = [], [], [], []
+              for label in labels:
+                  if EXPR_OPEN not in label:
+                      if OPAQUE_RE.search(label):
+                          problems.append(f"runs-on label {label!r} is not a plain label")
+                      elif HOSTED_RE.match(label):
+                          hosted.append(label)
+                      else:
+                          resolved.append(label)
+                      continue
+                  m = MATRIX_AXIS_RE.match(label)
+                  if not m:
+                      problems.append(f"runs-on is an expression: {label!r}")
+                      continue
+                  axis = m.group(1)
+                  vals = list(job["matrix_axes"].get(axis, []))
+                  vals += [e[axis] for e in job["matrix_includes"] if axis in e]
+                  if job["matrix_expr"] or not vals:
+                      problems.append(f"runs-on {label!r}: matrix axis {axis!r} not "
+                                      "resolvable from the workflow")
+                      continue
+                  details.append(f"via matrix axis {axis!r}")
+                  # Each matrix value is a separate job instance, so classify values
+                  # one by one (the label-set shortcut for 'self-hosted' must not
+                  # whitewash a hosted sibling value). A value may itself be a list.
+                  for v in vals:
+                      if EXPR_OPEN in v:
+                          problems.append(f"matrix axis {axis!r} holds an expression: {v!r}")
+                          continue
+                      is_list = v.startswith("[") and v.endswith("]")
+                      status, found, detail = resolve_labels(
+                          split_flow(v[1:-1]) if is_list else [v], job)
+                      if status == "hosted":
+                          hosted.extend(found)
+                      elif status == "unresolved":
+                          problems.append(f"matrix axis {axis!r}: {detail}")
+                      else:
+                          resolved.extend(found)
+              if hosted:
+                  return "hosted", hosted, "; ".join(details)
+              if problems:
+                  return "unresolved", [], "; ".join(problems)
+              return "ok", resolved, "; ".join(details)
+
+
           def resolve_job(job):
               """Return (status, labels, detail). status: ok|hosted|unresolved|skip."""
               if job["uses"] and job["runs_on"] is None:
@@ -345,51 +415,16 @@ jobs:
                   return "skip", [], "no runs-on"
               kind, val = job["runs_on"]
               if kind == "scalar":
-                  v = val.strip()
-                  if not v:
-                      return "skip", [], "empty runs-on"
-                  if EXPR_OPEN in v:
-                      m = re.search(r"matrix\.([A-Za-z0-9_-]+)", v)
-                      if m:
-                          axis = m.group(1)
-                          vals = list(job["matrix_axes"].get(axis, []))
-                          for entry in job["matrix_includes"]:
-                              if axis in entry:
-                                  vals.append(entry[axis])
-                          if job["matrix_expr"] or not vals:
-                              return "unresolved", [], f"runs-on {v!r}: matrix axis {axis!r} not resolvable from the workflow"
-                          # Each matrix value is a separate job instance with that
-                          # single label, so classify values one by one (the label-set
-                          # shortcut for 'self-hosted' must not whitewash a hosted
-                          # sibling value).
-                          hosted = [x for x in vals if classify_labels([x])[0] == "hosted"]
-                          if hosted:
-                              return "hosted", hosted, f"via matrix axis {axis!r}"
-                          return "ok", vals, f"via matrix axis {axis!r}"
-                      return "unresolved", [], f"runs-on is an expression: {v!r}"
-                  cls, hosted = classify_labels([v])
-                  if cls == "hosted":
-                      return "hosted", hosted, ""
-                  if cls == "unknown":
-                      return "unresolved", [], "empty runs-on"
-                  return "ok", [v], ""
+                  return resolve_labels([val.strip()], job)
               if kind == "list":
-                  cls, hosted = classify_labels(val)
-                  if cls == "hosted":
-                      return "hosted", hosted, ""
-                  return "ok", val, ""
+                  return resolve_labels(val, job)
               if kind == "map":
                   labels = val.get("labels")
                   if labels is None:
                       if val.get("group"):
                           return "ok", [], f"runner group {val['group']!r}"
                       return "unresolved", [], "runs-on mapping with neither labels nor group"
-                  if isinstance(labels, str):
-                      labels = [labels]
-                  cls, hosted = classify_labels(labels)
-                  if cls == "hosted":
-                      return "hosted", hosted, ""
-                  return "ok", labels, ""
+                  return resolve_labels([labels] if isinstance(labels, str) else labels, job)
               return "unresolved", [], f"unparsed runs-on ({kind})"
 
 
@@ -426,12 +461,21 @@ jobs:
 
               def allowlisted(fname, job):
                   for e in allow:
-                      if e.get("workflow") == fname and (e.get("job") == job["key"] or
-                                                         (job["name"] and e.get("job") == job["name"])):
+                      if e["valid"] and e["workflow"] == fname and e["job"] in (job["key"], job["name"]):
                           return e
                   return None
 
               violations, notes = [], []
+              # An entry without a reason and an approval is not an exception: report
+              # it and grant nothing.
+              for e in allow:
+                  missing = [k for k in ("workflow", "job", "reason", "approved")
+                             if not e.get(k, "").strip() or is_block_scalar(e[k])]
+                  e["valid"] = not missing
+                  if missing:
+                      violations.append(
+                          f"{ALLOWLIST_PATH.name}: entry for {e.get('workflow', '?')} / "
+                          f"{e.get('job', '?')} needs a one-line value for: {', '.join(missing)}")
               for path in files:
                   for job in parse_jobs(path.read_text()):
                       status, labels, detail = resolve_job(job)
