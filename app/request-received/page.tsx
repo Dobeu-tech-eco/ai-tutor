@@ -11,7 +11,6 @@ const description =
 export const metadata: Metadata = {
   title: "Request received",
   description,
-  alternates: { canonical: "/request-received" },
   openGraph: {
     title: "Request received · Learn with Dobeu",
     description,
