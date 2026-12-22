@@ -1,6 +1,6 @@
 # Learn with Dobeu launch readiness
 
-**Release checks remain open.** Phase 2 merged with a Legal PASS recorded on #38, and #47 (`257e2ee`) merged and deployed to `tutor.dobeu.net`. Live automated checks on `257e2ee` passed across Lighthouse, consent persistence, immediate keyboard reopen, GPC/DNT, appearance isolation and reciprocal links. Legal sign-off on `257e2ee` and external payment delivery remain open.
+**Release checks remain open.** Phase 2 merged with a Legal PASS recorded on #38, and #47 (`257e2ee`) merged and deployed to `tutor.dobeu.net`. Live automated checks on `257e2ee` passed across Lighthouse, consent persistence, immediate keyboard reopen, GPC/DNT, appearance isolation and reciprocal links. Later merges #49 and #50 changed colours, landing copy, page metadata and the contact address, so Legal sign-off must cover the final release commit on `main`. That sign-off and external payment delivery remain open.
 
 | Area | Ready (yes/no) | Blocker | Owner |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@
 | [Booking UX](page-cro.md) | Yes | Validation, retry and intercepted checkout passed locally | Tutor |
 | [Acquisition copy](copywriting.md) | Yes | Owner task and scheduling promise included | Product |
 | [Editorial review](copy-editing.md) | Yes | The paid offer and receipt wording remain consistent | Product |
-| [Launch](launch-strategy.md) | No | Legal sign-off on `257e2ee` is required; automated live checks passed | Legal and engineering |
+| [Launch](launch-strategy.md) | No | Legal sign-off on the final release commit is required; automated live checks passed on `257e2ee` | Legal and engineering |
 | [Measurement](analytics-tracking.md) | No | Verify external event delivery, owner email and first-session reporting (on hold pending sandbox destinations) | Analytics |
 | [Studio dashboards](dashboards.md) | No | Automated 168-check audit of all 28 populated routes passed in [studio #438](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/438); physical-device assistive technology checks remain | Studio |
 | [Accessibility and devices](qa.md) | No | Physical devices and assistive technology remain unverified | QA |

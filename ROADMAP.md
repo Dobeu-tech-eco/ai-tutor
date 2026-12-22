@@ -24,7 +24,9 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Link both systems and mobile studies in a [shared Figma guide](https://www.figma.com/design/kaAediuy2aDwfEOPqmc7RZ?node-id=11-3) with editable light and dark variables.
 - [ ] Move the tutor and studio Figma files together when the named project folder is available.
 - [x] Record Jeremy’s approval to merge and publish after release checks pass.
-- [ ] Obtain legal approval for the final consent changes on `257e2ee` (#47). Live production checks on `tutor.dobeu.net` and `dobeu.net` passed (both directions of the studio handoff, consent persistence, immediate keyboard reopen, GPC/DNT, appearance isolation, and 100 across all four Lighthouse categories); Legal sign-off and external paid-event delivery remain open.
+- [x] Cover sandbox isolation and booking delivery and retry with local tests (#53, #54).
+- [x] Update the landing copy, contact address and page metadata (#50), fix token contrast (#49) and add the runner-policy guard (#52).
+- [ ] Obtain Legal approval on the final release commit on `main`. The consent changes landed in `257e2ee` (#47), but #49 and #50 later changed colours, landing copy, page metadata and the contact address. Live production checks passed on `tutor.dobeu.net` at `257e2ee` (consent persistence, immediate keyboard reopen, GPC/DNT and appearance isolation) and on `dobeu.net` at `c57ccb7`, with links working in both directions. The tutor landing page scored 100 in all four Lighthouse categories. The [full scores](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview) cover both sites. Legal sign-off and external paid-event delivery remain open.
 - [ ] Publish after the release checks pass and compare confirmed first sessions after launch.
 
 ## Redesign follow-up
@@ -40,7 +42,7 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Verify returning visitors and short windows before hydration in all three browser engines.
 - [ ] Check inbox rules for the new booking subject with the mailbox owner.
 - [x] Verify a paid $249 hosted Stripe test checkout, receipt return and isolated local retry.
-- [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials.
+- [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials. Follow the [verification steps](docs/sandbox-verification.md). This needs authorization and an approved test inbox.
 
 ## Branch review and engineering backlog
 
