@@ -72,7 +72,7 @@ jobs:
           MATRIX_AXIS_RE = re.compile(r"^\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}$")
           # Text that is YAML syntax this parser did not resolve (block scalar
           # indicator, anchor, alias, tag, nested collection) or not one label.
-          OPAQUE_RE = re.compile(r"^$|^[|>&*!\[{]|\s")
+          OPAQUE_RE = re.compile(r"^$|^[|>&*!\[{]|[\s\\]")
           ALLOWLIST_PATH = Path(".github/runner-policy-allowlist.yml")
 
 
@@ -264,7 +264,12 @@ jobs:
                                   includes.append(entry)
                           elif sk is not None and sk != "exclude":
                               if sv.strip().startswith("["):
-                                  axes[sk] = split_flow(sv.strip()[1:sv.strip().rfind("]")])
+                                  flow, n = sv.strip(), j
+                                  while flow.count("[") > flow.count("]") and n + 1 < len(sub):
+                                      n += 1
+                                      flow += " " + sub[n][1]
+                                  # An unterminated list stays opaque, so it is unresolved.
+                                  axes[sk] = split_flow(flow[1:-1]) if flow.endswith("]") else [flow]
                               elif sv.strip():
                                   axes[sk] = [unquote(sv)]
                               else:
@@ -412,7 +417,7 @@ jobs:
               if job["uses"] and job["runs_on"] is None:
                   return "skip", [], "reusable-workflow caller job"
               if job["runs_on"] is None:
-                  return "skip", [], "no runs-on"
+                  return "unresolved", [], "no readable runs-on or uses (inline job mapping?)"
               kind, val = job["runs_on"]
               if kind == "scalar":
                   return resolve_labels([val.strip()], job)
@@ -477,7 +482,10 @@ jobs:
                           f"{ALLOWLIST_PATH.name}: entry for {e.get('workflow', '?')} / "
                           f"{e.get('job', '?')} needs a one-line value for: {', '.join(missing)}")
               for path in files:
-                  for job in parse_jobs(path.read_text()):
+                  jobs = parse_jobs(path.read_text())
+                  if not jobs:
+                      violations.append(f"{path.name}: no readable jobs (inline jobs mapping?)")
+                  for job in jobs:
                       status, labels, detail = resolve_job(job)
                       label = job["name"] or job["key"]
                       if status == "hosted":
