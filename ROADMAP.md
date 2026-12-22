@@ -20,7 +20,8 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Correct dashboard counts and read failures. Run signed-in portal checks for seven pages across desktop and mobile in Light, Dark and System (landed in #435), then audit all 28 populated admin, company and portal templates and fix `#main` skip targets plus badge and dark-mode destructive contrast in [studio #438](https://github.com/Dobeu-tech-eco/new-dobeu-net/pull/438).
 - [x] Profile studio mobile rendering against the [December 19 measurements](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview). Recheck the hero and shared scripts in new-dobeu-net (landed in #437; `main` CI scored 97 Home / 92 Labs and live `dobeu.net` scored 97 Home / 98 Labs mobile).
 - [ ] Finish populated studio admin and company checks with screen readers and physical devices.
-- [ ] Resolve the competing tutor hostname expectations in the studio project before any routing change. Keep the existing paid booking destination.
+- [x] Decide which product owns `tutor.dobeu.net`. On December 22, 2026, Jeremy kept it with the paid tutorial. The booking page, checkout return and Stripe webhook stay at this address.
+- [ ] Update the studio plan to match. Its items 92 and 158 still move `tutor.dobeu.net` to Software Rundowns, which needs a different address. Do not repoint the domain.
 - [x] Link both systems and mobile studies in a [shared Figma guide](https://www.figma.com/design/kaAediuy2aDwfEOPqmc7RZ?node-id=11-3) with editable light and dark variables.
 - [ ] Move the tutor and studio Figma files together when the named project folder is available.
 - [x] Record Jeremy’s approval to merge and publish after release checks pass.
