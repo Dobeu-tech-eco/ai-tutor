@@ -11,4 +11,8 @@
 #
 # Keep this list empty or shrinking. An entry without a reason and an
 # approval reference is not a real exception.
-allowlist: []
+allowlist:
+  - workflow: ci.yml
+    job: verify
+    reason: "The self-hosted rr-gha pool is not picking up jobs (the guard job on PR #52 stayed queued on 2026-12-22), and verify is this repo's only build and test check"
+    approved: "Jeremy — 2026-12-22"

@@ -365,6 +365,13 @@ jobs:
               # 'self-hosted' settles the whole set whatever the expressions yield.
               if classify_labels(literals)[0] == "self":
                   return "ok", labels, ""
+              # Same when an axis yields 'self-hosted' in every job instance. An
+              # include entry without the axis may be an instance that lacks it.
+              for m in filter(None, map(MATRIX_AXIS_RE.match, labels)):
+                  incs = job["matrix_includes"]
+                  vals = job["matrix_axes"].get(m.group(1), []) + [e.get(m.group(1), "") for e in incs]
+                  if vals and not job["matrix_expr"] and all(v.lower() == "self-hosted" for v in vals):
+                      return "ok", labels, ""
               if not labels:
                   return "unresolved", [], "empty runs-on"
               hosted, resolved, details, problems = [], [], [], []
