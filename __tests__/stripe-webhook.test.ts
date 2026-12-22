@@ -297,6 +297,21 @@ describe("POST /api/stripe/webhook", () => {
     expect(res.status).toBe(200);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  it.each(["checkout.session.expired", "checkout.session.async_payment_failed"])(
+    "returns 200 and skips capture for a paid-looking session in a %s event",
+    async (type) => {
+      const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
+      const res = await handleStripeWebhook(signedRequest({ ...fixtureEvent, type }), {
+        ...posthogEnv,
+        secret: FIXTURE_SECRET,
+        fetchImpl,
+      });
+
+      expect(res.status).toBe(200);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("sandbox payment isolation", () => {

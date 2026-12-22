@@ -34,8 +34,17 @@ describe("POST /api/booking", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    send.mockClear();
+    vi.restoreAllMocks();
+    send.mockReset().mockResolvedValue({ error: null });
   });
+
+  function configureResend() {
+    vi.stubEnv("RESEND_API_KEY", "re_test_booking");
+    vi.stubEnv("BOOKING_FROM_EMAIL", "coaching@example.com");
+    vi.stubEnv("BOOKING_TO_EMAIL", "bookings@example.com");
+  }
+
+  const booking = { name: "Taylor Morgan", email: "taylor@example.com", goal: "Automate reporting" };
 
   it("returns stealth 200 for a filled honeypot without sending email", async () => {
     const res = await POST(
@@ -90,5 +99,44 @@ describe("POST /api/booking", () => {
     expect(subject).toBe(`New Learn with Dobeu session request from ${name}`);
     expect(html).toContain("<h2>New Learn with Dobeu session request</h2>");
     expect(subject + html).not.toMatch(/coach/i);
+  });
+
+  it("returns 502 and does not claim success when Resend returns an error", async () => {
+    configureResend();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    send.mockResolvedValueOnce({ error: { name: "validation_error", message: "rejected" } });
+
+    const res = await POST(req(booking));
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Could not send your request. Please retry." });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 500 with a retry message when sending throws", async () => {
+    configureResend();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    send.mockRejectedValueOnce(new Error("network down"));
+
+    const res = await POST(req(booking));
+
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Unexpected error. Please retry." });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("escapes HTML in the name and goal of the booking notice", async () => {
+    configureResend();
+    const name = '<b>Taylor</b> & "Co"';
+    const goal = '<img src=x onerror="alert(1)"> & more';
+
+    const res = await POST(req({ ...booking, name, goal }));
+
+    expect(res.status).toBe(200);
+    const [{ html }] = send.mock.calls[0];
+    expect(html).toContain("&lt;b&gt;Taylor&lt;/b&gt; &amp; &quot;Co&quot;");
+    expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; more");
+    expect(html).not.toContain("<b>");
+    expect(html).not.toContain("<img");
   });
 });
