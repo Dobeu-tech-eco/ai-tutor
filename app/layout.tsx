@@ -17,9 +17,9 @@ const inter = localFont({
 });
 
 const siteUrl = "https://tutor.dobeu.net";
-const title = "Learn with Dobeu: a 1-on-1 session to set up AI on your tools";
+const title = "Learn with Dobeu: a 1-on-1 session to set up a task you repeat";
 const description =
-  "Book a live, 60-minute AI tutorial for business owners. Practice a recurring task, like drafting customer replies, using the tools you already have.";
+  "For business owners: bring a task you repeat, like drafting customer replies, and set it up with AI on the tools you already have in one live, 60-minute session.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Followup from "@/components/Followup";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "This Learn with Dobeu page isn’t here. Go back home or request a session.",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (
