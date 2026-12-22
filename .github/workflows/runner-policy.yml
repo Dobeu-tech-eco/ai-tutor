@@ -4,8 +4,8 @@ name: Runner policy guard
 # 2026-12-21): every CI job in Dobeu-tech-eco runs on a self-hosted runner.
 # GitHub-hosted labels (ubuntu-*, windows-*, macos-*) fail this check unless
 # the job has an entry in .github/runner-policy-allowlist.yml carrying a
-# reason and an approval reference. This guard itself runs on a self-hosted
-# runner and uses no actions beyond actions/checkout.
+# reason and an approval reference. This guard itself runs on a hosted runner
+# under such an entry, and uses no actions beyond actions/checkout.
 #
 # This check is NOT a required status check yet. It becomes required once
 # this repo's workflows are fully migrated to self-hosted runners.
@@ -30,11 +30,12 @@ concurrency:
 
 jobs:
   runner-policy:
-    # Pinned to the rr-gha pool: the plain `geekom` runner cannot extract
-    # action archives (tar fails there with "Function not implemented"),
-    # which made "Set up job" fail whenever this job landed on it.
+    # Hosted by approved exception (see the allowlist): the self-hosted
+    # rr-gha pool was not picking up jobs, so the guard never ran. When the
+    # pool is back, use [self-hosted, Linux, rr-gha]; the plain `geekom`
+    # runner cannot extract action archives.
     name: Runner policy (self-hosted only)
-    runs-on: [self-hosted, Linux, rr-gha]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout

@@ -16,3 +16,7 @@ allowlist:
     job: verify
     reason: "The self-hosted rr-gha pool is not picking up jobs (the guard job on PR #52 stayed queued on 2026-12-22), and verify is this repo's only build and test check"
     approved: "Jeremy — 2026-12-22"
+  - workflow: runner-policy.yml
+    job: runner-policy
+    reason: "The self-hosted rr-gha pool is not picking up jobs (this job stayed queued on PR #52 on 2026-12-22), so the guard could not enforce anything"
+    approved: "Jeremy — 2026-12-22"
