@@ -36,7 +36,8 @@ describe("landing copy", () => {
 
   it("keeps one hero CTA and does not animate the H1", () => {
     const hero = source("components/Hero.tsx");
-    expect(hero).toContain("Start setting up AI on the tools you already use, in one session.");
+    expect(hero).toContain("Set up a task you repeat with AI on the tools you already use, in one session.");
+    expect(hero).not.toContain("Start setting up AI on the tools you already use, in one session.");
     expect(hero).not.toContain("Set up AI on the tools you already use.");
     expect(textOf(createElement(HowItWorks))).toContain("What we set up and next steps.");
     expect(source("components/HowItWorks.tsx")).not.toContain("a short playbook");

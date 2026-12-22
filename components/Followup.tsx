@@ -5,7 +5,7 @@ import Footer from "./Footer";
 export default function Followup({ children }: { children: ReactNode }) {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">Skip to main content</a>
       <Navbar />
       <main id="main" className="followup" tabIndex={-1}>
         {children}
