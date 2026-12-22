@@ -55,6 +55,9 @@ jobs:
           .github/runner-policy-allowlist.yml with a reason and an approval
           reference. Pure standard library; no PyYAML needed on the runner.
           """
+          import copy
+          import itertools
+          import math
           import re
           import sys
           from pathlib import Path
@@ -68,279 +71,818 @@ jobs:
           # in this file, because GitHub expression-lexes run: blocks and
           # rejects the whole workflow when it finds it in a script.
           EXPR_OPEN = "$" + "{{"
-          # The only expression resolved here: exactly one matrix axis, nothing else.
+          # Whole-string and embedded matrix-axis expressions.
           MATRIX_AXIS_RE = re.compile(r"^\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}$")
-          # Text that is YAML syntax this parser did not resolve (block scalar
-          # indicator, anchor, alias, tag, nested collection) or not one label.
-          OPAQUE_RE = re.compile(r"^$|^[|>&*!\[{]|[\s\\]")
+          EXPR_TOKEN_RE = re.compile(r"\$\{\{(.*?)\}\}")
+          MATRIX_INNER_RE = re.compile(r"^\s*matrix\.([A-Za-z0-9_-]+)\s*$")
+          INT_RE = re.compile(r"^[+-]?(?:0|[1-9][0-9]*)$")
+          FLOAT_RE = re.compile(r"^[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+          BLOCK_SCALAR_RE = re.compile(r"^([|>])([0-9]*)([+-]?)$|^([|>])([+-]?)([0-9]*)$")
           ALLOWLIST_PATH = Path(".github/runner-policy-allowlist.yml")
+          MAX_MATRIX_INSTANCES = 4096
+
+
+          class YAMLParseError(Exception):
+              pass
+
+
+          class Opaque:
+              def __init__(self, reason):
+                  self.reason = reason
+
+              def __repr__(self):
+                  return f"Opaque({self.reason!r})"
 
 
           def strip_comment(line):
               in_s = in_d = False
-              for i, ch in enumerate(line):
-                  if ch == "'" and not in_d:
-                      in_s = not in_s
-                  elif ch == '"' and not in_s:
-                      in_d = not in_d
-                  elif ch == "#" and not in_s and not in_d and (i == 0 or line[i - 1] in " \t"):
-                      return line[:i]
+              i = 0
+              n = len(line)
+              while i < n:
+                  ch = line[i]
+                  if in_s:
+                      if ch == "'":
+                          if i + 1 < n and line[i + 1] == "'":
+                              i += 2
+                              continue
+                          in_s = False
+                  elif in_d:
+                      if ch == "\\" and i + 1 < n:
+                          i += 2
+                          continue
+                      if ch == '"':
+                          in_d = False
+                  else:
+                      if ch == "'":
+                          in_s = True
+                      elif ch == '"':
+                          in_d = True
+                      elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+                          return line[:i]
+                  i += 1
               return line
 
 
-          def unquote(s):
-              s = s.strip()
-              if len(s) >= 2 and s[0] == s[-1] and s[0] in "'\"":
-                  return s[1:-1]
+          def convert_plain_scalar(text):
+              s = text.strip()
+              if s in ("", "null", "Null", "NULL", "~"):
+                  return None
+              if s in ("true", "True", "TRUE"):
+                  return True
+              if s in ("false", "False", "FALSE"):
+                  return False
+              if INT_RE.match(s):
+                  return int(s)
+              if FLOAT_RE.match(s):
+                  return float(s)
               return s
 
 
-          def split_flow(s):
-              parts, depth, in_s, in_d, cur = [], 0, False, False, ""
-              for ch in s:
-                  if ch == "'" and not in_d:
-                      in_s = not in_s
-                  elif ch == '"' and not in_s:
-                      in_d = not in_d
-                  elif not in_s and not in_d:
-                      if ch in "[{":
+          def parse_single_quoted(s, pos):
+              # s[pos] == "'"
+              out = []
+              i = pos + 1
+              n = len(s)
+              while i < n:
+                  ch = s[i]
+                  if ch == "'":
+                      if i + 1 < n and s[i + 1] == "'":
+                          out.append("'")
+                          i += 2
+                          continue
+                      return "".join(out), i + 1
+                  out.append(ch)
+                  i += 1
+              raise YAMLParseError("unterminated single-quoted string")
+
+
+          DOUBLE_ESCAPES = {
+              "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t",
+              "n": "\n", "v": "\v", "f": "\f", "r": "\r", "e": "\x1b",
+              " ": " ", '"': '"', "/": "/", "\\": "\\",
+          }
+
+
+          def parse_double_quoted(s, pos):
+              # s[pos] == '"'
+              out = []
+              i = pos + 1
+              n = len(s)
+              while i < n:
+                  ch = s[i]
+                  if ch == "\\":
+                      if i + 1 >= n:
+                          raise YAMLParseError("unterminated escape in double-quoted string")
+                      nxt = s[i + 1]
+                      if nxt in DOUBLE_ESCAPES:
+                          out.append(DOUBLE_ESCAPES[nxt])
+                          i += 2
+                      elif nxt == "x" and i + 3 < n:
+                          out.append(chr(int(s[i + 2:i + 4], 16)))
+                          i += 4
+                      elif nxt == "u" and i + 5 < n:
+                          out.append(chr(int(s[i + 2:i + 6], 16)))
+                          i += 6
+                      else:
+                          out.append(nxt)
+                          i += 2
+                      continue
+                  if ch == '"':
+                      return "".join(out), i + 1
+                  out.append(ch)
+                  i += 1
+              raise YAMLParseError("unterminated double-quoted string")
+
+
+          def flow_state(text):
+              """Return (depth, in_single, in_double) across text."""
+              depth = 0
+              in_s = in_d = False
+              i = 0
+              n = len(text)
+              while i < n:
+                  ch = text[i]
+                  if in_s:
+                      if ch == "'":
+                          if i + 1 < n and text[i + 1] == "'":
+                              i += 2
+                              continue
+                          in_s = False
+                  elif in_d:
+                      if ch == "\\" and i + 1 < n:
+                          i += 2
+                          continue
+                      if ch == '"':
+                          in_d = False
+                  else:
+                      if ch == "'":
+                          in_s = True
+                      elif ch == '"':
+                          in_d = True
+                      elif ch in "[{":
                           depth += 1
                       elif ch in "]}":
                           depth -= 1
-                      elif ch == "," and depth == 0:
-                          parts.append(cur)
-                          cur = ""
-                          continue
-                  cur += ch
-              if cur.strip():
-                  parts.append(cur)
-              return [unquote(p) for p in parts if p.strip()]
-
-
-          def prepare(text):
-              """Return [(indent, content)] with comments and blank lines removed."""
-              out = []
-              for raw in text.split("\n"):
-                  content = strip_comment(raw.rstrip("\r")).rstrip()
-                  if content.strip() in ("", "---", "..."):
-                      continue
-                  indent = len(content) - len(content.lstrip(" "))
-                  out.append((indent, content.strip()))
-              return out
-
-
-          KEY_RE = re.compile(r"^([^:\s][^:]*?):(\s+(.*))?$")
-
-
-          def key_of(content):
-              m = KEY_RE.match(content)
-              if not m:
-                  return None, None
-              return unquote(m.group(1)), (m.group(3) if m.group(3) is not None else "")
-
-
-          def collect_block(lines, start, parent_indent):
-              """Lines belonging to a block under a key at parent_indent."""
-              block = []
-              i = start
-              while i < len(lines) and lines[i][0] > parent_indent:
-                  block.append(lines[i])
                   i += 1
-              return block, i
+              return depth, in_s, in_d
 
 
-          def is_block_scalar(value):
-              return value[:1] in ("|", ">")
-
-
-          def parse_scalar_or_list(lines, i, key_indent, inline):
-              """Parse the value of a key: inline scalar/flow, block list, or block map.
-              Returns (kind, value, next_i) where kind in scalar|list|map|empty."""
-              inline = inline.strip()
-              if is_block_scalar(inline):
-                  block, nxt = collect_block(lines, i + 1, key_indent)
-                  return "scalar", " ".join(c for _, c in block), nxt
-              if inline:
-                  # Possibly a multi-line flow collection.
-                  while inline.startswith("[") and inline.count("[") > inline.count("]") and i + 1 < len(lines):
-                      i += 1
-                      inline += " " + lines[i][1]
-                  if inline.startswith("[") and inline.endswith("]"):
-                      return "list", split_flow(inline[1:-1]), i + 1
-                  if inline.startswith("{") and inline.endswith("}"):
-                      result = {}
-                      for part in split_flow(inline[1:-1]):
-                          k, v = key_of(part)
-                          if k is not None:
-                              v = (v or "").strip()
-                              if v.startswith("[") and v.endswith("]"):
-                                  result[k] = split_flow(v[1:-1])
-                              else:
-                                  result[k] = unquote(v)
-                      return "map", result, i + 1
-                  return "scalar", unquote(inline), i + 1
-              # Value is a nested block.
-              block, nxt = collect_block(lines, i + 1, key_indent)
-              if not block:
-                  return "empty", None, nxt
-              bind = block[0][0]
-              if block[0][1].startswith("- ") or block[0][1] == "-":
-                  vals = []
-                  for ind, content in block:
-                      if ind == bind and (content.startswith("- ") or content == "-"):
-                          item = content[1:].strip()
-                          if item:
-                              vals.append(unquote(item))
-                  return "list", vals, nxt
-              result = {}
-              j = 0
-              while j < len(block):
-                  ind, content = block[j]
-                  if ind == bind:
-                      k, v = key_of(content)
-                      if k is not None:
-                          sub, _ = collect_block(block, j + 1, bind)
-                          if v.strip():
-                              vv = v.strip()
-                              if vv.startswith("[") and vv.endswith("]"):
-                                  result[k] = split_flow(vv[1:-1])
-                              elif is_block_scalar(vv):
-                                  result[k] = " ".join(c for _, c in sub)
-                              else:
-                                  result[k] = unquote(vv)
-                          else:
-                              vals = [unquote(c[1:].strip()) for c in sub
-                                      if c[1].startswith("- ") or c[1] == "-"]
-                              if vals:
-                                  result[k] = vals
-                              elif sub:
-                                  result[k] = sub[0][1]
-                              else:
-                                  result[k] = ""
-                  j += 1
-              return "map", result, nxt
-
-
-          def parse_matrix(block):
-              """block = lines of a strategy block. Return (axes, includes, is_expr)."""
-              axes, includes = {}, []
+          def split_key_value(s):
+              """If s is a block mapping 'key: value', return (key, val_str); else None."""
+              if not s or s[0] in "[{":
+                  return None
+              in_s = in_d = False
+              depth = 0
               i = 0
-              while i < len(block):
-                  ind, content = block[i]
-                  k, v = key_of(content)
-                  if k == "matrix":
-                      if v.strip():
-                          return axes, includes, True  # expression matrix
-                      sub, _ = collect_block(block, i + 1, ind)
-                      j = 0
-                      while j < len(sub):
-                          sind, scontent = sub[j]
-                          sk, sv = key_of(scontent)
-                          if sind != sub[0][0]:
-                              j += 1
+              n = len(s)
+              while i < n:
+                  ch = s[i]
+                  if in_s:
+                      if ch == "'":
+                          if i + 1 < n and s[i + 1] == "'":
+                              i += 2
                               continue
-                          if sk == "include":
-                              if sv.strip():
-                                  return axes, includes, True  # expression or flow list
-                              # List of mappings; gather per-entry key: value pairs.
-                              entry = None
-                              for eind, econtent in sub[j + 1:]:
-                                  if eind <= sind and not econtent.startswith("-"):
-                                      break
-                                  if econtent.startswith("- ") or econtent == "-":
-                                      if entry:
-                                          includes.append(entry)
-                                      entry = {}
-                                      rest = econtent[1:].strip()
-                                      if rest:
-                                          ek, ev = key_of(rest)
-                                          if ek is not None:
-                                              entry[ek] = unquote(ev)
-                                  elif entry is not None:
-                                      ek, ev = key_of(econtent)
-                                      if ek is not None:
-                                          entry[ek] = unquote(ev)
-                              if entry:
-                                  includes.append(entry)
-                          elif sk is not None and sk != "exclude":
-                              if sv.strip().startswith("["):
-                                  flow, n = sv.strip(), j
-                                  while flow.count("[") > flow.count("]") and n + 1 < len(sub):
-                                      n += 1
-                                      flow += " " + sub[n][1]
-                                  # An unterminated list stays opaque, so it is unresolved.
-                                  axes[sk] = split_flow(flow[1:-1]) if flow.endswith("]") else [flow]
-                              elif sv.strip():
-                                  axes[sk] = [unquote(sv)]
-                              else:
-                                  vals = []
-                                  for aind, acontent in sub[j + 1:]:
-                                      if aind <= sind:
-                                          break
-                                      if acontent.startswith("- "):
-                                          vals.append(unquote(acontent[1:].strip()))
-                                  axes[sk] = vals
-                          j += 1
-                      break
+                          in_s = False
+                  elif in_d:
+                      if ch == "\\" and i + 1 < n:
+                          i += 2
+                          continue
+                      if ch == '"':
+                          in_d = False
+                  else:
+                      if ch == "'":
+                          in_s = True
+                      elif ch == '"':
+                          in_d = True
+                      elif ch in "[{":
+                          depth += 1
+                      elif ch in "]}":
+                          depth -= 1
+                      elif ch == ":" and depth == 0:
+                          if i + 1 == n or s[i + 1] in " \t":
+                              raw_key = s[:i].strip()
+                              if not raw_key:
+                                  return None
+                              key = parse_simple_key(raw_key)
+                              return key, s[i + 1:].strip()
                   i += 1
-              return axes, includes, False
+              return None
 
 
-          def parse_jobs(text):
-              """Return [{key, name, uses, runs_on, matrix_axes, matrix_includes, matrix_expr}]."""
-              lines = prepare(text)
-              jobs = []
-              i = 0
-              while i < len(lines):
-                  ind, content = lines[i]
-                  k, _ = key_of(content)
-                  if ind == 0 and k == "jobs":
-                      block, nxt = collect_block(lines, i + 1, 0)
-                      if block:
-                          job_indent = block[0][0]
-                          j = 0
-                          while j < len(block):
-                              jind, jcontent = block[j]
-                              if jind == job_indent:
-                                  jk, _ = key_of(jcontent)
-                                  if jk is not None and not jcontent.startswith("- "):
-                                      job = {"key": jk, "name": None, "uses": False,
-                                             "runs_on": None, "matrix_axes": {},
-                                             "matrix_includes": [], "matrix_expr": False}
-                                      jblock, jnxt = collect_block(block, j + 1, job_indent)
-                                      if jblock:
-                                          content_indent = jblock[0][0]
-                                          m = 0
-                                          while m < len(jblock):
-                                              mind, mcontent = jblock[m]
-                                              if mind != content_indent:
-                                                  m += 1
-                                                  continue
-                                              mk, mv = key_of(mcontent)
-                                              if mk == "name" and mv.strip():
-                                                  job["name"] = unquote(mv)
-                                              elif mk == "uses":
-                                                  job["uses"] = True
-                                              elif mk == "runs-on":
-                                                  kind, val, _ = parse_scalar_or_list(
-                                                      jblock, m, mind, mv)
-                                                  job["runs_on"] = (kind, val)
-                                              elif mk == "strategy":
-                                                  sblock, _ = collect_block(jblock, m + 1, mind)
-                                                  axes, incs, is_expr = parse_matrix(
-                                                      [(mind, mcontent)] + sblock)
-                                                  job["matrix_axes"] = axes
-                                                  job["matrix_includes"] = incs
-                                                  job["matrix_expr"] = is_expr
-                                              m += 1
-                                      jobs.append(job)
-                                      j = jnxt
-                                      continue
-                              j += 1
-                      i = nxt
-                      continue
-                  i += 1
-              return jobs
+          def parse_simple_key(raw_key):
+              if raw_key.startswith("'"):
+                  val, end = parse_single_quoted(raw_key, 0)
+                  if raw_key[end:].strip():
+                      raise YAMLParseError(f"trailing text after quoted key: {raw_key!r}")
+                  return val
+              if raw_key.startswith('"'):
+                  val, end = parse_double_quoted(raw_key, 0)
+                  if raw_key[end:].strip():
+                      raise YAMLParseError(f"trailing text after quoted key: {raw_key!r}")
+                  return val
+              return raw_key
+
+
+          def merge_into(mapping, val):
+              if isinstance(val, dict):
+                  for mk, mv in val.items():
+                      if mk not in mapping:
+                          mapping[mk] = copy.deepcopy(mv)
+              elif isinstance(val, list) and all(isinstance(x, dict) for x in val):
+                  for item in val:
+                      for mk, mv in item.items():
+                          if mk not in mapping:
+                              mapping[mk] = copy.deepcopy(mv)
+              else:
+                  mapping["<<"] = Opaque(f"unresolvable merge key {val!r}")
+
+
+          class FlowParser:
+              def __init__(self, text, anchors):
+                  self.s = text
+                  self.n = len(text)
+                  self.pos = 0
+                  self.anchors = anchors
+
+              def skip_ws(self):
+                  while self.pos < self.n and self.s[self.pos] in " \t\r\n":
+                      self.pos += 1
+
+              def parse(self):
+                  self.skip_ws()
+                  val = self.parse_value()
+                  self.skip_ws()
+                  if self.pos != self.n:
+                      raise YAMLParseError(f"unexpected trailing flow token: {self.s[self.pos:]!r}")
+                  return val
+
+              def read_token(self):
+                  start = self.pos
+                  while self.pos < self.n and self.s[self.pos] not in " \t\r\n,[]{}":
+                      self.pos += 1
+                  return self.s[start:self.pos]
+
+              def parse_value(self, in_map_key=False):
+                  self.skip_ws()
+                  if self.pos >= self.n:
+                      return None
+                  ch = self.s[self.pos]
+                  anchor = None
+                  tag = None
+                  while ch in "&!":
+                      if ch == "&":
+                          self.pos += 1
+                          anchor = self.read_token()
+                      elif ch == "!":
+                          tag = self.read_token()
+                      self.skip_ws()
+                      if self.pos >= self.n:
+                          val = Opaque(f"tag {tag}") if tag else None
+                          if anchor:
+                              self.anchors[anchor] = val
+                          return val
+                      ch = self.s[self.pos]
+                  if ch == "*":
+                      self.pos += 1
+                      name = self.read_token()
+                      val = copy.deepcopy(self.anchors[name]) if name in self.anchors else Opaque(f"unknown alias *{name}")
+                  elif ch == "[":
+                      val = self.parse_seq()
+                  elif ch == "{":
+                      val = self.parse_map()
+                  elif ch == "'":
+                      val, self.pos = parse_single_quoted(self.s, self.pos)
+                  elif ch == '"':
+                      val, self.pos = parse_double_quoted(self.s, self.pos)
+                  else:
+                      val = self.parse_plain(in_map_key=in_map_key)
+                  if tag:
+                      val = Opaque(f"tag {tag}")
+                  if anchor:
+                      self.anchors[anchor] = copy.deepcopy(val)
+                  return val
+
+              def parse_seq(self):
+                  self.pos += 1  # '['
+                  items = []
+                  while True:
+                      self.skip_ws()
+                      if self.pos >= self.n:
+                          raise YAMLParseError("unterminated flow sequence")
+                      if self.s[self.pos] == "]":
+                          self.pos += 1
+                          return items
+                      items.append(self.parse_value())
+                      self.skip_ws()
+                      if self.pos < self.n and self.s[self.pos] == ",":
+                          self.pos += 1
+                          continue
+                      if self.pos < self.n and self.s[self.pos] == "]":
+                          self.pos += 1
+                          return items
+                      raise YAMLParseError(f"expected ',' or ']' in flow sequence near {self.s[self.pos:self.pos + 20]!r}")
+
+              def parse_map(self):
+                  self.pos += 1  # '{'
+                  mapping = {}
+                  while True:
+                      self.skip_ws()
+                      if self.pos >= self.n:
+                          raise YAMLParseError("unterminated flow mapping")
+                      if self.s[self.pos] == "}":
+                          self.pos += 1
+                          return mapping
+                      key = self.parse_value(in_map_key=True)
+                      self.skip_ws()
+                      if self.pos < self.n and self.s[self.pos] == ":":
+                          self.pos += 1
+                          self.skip_ws()
+                          if self.pos < self.n and self.s[self.pos] in ",}":
+                              val = None
+                          else:
+                              val = self.parse_value()
+                      else:
+                          val = None
+                      if key == "<<":
+                          merge_into(mapping, val)
+                      elif isinstance(key, (str, int, float, bool)) or key is None:
+                          mapping[str(key) if key is not None else "null"] = val
+                      else:
+                          mapping["__opaque__"] = Opaque(f"complex flow key {key!r}")
+                      self.skip_ws()
+                      if self.pos < self.n and self.s[self.pos] == ",":
+                          self.pos += 1
+                          continue
+                      if self.pos < self.n and self.s[self.pos] == "}":
+                          self.pos += 1
+                          return mapping
+                      raise YAMLParseError(f"expected ',' or '}}' in flow mapping near {self.s[self.pos:self.pos + 20]!r}")
+
+              def parse_plain(self, in_map_key=False):
+                  start = self.pos
+                  while self.pos < self.n:
+                      ch = self.s[self.pos]
+                      if ch in ",]}":
+                          break
+                      if ch == ":":
+                          nxt = self.s[self.pos + 1] if self.pos + 1 < self.n else ""
+                          if nxt == "" or nxt in " \t\r\n,[]{}":
+                              break
+                      self.pos += 1
+                  raw = self.s[start:self.pos].strip()
+                  if in_map_key:
+                      return raw
+                  return convert_plain_scalar(raw)
+
+
+          class YAMLParser:
+              def __init__(self, text):
+                  self.lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+                  self.n = len(self.lines)
+                  self.anchors = {}
+
+              def line_indent(self, idx):
+                  raw = self.lines[idx]
+                  stripped = raw.lstrip(" ")
+                  if stripped.startswith("\t"):
+                      raise YAMLParseError(f"tab indentation on line {idx + 1}")
+                  return len(raw) - len(stripped)
+
+              def next_significant(self, idx):
+                  while idx < self.n:
+                      raw = self.lines[idx]
+                      stripped = raw.lstrip(" ")
+                      if stripped.startswith("\t"):
+                          raise YAMLParseError(f"tab indentation on line {idx + 1}")
+                      if not stripped or stripped.startswith("#"):
+                          idx += 1
+                          continue
+                      if len(raw) == len(stripped) and stripped.rstrip() in ("---", "..."):
+                          idx += 1
+                          continue
+                      return idx
+                  return self.n
+
+              def parse(self):
+                  idx = self.next_significant(0)
+                  if idx >= self.n:
+                      return None
+                  val, _ = self.parse_block(idx, 0)
+                  return val
+
+              def parse_block(self, idx, min_indent):
+                  idx = self.next_significant(idx)
+                  if idx >= self.n:
+                      return None, idx
+                  ind = self.line_indent(idx)
+                  if ind < min_indent:
+                      return None, idx
+                  content = strip_comment(self.lines[idx][ind:]).rstrip()
+                  if content == "-" or content.startswith("- "):
+                      return self.parse_block_seq(idx, ind)
+                  if split_key_value(content) is not None:
+                      return self.parse_block_map(idx, ind)
+                  return self.parse_inline_value(idx, content, ind)
+
+              def parse_block_seq(self, idx, seq_indent):
+                  items = []
+                  while idx < self.n:
+                      idx = self.next_significant(idx)
+                      if idx >= self.n:
+                          break
+                      ind = self.line_indent(idx)
+                      if ind != seq_indent:
+                          break
+                      raw_after_ind = self.lines[idx][ind:]
+                      content = strip_comment(raw_after_ind).rstrip()
+                      if not (content == "-" or content.startswith("- ")):
+                          break
+                      after_dash = content[1:]
+                      rest = after_dash.lstrip(" ")
+                      after_col = seq_indent + 1 + (len(after_dash) - len(rest))
+                      if not rest:
+                          nxt = self.next_significant(idx + 1)
+                          if nxt < self.n and self.line_indent(nxt) > seq_indent:
+                              val, idx = self.parse_block(nxt, seq_indent + 1)
+                          else:
+                              val, idx = None, idx + 1
+                          items.append(val)
+                      elif rest == "-" or rest.startswith("- "):
+                          # Compact nested sequence on the same line: `- - item`
+                          orig_idx = idx
+                          saved = self.lines[orig_idx]
+                          self.lines[orig_idx] = (" " * after_col) + rest
+                          try:
+                              val, idx = self.parse_block_seq(orig_idx, after_col)
+                          finally:
+                              self.lines[orig_idx] = saved
+                          items.append(val)
+                      elif split_key_value(rest) is not None:
+                          val, idx = self.parse_inline_seq_map(idx, rest, after_col)
+                          items.append(val)
+                      else:
+                          val, idx = self.parse_inline_value(idx, rest, seq_indent)
+                          items.append(val)
+                  return items, idx
+
+              def parse_inline_seq_map(self, idx, first_rest, map_indent):
+                  mapping = {}
+                  kv = split_key_value(first_rest)
+                  key, val_str = kv
+                  val, idx = self.parse_map_entry_value(idx, val_str, map_indent)
+                  if key == "<<":
+                      merge_into(mapping, val)
+                  else:
+                      mapping[key] = val
+                  # Continue parsing remaining keys at map_indent.
+                  more, idx = self.parse_block_map_into(idx, map_indent, mapping)
+                  return more, idx
+
+              def parse_block_map(self, idx, map_indent):
+                  return self.parse_block_map_into(idx, map_indent, {})
+
+              def parse_block_map_into(self, idx, map_indent, mapping):
+                  while idx < self.n:
+                      idx = self.next_significant(idx)
+                      if idx >= self.n:
+                          break
+                      ind = self.line_indent(idx)
+                      if ind < map_indent:
+                          break
+                      if ind > map_indent:
+                          raise YAMLParseError(f"unexpected indentation on line {idx + 1}")
+                      content = strip_comment(self.lines[idx][ind:]).rstrip()
+                      if content == "-" or content.startswith("- "):
+                          break
+                      kv = split_key_value(content)
+                      if kv is None:
+                          raise YAMLParseError(f"expected mapping entry on line {idx + 1}: {content!r}")
+                      key, val_str = kv
+                      val, idx = self.parse_map_entry_value(idx, val_str, map_indent)
+                      if key == "<<":
+                          merge_into(mapping, val)
+                      else:
+                          mapping[key] = val
+                  return mapping, idx
+
+              def parse_map_entry_value(self, idx, val_str, map_indent):
+                  if not val_str:
+                      nxt = self.next_significant(idx + 1)
+                      if nxt < self.n:
+                          nind = self.line_indent(nxt)
+                          ncontent = strip_comment(self.lines[nxt][nind:]).rstrip()
+                          if nind > map_indent:
+                              return self.parse_block(nxt, nind)
+                          if nind == map_indent and (ncontent == "-" or ncontent.startswith("- ")):
+                              return self.parse_block_seq(nxt, map_indent)
+                      return None, idx + 1
+                  return self.parse_inline_value(idx, val_str, map_indent)
+
+              def parse_inline_value(self, idx, val_str, parent_indent):
+                  anchor = None
+                  tag = None
+                  s = val_str.strip()
+                  while s and s[0] in "&!":
+                      parts = s.split(None, 1)
+                      tok = parts[0]
+                      s = parts[1].strip() if len(parts) > 1 else ""
+                      if tok.startswith("&"):
+                          anchor = tok[1:]
+                      elif tok.startswith("!"):
+                          tag = tok
+                  if not s:
+                      nxt = self.next_significant(idx + 1)
+                      if nxt < self.n and self.line_indent(nxt) > parent_indent:
+                          val, nxt_idx = self.parse_block(nxt, self.line_indent(nxt))
+                      elif nxt < self.n and self.line_indent(nxt) == parent_indent:
+                          ncontent = strip_comment(self.lines[nxt][parent_indent:]).rstrip()
+                          if ncontent == "-" or ncontent.startswith("- "):
+                              val, nxt_idx = self.parse_block_seq(nxt, parent_indent)
+                          else:
+                              val, nxt_idx = None, idx + 1
+                      else:
+                          val, nxt_idx = None, idx + 1
+                      if tag:
+                          val = Opaque(f"tag {tag}")
+                      if anchor:
+                          self.anchors[anchor] = copy.deepcopy(val)
+                      return val, nxt_idx
+                  if s.startswith("*") and " " not in s and "\t" not in s:
+                      name = s[1:]
+                      val = copy.deepcopy(self.anchors[name]) if name in self.anchors else Opaque(f"unknown alias *{name}")
+                      nxt_idx = idx + 1
+                  elif BLOCK_SCALAR_RE.match(s):
+                      val, nxt_idx = self.parse_block_scalar(idx, s, parent_indent)
+                  elif s[0] in "[{":
+                      val, nxt_idx = self.parse_multiline_flow(idx, s)
+                  elif s[0] in "'\"":
+                      val, nxt_idx = self.parse_multiline_quoted(idx, s)
+                  else:
+                      val, nxt_idx = self.parse_multiline_plain(idx, s, parent_indent)
+                  if tag:
+                      val = Opaque(f"tag {tag}")
+                  if anchor:
+                      self.anchors[anchor] = copy.deepcopy(val)
+                  return val, nxt_idx
+
+              def parse_block_scalar(self, idx, header, parent_indent):
+                  style = header[0]
+                  chomp = "clip"
+                  if "-" in header:
+                      chomp = "strip"
+                  elif "+" in header:
+                      chomp = "keep"
+                  digits = "".join(ch for ch in header[1:] if ch.isdigit())
+                  explicit_indent = (parent_indent + int(digits)) if digits else None
+                  block_indent = explicit_indent
+                  collected = []
+                  i = idx + 1
+                  while i < self.n:
+                      raw = self.lines[i]
+                      if not raw.strip():
+                          collected.append("")
+                          i += 1
+                          continue
+                      ind = len(raw) - len(raw.lstrip(" "))
+                      if ind <= parent_indent:
+                          break
+                      if block_indent is None:
+                          block_indent = ind
+                      if ind < block_indent:
+                          break
+                      collected.append(raw[block_indent:])
+                      i += 1
+                  # Trim trailing empty lines according to chomping.
+                  trailing = 0
+                  while collected and collected[-1] == "":
+                      collected.pop()
+                      trailing += 1
+                  if style == ">":
+                      text = " ".join(line for line in collected if line)
+                  else:
+                      text = "\n".join(collected)
+                  if chomp == "clip" and text:
+                      text += "\n"
+                  elif chomp == "keep":
+                      text += "\n" * (trailing + (1 if text else 0))
+                  return text, i
+
+              def parse_multiline_flow(self, idx, first):
+                  buf = first
+                  i = idx
+                  depth, in_s, in_d = flow_state(buf)
+                  while (depth > 0 or in_s or in_d) and i + 1 < self.n:
+                      i += 1
+                      raw = self.lines[i]
+                      part = raw if (in_s or in_d) else strip_comment(raw).strip()
+                      if part:
+                          buf += " " + part
+                      depth, in_s, in_d = flow_state(buf)
+                  if depth != 0 or in_s or in_d:
+                      raise YAMLParseError(f"unterminated flow collection starting at line {idx + 1}")
+                  return FlowParser(buf, self.anchors).parse(), i + 1
+
+              def parse_multiline_quoted(self, idx, first):
+                  quote = first[0]
+                  buf = first
+                  i = idx
+                  while True:
+                      try:
+                          if quote == "'":
+                              val, end = parse_single_quoted(buf, 0)
+                          else:
+                              val, end = parse_double_quoted(buf, 0)
+                          if strip_comment(buf[end:]).strip():
+                              raise YAMLParseError(f"trailing text after quoted scalar at line {idx + 1}")
+                          return val, i + 1
+                      except YAMLParseError:
+                          if i + 1 >= self.n:
+                              raise
+                          i += 1
+                          buf += " " + self.lines[i].strip()
+
+              def parse_multiline_plain(self, idx, first, parent_indent):
+                  parts = [first]
+                  i = idx + 1
+                  while i < self.n:
+                      raw = self.lines[i]
+                      stripped = raw.lstrip(" ")
+                      if stripped.startswith("\t"):
+                          raise YAMLParseError(f"tab indentation on line {i + 1}")
+                      if not stripped or stripped.startswith("#"):
+                          break
+                      ind = len(raw) - len(stripped)
+                      if ind <= parent_indent:
+                          break
+                      part = strip_comment(stripped).rstrip()
+                      if not part:
+                          break
+                      parts.append(part)
+                      i += 1
+                  return convert_plain_scalar(" ".join(parts)), i
+
+
+          def parse_yaml(text):
+              return YAMLParser(text).parse()
+
+
+          def yaml_eq(a, b):
+              if isinstance(a, bool) != isinstance(b, bool):
+                  return False
+              if isinstance(a, list) and isinstance(b, list):
+                  return len(a) == len(b) and all(yaml_eq(x, y) for x, y in zip(a, b))
+              if isinstance(a, dict) and isinstance(b, dict):
+                  if len(a) != len(b):
+                      return False
+                  return all(k in b and yaml_eq(v, b[k]) for k, v in a.items())
+              return a == b
+
+
+          def ci_lookup(mapping, key):
+              if key in mapping:
+                  return True, mapping[key]
+              low = key.lower()
+              for mk, mv in mapping.items():
+                  if isinstance(mk, str) and mk.lower() == low:
+                      return True, mv
+              return False, None
+
+
+          def collect_matrix_refs(val):
+              refs = set()
+              if isinstance(val, str):
+                  for m in EXPR_TOKEN_RE.finditer(val):
+                      mm = MATRIX_INNER_RE.match(m.group(1))
+                      if mm:
+                          refs.add(mm.group(1).lower())
+              elif isinstance(val, list):
+                  for item in val:
+                      refs.update(collect_matrix_refs(item))
+              elif isinstance(val, dict):
+                  for v in val.values():
+                      refs.update(collect_matrix_refs(v))
+              return refs
+
+
+          def has_expr(val):
+              if isinstance(val, str):
+                  return EXPR_OPEN in val
+              if isinstance(val, list):
+                  return any(has_expr(x) for x in val)
+              if isinstance(val, dict):
+                  return any(has_expr(v) for v in val.values())
+              return False
+
+
+          def expand_matrix(strategy, runs_on):
+              """Expand strategy.matrix into concrete job instances after applying
+              exclude and include (matching GitHub Actions semantics).
+              Returns (instances, error_reason)."""
+              if strategy is None:
+                  return [{}], None
+              if not isinstance(strategy, dict) or "<<" in strategy:
+                  return None, "strategy is not a statically readable mapping"
+              if "matrix" not in strategy or strategy["matrix"] is None:
+                  return [{}], None
+              matrix = strategy["matrix"]
+              if not isinstance(matrix, dict) or "<<" in matrix:
+                  return None, f"matrix is not a statically readable mapping ({matrix!r})"
+
+              raw_include = matrix.get("include")
+              raw_exclude = matrix.get("exclude")
+              axes = {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
+
+              if not axes and raw_include is None:
+                  return None, "empty matrix"
+
+              for k, v in axes.items():
+                  if not isinstance(v, list) or not v:
+                      return None, f"matrix axis {k!r} is not a static non-empty list"
+
+              excludes = []
+              if raw_exclude is not None:
+                  if not isinstance(raw_exclude, list):
+                      return None, "matrix exclude is not a static list"
+                  for entry in raw_exclude:
+                      if not isinstance(entry, dict) or not entry or "<<" in entry:
+                          return None, "matrix exclude contains a non-mapping or empty entry"
+                      if any(isinstance(ev, Opaque) or has_expr(ev) for ev in entry.values()):
+                          return None, "matrix exclude contains a dynamic expression"
+                      excludes.append(entry)
+
+              includes = []
+              if raw_include is not None:
+                  if not isinstance(raw_include, list):
+                      return None, "matrix include is not a static list"
+                  for entry in raw_include:
+                      if not isinstance(entry, dict) or "<<" in entry:
+                          return None, "matrix include contains a non-mapping entry"
+                      includes.append(entry)
+
+              # Build base combinations, projecting out axes irrelevant to runs-on,
+              # exclude, and include if the full Cartesian product would be huge.
+              if axes:
+                  total = math.prod(len(v) for v in axes.values())
+                  relevant = collect_matrix_refs(runs_on)
+                  for entry in excludes + includes:
+                      relevant.update(k.lower() for k in entry.keys())
+                  axis_names = list(axes.keys())
+                  if total > MAX_MATRIX_INSTANCES:
+                      axis_lists = [
+                          axes[k] if k.lower() in relevant else [axes[k][0]]
+                          for k in axis_names
+                      ]
+                      if math.prod(len(v) for v in axis_lists) > MAX_MATRIX_INSTANCES:
+                          return None, "matrix expands to too many instances to resolve statically"
+                  else:
+                      axis_lists = [axes[k] for k in axis_names]
+                  instances = [
+                      dict(zip(axis_names, combo))
+                      for combo in itertools.product(*axis_lists)
+                  ]
+              else:
+                  instances = []
+
+              # Apply exclude before include (GitHub Actions rule).
+              if excludes:
+                  kept = []
+                  for inst in instances:
+                      excluded = False
+                      for excl in excludes:
+                          if all(
+                              (found and yaml_eq(val, ev))
+                              for ek, ev in excl.items()
+                              for found, val in [ci_lookup(inst, ek)]
+                          ):
+                              excluded = True
+                              break
+                      if not excluded:
+                          kept.append(inst)
+                  instances = kept
+
+              # Apply include after exclude (GitHub Actions rule): each include
+              # entry expands matching base combinations or adds a new instance;
+              # it never merges into instances created by earlier include entries.
+              added_instances = []
+              for inc in includes:
+                  matched = False
+                  for inst in instances:
+                      conflict = False
+                      for ik, iv in inc.items():
+                          found, cur = ci_lookup(inst, ik)
+                          if found and not yaml_eq(cur, iv):
+                              conflict = True
+                              break
+                      if not conflict:
+                          matched = True
+                          for ik, iv in inc.items():
+                              found, _ = ci_lookup(inst, ik)
+                              if not found:
+                                  inst[ik] = iv
+                  if not matched:
+                      added_instances.append(dict(inc))
+
+              return instances + added_instances, None
 
 
           def classify_labels(labels):
@@ -356,120 +898,257 @@ jobs:
               return "custom", []
 
 
-          def resolve_labels(labels, job):
-              """Classify one runs-on label set, resolving matrix-axis expressions.
-              Return (status, labels, detail). status: ok|hosted|unresolved. Anything
-              that cannot be read as a label is unresolved, never ok."""
-              literals = [l for l in labels if EXPR_OPEN not in l]
-              # Every job instance keeps the literal labels, so a literal
-              # 'self-hosted' settles the whole set whatever the expressions yield.
-              if classify_labels(literals)[0] == "self":
-                  return "ok", labels, ""
-              # Same when an axis yields 'self-hosted' in every job instance. An
-              # include entry without the axis may be an instance that lacks it.
-              for m in filter(None, map(MATRIX_AXIS_RE.match, labels)):
-                  incs = job["matrix_includes"]
-                  vals = job["matrix_axes"].get(m.group(1), []) + [e.get(m.group(1), "") for e in incs]
-                  if vals and not job["matrix_expr"] and all(v.lower() == "self-hosted" for v in vals):
-                      return "ok", labels, ""
-              if not labels:
-                  return "unresolved", [], "empty runs-on"
-              hosted, resolved, details, problems = [], [], [], []
-              for label in labels:
-                  if EXPR_OPEN not in label:
-                      if OPAQUE_RE.search(label):
-                          problems.append(f"runs-on label {label!r} is not a plain label")
-                      elif HOSTED_RE.match(label):
-                          hosted.append(label)
-                      else:
-                          resolved.append(label)
-                      continue
-                  m = MATRIX_AXIS_RE.match(label)
-                  if not m:
-                      problems.append(f"runs-on is an expression: {label!r}")
-                      continue
+          def resolve_string_expr(text, instance, matrix_err, allow_non_scalar=False):
+              """Resolve matrix expressions in a string for one matrix instance.
+              Returns (ok, value_or_problem)."""
+              s = text.strip()
+              if EXPR_OPEN not in s:
+                  return True, s
+              m = MATRIX_AXIS_RE.match(s)
+              if m:
                   axis = m.group(1)
-                  vals = list(job["matrix_axes"].get(axis, []))
-                  vals += [e[axis] for e in job["matrix_includes"] if axis in e]
-                  if job["matrix_expr"] or not vals:
-                      problems.append(f"runs-on {label!r}: matrix axis {axis!r} not "
-                                      "resolvable from the workflow")
+                  if matrix_err:
+                      return False, f"runs-on {text!r}: {matrix_err}"
+                  found, val = ci_lookup(instance, axis)
+                  if not found:
+                      return False, f"runs-on {text!r}: matrix axis {axis!r} not set for instance"
+                  if isinstance(val, Opaque):
+                      return False, f"matrix axis {axis!r}: {val.reason}"
+                  if isinstance(val, str) and EXPR_OPEN in val:
+                      return False, f"matrix axis {axis!r} holds an expression: {val!r}"
+                  if not allow_non_scalar and not isinstance(val, str):
+                      return False, f"matrix axis {axis!r} is not a string label: {val!r}"
+                  return True, val
+              # Interpolated string with one or more expressions.
+              out = []
+              last = 0
+              for tok in EXPR_TOKEN_RE.finditer(s):
+                  out.append(s[last:tok.start()])
+                  mm = MATRIX_INNER_RE.match(tok.group(1))
+                  if not mm:
+                      return False, f"runs-on is an expression: {text!r}"
+                  if matrix_err:
+                      return False, f"runs-on {text!r}: {matrix_err}"
+                  axis = mm.group(1)
+                  found, val = ci_lookup(instance, axis)
+                  if not found:
+                      return False, f"runs-on {text!r}: matrix axis {axis!r} not set for instance"
+                  if not isinstance(val, (str, int, float, bool)) or (isinstance(val, str) and EXPR_OPEN in val):
+                      return False, f"matrix axis {axis!r} holds non-scalar or expression: {val!r}"
+                  out.append(str(val).lower() if isinstance(val, bool) else str(val))
+                  last = tok.end()
+              out.append(s[last:])
+              resolved = "".join(out)
+              if EXPR_OPEN in resolved:
+                  return False, f"runs-on is an expression: {text!r}"
+              return True, resolved
+
+
+          def eval_label_list(items, instance, matrix_err, allow_expr=True):
+              labels = []
+              problems = []
+              for item in items:
+                  if isinstance(item, Opaque):
+                      problems.append(f"unreadable runs-on label ({item.reason})")
                       continue
-                  details.append(f"via matrix axis {axis!r}")
-                  # Each matrix value is a separate job instance, so classify values
-                  # one by one (the label-set shortcut for 'self-hosted' must not
-                  # whitewash a hosted sibling value). A value may itself be a list.
-                  for v in vals:
-                      if EXPR_OPEN in v:
-                          problems.append(f"matrix axis {axis!r} holds an expression: {v!r}")
+                  if not isinstance(item, str):
+                      problems.append(f"non-string runs-on label {item!r}")
+                      continue
+                  if allow_expr and EXPR_OPEN in item:
+                      ok, res = resolve_string_expr(item, instance, matrix_err, allow_non_scalar=False)
+                      if not ok:
+                          problems.append(res)
                           continue
-                      is_list = v.startswith("[") and v.endswith("]")
-                      status, found, detail = resolve_labels(
-                          split_flow(v[1:-1]) if is_list else [v], job)
-                      if status == "hosted":
-                          hosted.extend(found)
-                      elif status == "unresolved":
-                          problems.append(f"matrix axis {axis!r}: {detail}")
-                      else:
-                          resolved.extend(found)
+                      item = res
+                  elif EXPR_OPEN in item:
+                      problems.append(f"runs-on is an expression: {item!r}")
+                      continue
+                  cleaned = item.strip()
+                  if not cleaned:
+                      problems.append("empty runs-on label")
+                  else:
+                      labels.append(cleaned)
+              # Evaluate the combined label set for this instance: a 'self-hosted'
+              # label settles the instance regardless of other labels.
+              if any(l.lower() == "self-hosted" for l in labels):
+                  return "ok", labels, ""
+              hosted = [l for l in labels if HOSTED_RE.match(l)]
               if hosted:
-                  return "hosted", hosted, "; ".join(details)
+                  return "hosted", hosted, ""
               if problems:
                   return "unresolved", [], "; ".join(problems)
-              return "ok", resolved, "; ".join(details)
+              if not labels:
+                  return "unresolved", [], "empty runs-on"
+              return "ok", labels, ""
+
+
+          def eval_runs_on_value(val, instance, matrix_err, allow_expr=True):
+              if isinstance(val, Opaque):
+                  return "unresolved", [], f"unreadable runs-on ({val.reason})"
+              if isinstance(val, str):
+                  if allow_expr and EXPR_OPEN in val:
+                      ok, res = resolve_string_expr(val, instance, matrix_err, allow_non_scalar=True)
+                      if not ok:
+                          return "unresolved", [], res
+                      return eval_runs_on_value(res, instance, matrix_err, allow_expr=False)
+                  return eval_label_list([val], instance, matrix_err, allow_expr=False)
+              if isinstance(val, list):
+                  return eval_label_list(val, instance, matrix_err, allow_expr=allow_expr)
+              if isinstance(val, dict):
+                  if "<<" in val:
+                      return "unresolved", [], "runs-on mapping has unresolvable merge key"
+                  labels = val.get("labels")
+                  group = val.get("group")
+                  if labels is None or labels == "" or labels == []:
+                      if group is not None and (not isinstance(group, str) or group.strip()):
+                          return (
+                              "unresolved",
+                              [],
+                              f"runs-on targets runner group {group!r} without labels "
+                              "(group-only targets can select GitHub-hosted larger runners)",
+                          )
+                      return "unresolved", [], "runs-on mapping with neither labels nor group"
+                  if isinstance(labels, str):
+                      if allow_expr and EXPR_OPEN in labels:
+                          ok, res = resolve_string_expr(labels, instance, matrix_err, allow_non_scalar=True)
+                          if not ok:
+                              return "unresolved", [], res
+                          if isinstance(res, str):
+                              return eval_label_list([res], instance, matrix_err, allow_expr=False)
+                          if isinstance(res, list):
+                              return eval_label_list(res, instance, matrix_err, allow_expr=False)
+                          return "unresolved", [], f"invalid runs-on labels {res!r}"
+                      return eval_label_list([labels], instance, matrix_err, allow_expr=False)
+                  if isinstance(labels, list):
+                      return eval_label_list(labels, instance, matrix_err, allow_expr=allow_expr)
+                  return "unresolved", [], f"invalid runs-on labels {labels!r}"
+              return "unresolved", [], f"invalid runs-on value {val!r}"
 
 
           def resolve_job(job):
               """Return (status, labels, detail). status: ok|hosted|unresolved|skip."""
-              if job["uses"] and job["runs_on"] is None:
+              raw = job["raw"]
+              if not isinstance(raw, dict):
+                  return "unresolved", [], f"job definition is not a mapping ({raw!r})"
+              if "<<" in raw:
+                  return "unresolved", [], "job definition contains an unresolvable merge key"
+              uses = raw.get("uses")
+              has_runs_on = "runs-on" in raw
+              if isinstance(uses, str) and uses.strip() and not has_runs_on:
                   return "skip", [], "reusable-workflow caller job"
-              if job["runs_on"] is None:
-                  return "unresolved", [], "no readable runs-on or uses (inline job mapping?)"
-              kind, val = job["runs_on"]
-              if kind == "scalar":
-                  return resolve_labels([val.strip()], job)
-              if kind == "list":
-                  return resolve_labels(val, job)
-              if kind == "map":
-                  labels = val.get("labels")
-                  if labels is None:
-                      if val.get("group"):
-                          return "ok", [], f"runner group {val['group']!r}"
-                      return "unresolved", [], "runs-on mapping with neither labels nor group"
-                  return resolve_labels([labels] if isinstance(labels, str) else labels, job)
-              return "unresolved", [], f"unparsed runs-on ({kind})"
+              if not has_runs_on or raw.get("runs-on") is None:
+                  return "unresolved", [], "no readable runs-on or uses"
+
+              runs_on = raw["runs-on"]
+              if not has_expr(runs_on):
+                  return eval_runs_on_value(runs_on, {}, None, allow_expr=False)
+
+              instances, matrix_err = expand_matrix(raw.get("strategy"), runs_on)
+              if matrix_err is not None:
+                  # Still evaluate once with matrix_err so a literal 'self-hosted' or
+                  # literal hosted label in a list settles appropriately.
+                  return eval_runs_on_value(runs_on, {}, matrix_err, allow_expr=True)
+              if not instances:
+                  return "ok", [], "all matrix combinations excluded"
+
+              hosted_labels = []
+              problems = []
+              ok_labels = []
+              any_custom = False
+              for inst in instances:
+                  status, labels, detail = eval_runs_on_value(runs_on, inst, None, allow_expr=True)
+                  if status == "hosted":
+                      for l in labels:
+                          if l not in hosted_labels:
+                              hosted_labels.append(l)
+                  elif status == "unresolved":
+                      if detail and detail not in problems:
+                          problems.append(detail)
+                  elif status == "ok" and labels:
+                      cls, _ = classify_labels(labels)
+                      if cls == "custom":
+                          any_custom = True
+                          for l in labels:
+                              if l not in ok_labels:
+                                  ok_labels.append(l)
+              if hosted_labels:
+                  return "hosted", hosted_labels, "via matrix"
+              if problems:
+                  return "unresolved", [], "; ".join(problems)
+              if any_custom:
+                  return "ok", ok_labels, ""
+              return "ok", ["self-hosted"], ""
+
+
+          def parse_jobs(text):
+              """Parse workflow YAML and return [{key, name, raw}]."""
+              doc = parse_yaml(text)
+              if not isinstance(doc, dict) or "<<" in doc:
+                  raise YAMLParseError("workflow root is not a readable mapping")
+              raw_jobs = doc.get("jobs")
+              if not isinstance(raw_jobs, dict) or not raw_jobs or "<<" in raw_jobs:
+                  return []
+              jobs = []
+              for jk, jv in raw_jobs.items():
+                  name = None
+                  if isinstance(jv, dict) and isinstance(jv.get("name"), str) and jv["name"].strip():
+                      name = jv["name"].strip()
+                  jobs.append({"key": str(jk), "name": name, "raw": jv})
+              return jobs
 
 
           def load_allowlist():
-              entries = []
+              """Return (entries, violations)."""
               if not ALLOWLIST_PATH.exists():
-                  return entries
-              current = None
-              for raw in ALLOWLIST_PATH.read_text().split("\n"):
-                  line = strip_comment(raw).rstrip()
-                  if not line.strip():
+                  return [], []
+              try:
+                  doc = parse_yaml(ALLOWLIST_PATH.read_text())
+              except YAMLParseError as exc:
+                  return [], [f"{ALLOWLIST_PATH.name}: failed to parse YAML: {exc}"]
+              if doc is None:
+                  return [], []
+              if not isinstance(doc, dict):
+                  return [], [f"{ALLOWLIST_PATH.name}: root must be a mapping with an 'allowlist' list"]
+              extra_keys = sorted(k for k in doc.keys() if k != "allowlist")
+              if extra_keys:
+                  return [], [f"{ALLOWLIST_PATH.name}: unexpected top-level key(s): {', '.join(extra_keys)}"]
+              raw_list = doc.get("allowlist")
+              if raw_list is None:
+                  return [], []
+              if not isinstance(raw_list, list):
+                  return [], [f"{ALLOWLIST_PATH.name}: 'allowlist' must be a list"]
+              entries = []
+              violations = []
+              for idx, item in enumerate(raw_list, 1):
+                  if not isinstance(item, dict):
+                      violations.append(f"{ALLOWLIST_PATH.name}: entry #{idx} must be a mapping")
                       continue
-                  stripped = line.strip()
-                  if stripped.startswith("- "):
-                      if current:
-                          entries.append(current)
-                      current = {}
-                      stripped = stripped[1:].strip()
-                      if not stripped:
-                          continue
-                  if current is not None and ":" in stripped:
-                      k, v = key_of(stripped)
-                      if k in ("workflow", "job", "reason", "approved"):
-                          current[k] = unquote(v or "")
-              if current:
-                  entries.append(current)
-              return entries
+                  missing = []
+                  entry = {}
+                  for k in ("workflow", "job", "reason", "approved"):
+                      v = item.get(k)
+                      if not isinstance(v, str) or not v.strip() or "\n" in v.strip():
+                          missing.append(k)
+                          entry[k] = ""
+                      else:
+                          entry[k] = v.strip()
+                  entry["valid"] = not missing
+                  if missing:
+                      wf = item.get("workflow") if isinstance(item.get("workflow"), str) else "?"
+                      jb = item.get("job") if isinstance(item.get("job"), str) else "?"
+                      violations.append(
+                          f"{ALLOWLIST_PATH.name}: entry for {wf} / {jb} "
+                          f"needs a one-line value for: {', '.join(missing)}"
+                      )
+                  entries.append(entry)
+              return entries, violations
 
 
           def main():
               root = Path(".github/workflows")
               files = sorted(root.glob("*.yml")) + sorted(root.glob("*.yaml"))
-              allow = load_allowlist()
+              allow, violations = load_allowlist()
+              notes = []
 
               def allowlisted(fname, job):
                   for e in allow:
@@ -477,21 +1156,15 @@ jobs:
                           return e
                   return None
 
-              violations, notes = [], []
-              # An entry without a reason and an approval is not an exception: report
-              # it and grant nothing.
-              for e in allow:
-                  missing = [k for k in ("workflow", "job", "reason", "approved")
-                             if not e.get(k, "").strip() or is_block_scalar(e[k])]
-                  e["valid"] = not missing
-                  if missing:
-                      violations.append(
-                          f"{ALLOWLIST_PATH.name}: entry for {e.get('workflow', '?')} / "
-                          f"{e.get('job', '?')} needs a one-line value for: {', '.join(missing)}")
               for path in files:
-                  jobs = parse_jobs(path.read_text())
+                  try:
+                      jobs = parse_jobs(path.read_text())
+                  except YAMLParseError as exc:
+                      violations.append(f"{path.name}: failed to parse workflow YAML: {exc}")
+                      continue
                   if not jobs:
-                      violations.append(f"{path.name}: no readable jobs (inline jobs mapping?)")
+                      violations.append(f"{path.name}: no readable jobs")
+                      continue
                   for job in jobs:
                       status, labels, detail = resolve_job(job)
                       label = job["name"] or job["key"]
