@@ -27,7 +27,7 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Record Jeremy’s approval to merge and publish after release checks pass.
 - [x] Cover sandbox isolation and booking delivery and retry with local tests (#53, #54).
 - [x] Update the landing copy, contact address and page metadata (#50), fix token contrast (#49) and add the runner-policy guard (#52).
-- [ ] Obtain Legal approval on the final release commit on `main`. The consent changes landed in `257e2ee` (#47), but #49 and #50 later changed colours, landing copy, page metadata and the contact address. Live production checks passed on `tutor.dobeu.net` at `257e2ee` (consent persistence, immediate keyboard reopen, GPC/DNT and appearance isolation) and on `dobeu.net` at `c57ccb7`, with links working in both directions. The tutor landing page scored 100 in all four Lighthouse categories. The [full scores](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview) cover both sites. Legal sign-off and external paid-event delivery remain open.
+- [x] Obtain Legal approval on `fcf7ded`. Jeremy relayed the PASS on December 23, 2026, after the [review request](https://github.com/Dobeu-tech-eco/ai-tutor/pull/56) on #56. Legal had already passed the consent changes in #47 at `f944e31`. This approval also covers the colours, landing copy, page metadata and contact address changed in #49 and #50. A later release commit needs a fresh review. Live production checks passed on `tutor.dobeu.net` at `257e2ee` (consent persistence, immediate keyboard reopen, GPC/DNT and appearance isolation) and on `dobeu.net` at `c57ccb7`, with links working in both directions. The tutor landing page scored 100 in all four Lighthouse categories. The [full scores](.harness/gtm/20261218-2359/qa.md#live-sites-and-preview) cover both sites. External paid-event delivery remains open.
 - [ ] Publish after the release checks pass and compare confirmed first sessions after launch.
 
 ## Redesign follow-up
@@ -37,7 +37,8 @@ The [launch scorecard](.harness/gtm/20261218-2359/readiness.md) tracks evidence 
 - [x] Verify the preview at `348d918`. Consent persisted and checkout showed $249 with the email filled in. Testing stopped before payment.
 - [x] Keep keyboard focus on the page after saving from the banner and on the opener after saving from the footer. Remove duplicate space around the receipt and 404 footer.
 - [x] Add a Chromium CI step for booking, motion, appearance and axe checks against the production build.
-- [ ] Repeat the preview and [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the final release commit. Include appearance storage, privacy signals and the distinction between analytics and server payment confirmation.
+- [x] Repeat the [Legal review](.harness/gtm/20261218-2359/consent-review.md) on the release commit (`fcf7ded`).
+- [ ] Repeat the preview check on the final release commit. Include appearance storage and privacy signals.
 - [x] Verify the error boundary reset after a one-time header failure in Chromium, Firefox and WebKit.
 - [x] Keep preferences open when a visitor closes and immediately reopens the dialog. Discard unconfirmed edits.
 - [x] Verify returning visitors and short windows before hydration in all three browser engines.

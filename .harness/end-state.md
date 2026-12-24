@@ -28,7 +28,7 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [x] Verify consent persistence, immediate keyboard reopen, privacy signals, appearance and reciprocal links on the deployed `257e2ee` build (#47).
 - [x] Cover sandbox isolation and booking delivery and retry with local tests (#53, #54).
 - [x] Update the landing copy, contact address and page metadata (#50), fix token contrast (#49) and add the runner-policy guard (#52).
-- [ ] Obtain Legal approval on the final release commit on `main`, not `257e2ee`. Later merges #49 and #50 changed colours, landing copy, page metadata and the contact address.
+- [x] Obtain Legal approval on `fcf7ded`, including the changes in #49 and #50. Jeremy relayed the PASS on December 23, 2026 ([review request](https://github.com/Dobeu-tech-eco/ai-tutor/pull/56)). A later release commit needs a fresh review.
 - [x] Verify hosted sandbox payment and local replay of the paid event.
 - [ ] Verify external webhook delivery and the owner notification together before publishing. See [the verification steps](../docs/sandbox-verification.md). This needs authorization and an approved test inbox.
 - [x] Keep `tutor.dobeu.net` with the paid tutorial (Jeremy, December 22, 2026).
