@@ -29,9 +29,11 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | Item | Owner | How to check |
 | --- | --- | --- |
 | [ ] Keep or remove the button motion behind `NEXT_PUBLIC_TUTOR_V2`. It affects cookie and follow-up page buttons only, and skips its easing on the landing. Production and CI set it. | Owner | The decision is recorded and the flag is gone or explained |
-| [ ] Turn on `NEXT_PUBLIC_TUTOR_LIGHT_MOTION`? It replaces GSAP and cuts page JavaScript from 208 to 165 KiB. | Owner | Checked in Safari, Firefox and on a phone, then set in production |
+| [ ] Turn on `NEXT_PUBLIC_TUTOR_LIGHT_MOTION`? It replaces GSAP and cuts page JavaScript from 208 to 165 KiB. | Owner | Browser tests pass on a build with it on; checked in Safari, Firefox and on a phone; then set in production |
 | [ ] Turn on `NEXT_PUBLIC_TUTOR_MOTION_IDEAS`? It adds a session rail, a goal underline and step marks. | Owner | Same checks as above |
 | [ ] Remove `components/overlap/`, its flag and its tests. Nothing on the site uses them. | Owner | Build and tests pass without them |
+| [ ] Pair repeat notices. A visitor who retries after a timeout can send two, each with its own reference. Only the paid one matches Stripe. | Engineering | A retry reuses its reference and sends one notice |
+| [ ] Tell a visitor who hits the booking limit how long to wait. Today they see the general "try again" message. | Engineering, Legal | The limit message names the wait |
 | [ ] Line up the workflow step dots with the curve, then show them on phones. | Design | Dots sit on the curve at 320, 390 and 1440 px |
 
 ## Buyer experience

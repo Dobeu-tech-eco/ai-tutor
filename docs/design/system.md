@@ -166,7 +166,8 @@ Order: name, email (with hint), goal, terms checkbox (44px), price line with ter
 | Field invalid | Red border, "!" and a message (`role="alert"`, linked by `aria-describedby`); focus moves to the first invalid field; the error clears as soon as the value is valid |
 | Server rejects a field | Same as above |
 | Busy | Button reads "Opening checkout…", `aria-busy` and `aria-disabled`, progress cursor, a live region announces it. A second submit is ignored |
-| No answer in 20 seconds, or a failure | Form alert with a contact email; focus returns to the button |
+| No answer in 20 seconds, a failure, or a reply that does not confirm the booking | Form alert with a contact email; focus returns to the button. Checkout stays closed |
+| Visitor stops the page from leaving | The button works again after 10 seconds |
 | Back from checkout | Restored page is no longer busy |
 | Success | Browser goes to checkout with the email and a booking reference prefilled |
 
@@ -193,7 +194,7 @@ Order: name, email (with hint), goal, terms checkbox (44px), price line with ter
 
 ### Optional, off by default
 
-Built and tested, but off unless the flag is `"1"` at build time. Turning either on is the owner's decision.
+Built, but off unless the flag is `"1"` at build time. CI does not build with them on, so run the browser tests on such a build before turning either on. That is the owner's decision.
 
 | Flag | What it would do |
 | --- | --- |

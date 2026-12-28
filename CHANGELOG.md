@@ -4,6 +4,19 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 
 ## Unreleased
 
+- Booking: a request that hangs, or a return from checkout, no longer leaves the
+  button stuck. Checkout opens only after the endpoint confirms the notice.
+- Booking: each notice carries a reference that Stripe also receives, and says that
+  payment is not confirmed.
+- Payments that succeed after checkout count as bookings. The Stripe endpoint must
+  subscribe to `checkout.session.async_payment_succeeded`.
+- Previews answer 503 until they have a test payment link and
+  `BOOKING_SANDBOX_TO_EMAIL`.
+- Page: online, refund, recording and results terms appear before booking, and the
+  receipt repeats the cancellation terms.
+- Cookie controls show keyboard focus.
+- Add structured data and `llms.txt`.
+- Add two motion options, both off by default.
 - Upgrade Resend 4 to 6, which clears the five high `npm audit` findings.
 - Remove the unused `lucide-react` package and unused Tailwind theme entries.
 - Add a Playwright config, and rewrite the README, contributor guide, agent notes
