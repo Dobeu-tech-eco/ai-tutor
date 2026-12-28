@@ -51,4 +51,5 @@ it("gives /request-received and the 404 page their own metadata (§155)", () => 
   expect(notFoundMetadata.description).toMatch(/isn’t here/);
   const html = renderToStaticMarkup(createElement(NotFound));
   expect(html).toContain("Skip to main content");
+  expect(html).toContain("Book a session</a>");
 });
