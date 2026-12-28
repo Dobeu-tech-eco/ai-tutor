@@ -1,60 +1,60 @@
 # Learn with Dobeu
 
-Business owners can book one 60-minute AI tutorial for $249 at [tutor.dobeu.net](https://tutor.dobeu.net/#book). [Dobeu](https://dobeu.net) handles project discovery separately.
+The site at [tutor.dobeu.net](https://tutor.dobeu.net/#book). A business owner books and pays for one 60-minute AI tutorial at $249. [Dobeu](https://dobeu.net) handles project work separately.
 
-## Stack
+Built with Next.js (App Router), React, TypeScript, Tailwind CSS, Resend, Zod and Vitest.
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript**
-- **Tailwind CSS** with DS v3 tokens
-- **Resend** — booking email notifications
-- **Zod** — request validation · **Vitest** — unit tests
+## Set up
 
-## Quick start
+You need Node 22, the version CI uses.
 
 ```bash
 npm ci
-cp .env.example .env.local   # fill in your keys
+cp .env.example .env.local
 npm run dev                  # http://localhost:3000
 ```
 
-### Required environment variables
+The copied file needs no keys. The pages work, and the booking form answers that booking is not configured. [`.env.example`](.env.example) explains each setting.
 
-See [`.env.example`](./.env.example):
-
-- `RESEND_API_KEY`, `BOOKING_FROM_EMAIL`, `BOOKING_TO_EMAIL` — power the booking form.
-- `KV_REST_API_URL`, `KV_REST_API_TOKEN` — optional Upstash rate limiting (fails open without).
-
-The app degrades gracefully: if a key is missing, the booking endpoint returns a
-clean `503` instead of crashing.
+| Settings | What they do |
+| --- | --- |
+| `RESEND_API_KEY`, `BOOKING_FROM_EMAIL`, `BOOKING_TO_EMAIL` | Send the booking request by email |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Optional. Keep the booking rate limit in Upstash Redis instead of in memory |
+| `NEXT_PUBLIC_TUTOR_V2` | The motion version of the page. On in production today |
+| `NEXT_PUBLIC_SESSION_PAYMENT_LINK` | The checkout link. Unset means **live checkout** |
+| `STRIPE_*`, `POSTHOG_*`, `NEXT_PUBLIC_POSTHOG_*` | Payment events and analytics |
 
 ## Routes
 
-| Path | Runtime | Purpose |
-|------|---------|---------|
-| `/` | — | Landing page (hero, how it works, who it's for, booking) |
-| `POST /api/booking` | node | Validates and emails a tutorial request via Resend |
-| /request-received | static | Return from Stripe, excluded from search |
-| POST /api/stripe/webhook | node | Verify a paid tutor checkout and send the server event |
+| Path | What it does |
+| --- | --- |
+| `/` | The landing page and booking form |
+| `/request-received` | Where Stripe returns a buyer. Hidden from search |
+| `/book` | Redirects to `/#book` |
+| `/privacy`, `/terms` | Redirect to the policies on dobeu.net |
+| `POST /api/booking` | Checks a tutorial request and emails it |
+| `POST /api/stripe/webhook` | Verifies a paid checkout and sends one analytics event |
 
-## Scripts
+## Test safely
+
+**The default checkout is live.** Do not finish a payment from a local build or a preview that uses it.
 
 ```bash
-npm run dev        # local dev server
-npm run build      # production build
-npm run typecheck  # tsc --noEmit
-npm run test       # vitest unit tests
-npm run lint       # ESLint CLI with the Next.js Core Web Vitals rules
-npm run test:e2e   # Playwright against a local production server on port 3103
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
 ```
 
-CI runs on Node 22. See the [browser test instructions](.harness/gtm/20261218-2359/qa.md#repeat-locally) and [contributor guide](CONTRIBUTING.md).
+The unit tests need no keys or network. The browser tests run against the production build, so build first. The booking test stands in for the booking endpoint and Stripe. The config starts a server on port 3103 if nothing is already listening there.
 
-## Deployment and payment testing
+For the browser tests, either run `npx playwright install chromium` once or point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium you already have. To test a server you started elsewhere on this machine, set `PLAYWRIGHT_BASE_URL`.
 
-The Vercel project is ai-tutor. The booking link is [/#book](https://tutor.dobeu.net/#book). A successful booking POST sends the owner a request before checkout. The receipt alone cannot prove payment.
+To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, set the four sandbox settings in [`.env.example`](.env.example) and send booking mail to an approved test inbox. In test mode the webhook answers 503 if those settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
 
-**The default checkout is live.** For sandbox QA, set NEXT_PUBLIC_SESSION_PAYMENT_LINK to a Stripe test link before building. Configure the matching test link ID, test webhook secret and a separate PostHog destination using the four sandbox settings in [.env.example](.env.example). Leave browser analytics off and route booking mail to an approved test inbox. Rebuild after changing the public link.
+## Deploy
 
-In test mode the webhook rejects incomplete isolation settings with 503. It requires the signed event and checkout to match the expected mode and paid link. Confirm delivery and retries in the sandbox before publishing. Production uses STRIPE_WEBHOOK_SECRET and the public PostHog project settings. Never commit keys or signed event payloads.
+Vercel builds the `ai-tutor` project from GitHub. Pull requests get a preview and `main` goes to production. Settings live in Vercel, never in this repository. `NEXT_PUBLIC_*` values are fixed at build time, so rebuild after changing one.
 
-See [launch readiness](.harness/gtm/20261218-2359/readiness.md) for the outstanding review checks.
+Check the preview before merging. Changes to visible wording, consent, checkout or contact details need Legal review ([how](CONTRIBUTING.md#legal-review)). Open work is in the [roadmap](ROADMAP.md).
