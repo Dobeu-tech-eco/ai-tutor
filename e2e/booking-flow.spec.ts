@@ -339,3 +339,30 @@ for (const [name, missing, expected] of [
     expect(ids).toEqual([expected, ids[0]]);
   });
 }
+
+for (const { name, response, wait } of [
+  { name: "the reply", response: { json: { retryAfterSec: 241 } }, wait: "about 5 minutes" },
+  { name: "the header", response: { headers: { "Retry-After": "42" }, body: "Too many requests" }, wait: "about 1 minute" },
+  { name: "neither", response: { json: { retryAfterSec: 999_999 } }, wait: "a few minutes" },
+]) {
+  test(`a 429 says how long to wait, from ${name}`, async ({ page }) => {
+    const { pay, alert } = await readyForm(page, (route) => route.fulfill({ status: 429, ...response }));
+    await pay.click();
+    await expect(alert).toHaveRole("alert");
+    await expect(alert).toContainText(
+      `We couldn't send your details. Please wait ${wait}, then try again, or email`,
+    );
+    await expect(alert.getByRole("link")).toHaveAttribute("href", /^mailto:/);
+    await expect(pay).toBeFocused();
+    await expect(pay).not.toHaveAttribute("aria-busy");
+  });
+}
+
+test("a later failure drops the waiting time", async ({ page }) => {
+  const { pay, alert } = await readyForm(page, (route, attempt) =>
+    route.fulfill(attempt === 1 ? { status: 429, json: { retryAfterSec: 60 } } : { status: 502, json: {} }));
+  await pay.click();
+  await expect(alert).toContainText("Please wait about 1 minute, then try again, or email");
+  await pay.click();
+  await expect(alert).toContainText("Please try again, or email");
+});

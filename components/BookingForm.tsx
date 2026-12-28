@@ -39,6 +39,19 @@ function fieldErrors(values: { name: string; email: string; goal: string; agree:
   return errors;
 }
 
+/** The endpoint's window is five minutes. A wait over an hour is not believable. */
+const LONGEST_WAIT_SEC = 3600;
+
+/** How long to wait after a 429, from the reply or else its Retry-After header. */
+export function waitTime(fromBody: unknown, fromHeader: string | null) {
+  const seconds = [fromBody, Number(fromHeader ?? undefined)].find(
+    (value): value is number => typeof value === "number" && value > 0 && value <= LONGEST_WAIT_SEC,
+  );
+  if (seconds === undefined) return "a few minutes";
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1 ? "about 1 minute" : `about ${minutes} minutes`;
+}
+
 /**
  * A random version 4 UUID, or nothing where the browser cannot make one. The request
  * then goes without an id, as before. randomUUID is missing outside secure pages.
@@ -67,7 +80,8 @@ async function rejectedFields(res: Response) {
 export default function BookingForm() {
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [busy, setBusy] = useState(false);
-  const [alertOn, setAlertOn] = useState(false);
+  // What the alert asks the visitor to do, or nothing while there is no alert.
+  const [advice, setAdvice] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const goalRef = useRef<HTMLTextAreaElement>(null);
@@ -124,7 +138,7 @@ export default function BookingForm() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current) return;
-    setAlertOn(false);
+    setAdvice(null);
     const form = event.currentTarget;
     const data = new FormData(form);
     const values = {
@@ -151,6 +165,7 @@ export default function BookingForm() {
       return true;
     }
     const timeout = window.setTimeout(() => request.abort(), REQUEST_TIMEOUT_MS);
+    let failureAdvice = "try again";
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
@@ -169,6 +184,11 @@ export default function BookingForm() {
         if (Object.keys(rejected).length > 0) {
           if (release()) showErrors(rejected);
           return;
+        }
+        if (res.status === 429) {
+          const body = (await res.json().catch(() => null)) as { retryAfterSec?: unknown } | null;
+          const wait = waitTime(body?.retryAfterSec, res.headers.get("Retry-After"));
+          failureAdvice = `wait ${wait}, then try again`;
         }
         throw new Error("booking failed");
       }
@@ -189,7 +209,7 @@ export default function BookingForm() {
       window.setTimeout(release, LEAVE_TIMEOUT_MS);
     } catch {
       if (!release()) return;
-      setAlertOn(true);
+      setAdvice(failureAdvice);
       payRef.current?.focus();
     } finally {
       window.clearTimeout(timeout);
@@ -296,11 +316,11 @@ export default function BookingForm() {
               </p>
             </div>
 
-            {alertOn ? (
+            {advice ? (
               <div className="form-alert show" id="form-alert" role="alert">
                 <span aria-hidden="true">!</span>
                 <span>
-                  We couldn&apos;t send your details. Please try again, or email{" "}
+                  We couldn&apos;t send your details. Please {advice}, or email{" "}
                   <a href={`mailto:${SESSION_CONTACT_EMAIL}`}>{SESSION_CONTACT_EMAIL}</a>.
                 </span>
               </div>
