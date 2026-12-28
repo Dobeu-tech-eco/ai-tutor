@@ -17,6 +17,7 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 - Page: online, refund, recording and results terms appear before booking, and the
   receipt repeats the cancellation terms.
 - Cookie controls show keyboard focus.
+- The three hero discs travel along the whole curve. They used to stop near the top.
 - The hero step dots sit on the curve, and show on phones and with reduced motion.
 - Add structured data and `llms.txt`.
 - Add two motion options, both off by default.

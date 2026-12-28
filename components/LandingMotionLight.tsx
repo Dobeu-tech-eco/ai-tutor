@@ -214,6 +214,8 @@ function setupWorkflow(tweens: Tweens, desktop: boolean, finePointer: boolean) {
     const markY = progress < 0.5 ? 0 : routeHeight * 0.75;
     mark.style.transform = `translate(calc(-50% + ${markX}px), calc(-50% + ${markY}px))`;
 
+    // Lengths on an SVG shape are viewBox units, even when written in px.
+    const unit = discs.viewBox.baseVal.width / markSize;
     const offsets = [-0.10, 0, 0.10];
     circles.forEach((circle, index) => {
       const distance = clamp(progress + (offsets[index] ?? 0) * separation) * paths.length;
@@ -221,7 +223,7 @@ function setupWorkflow(tweens: Tweens, desktop: boolean, finePointer: boolean) {
       const point = paths[segment]!.getPointAtLength(lengths[segment]! * (distance - segment));
       const x = point.x / 100 * markSize - markSize / 2 + (index - 1) * markSize * 0.13 * separation;
       const y = point.y / 320 * routeHeight - markSize / 2;
-      circle.style.transform = `translate(${x}px, ${y}px)`;
+      circle.style.transform = `translate(${x * unit}px, ${y * unit}px)`;
     });
   });
   const progress = () => clamp((scrollY - start) / Math.max(1, end - start));
