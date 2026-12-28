@@ -215,8 +215,6 @@ Built, but off unless the flag is `"1"` at build time. CI does not build with th
 
 Visible wording, consent, checkout and contact text need legal review (see [CONTRIBUTING](../../CONTRIBUTING.md)).
 
-Known gap in the workflow figure, not changed here: the step dots sit behind the page background on phones and with reduced motion. Bringing them forward shows that they do not line up with the curve, so they need new positions first.
-
 Known gaps in current copy, not changed here: the receipt heading and error message use long dashes; the 404 and receipt pages mix straight and curly apostrophes; "1-on-1" and "one on one" both appear.
 
 ## Changes on this branch
@@ -242,6 +240,8 @@ All dated 2026-12-28.
 | `b26de78` | First-screen terms split into three lines, first one bold |
 | `94da38f` | Font file covers weights 400 to 900. Same shapes and spacing, 10 KB smaller |
 | `49613ac`, `65d2445` | Optional motion, off by default |
+| `2600667` | Step dots sit on the hero curve, also on phones and with reduced motion. The mark covers the dot it rests on |
+| `9e47033` | After too many requests, the alert says how long to wait |
 | `dbc8d8c`, `f272544`, `757cff5`, `12b0aed`, `a7e80cc` | Nothing visible: search data, `llms.txt`, sitemap date, booking reference, preview settings |
 
 ## Older files and what replaced them

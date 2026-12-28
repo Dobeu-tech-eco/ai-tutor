@@ -9,7 +9,6 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | [ ] Review the next release commit. Legal passed `fcf7ded`; anything later needs a fresh review. | Legal | A recorded PASS that names the commit |
 | [ ] Repeat the preview check on the final release commit, including appearance storage and privacy signals. | Engineering | Results for that commit in the [scorecard](.harness/gtm/20261218-2359/readiness.md) |
 | [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials. Needs authorization and an approved test inbox. | Engineering | [Sandbox verification](docs/sandbox-verification.md) |
-| [ ] Check inbox rules for the new booking subject. | Mailbox owner | A notice titled "New Learn with Dobeu session request from …" lands where it should |
 | [ ] Subscribe the live Stripe endpoint to `checkout.session.async_payment_succeeded` when this release goes live. | Owner | Stripe lists both events on the endpoint |
 | [ ] Choose one contact address. This site shows support@dobeu.net; the Session Terms and Privacy Policy name another address and a phone number. | Owner, Legal | The site and both documents match |
 | [ ] Compare confirmed first sessions after launch and reconcile them with Stripe. | Product | Paid sessions in Stripe match `booking_confirmed` events |
@@ -32,9 +31,7 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | [ ] Turn on `NEXT_PUBLIC_TUTOR_LIGHT_MOTION`? It replaces GSAP and cuts page JavaScript from 208 to 165 KiB. | Owner | Browser tests pass on a build with it on; checked in Safari, Firefox and on a phone; then set in production |
 | [ ] Turn on `NEXT_PUBLIC_TUTOR_MOTION_IDEAS`? It adds a session rail, a goal underline and step marks. | Owner | Same checks as above |
 | [ ] Remove `components/overlap/`, its flag and its tests. Nothing on the site uses them. | Owner | Build and tests pass without them |
-| [ ] Pair repeat notices. A visitor who retries after a timeout can send two, each with its own reference. Only the paid one matches Stripe. | Engineering | A retry reuses its reference and sends one notice |
-| [ ] Tell a visitor who hits the booking limit how long to wait. Today they see the general "try again" message. | Engineering, Legal | The limit message names the wait |
-| [ ] Line up the workflow step dots with the curve, then show them on phones. | Design | Dots sit on the curve at 320, 390 and 1440 px |
+| [ ] Keep a retry paired after a page reload. The form forgets the request on reload, so a retry then sends a second notice. Remembering it means storing an id in the browser. | Owner, Legal | A decision on storage, then one notice after a reload |
 
 ## Buyer experience
 

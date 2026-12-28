@@ -8,6 +8,8 @@ All notable changes to the Dobeu AI Coaching site are documented here.
   button stuck. Checkout opens only after the endpoint confirms the notice.
 - Booking: each notice carries a reference that Stripe also receives, and says that
   payment is not confirmed.
+- Booking: a retry of the same request keeps its reference and sends one notice.
+- Booking: a visitor who sends too many requests is told how long to wait.
 - Payments that succeed after checkout count as bookings. The Stripe endpoint must
   subscribe to `checkout.session.async_payment_succeeded`.
 - Previews answer 503 until they have a test payment link and
@@ -15,6 +17,7 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 - Page: online, refund, recording and results terms appear before booking, and the
   receipt repeats the cancellation terms.
 - Cookie controls show keyboard focus.
+- The hero step dots sit on the curve, and show on phones and with reduced motion.
 - Add structured data and `llms.txt`.
 - Add two motion options, both off by default.
 - Upgrade Resend 4 to 6, which clears the five high `npm audit` findings.
