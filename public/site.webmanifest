@@ -1,7 +1,7 @@
 {
   "name": "Learn with Dobeu",
   "short_name": "Learn with Dobeu",
-  "description": "Personalized 1-on-1 AI coaching. Request a session at tutor.dobeu.net.",
+  "description": "For business owners: bring a task you repeat, like drafting customer replies, and set it up with AI on the tools you already have in one live, 60-minute session.",
   "start_url": "https://tutor.dobeu.net/",
   "scope": "https://tutor.dobeu.net/",
   "display": "standalone",
