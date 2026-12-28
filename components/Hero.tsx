@@ -10,7 +10,7 @@ export default function Hero() {
           <h1>Set up a task you repeat with AI on the tools you already use, in one session.</h1>
           <div className="hero-rest">
             <p className="lede">
-              Bring a task you repeat in your business, like drafting replies to customers. In a live, one-on-one tutorial, we’ll set up a workflow together and you’ll practice using it.
+              Bring a task you repeat in your business, like drafting replies to customers. In a live, one-on-one online tutorial, we’ll set up a workflow together and you’ll practice using it.
             </p>
             <div>
               <BookCta />

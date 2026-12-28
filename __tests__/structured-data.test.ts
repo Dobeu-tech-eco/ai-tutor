@@ -40,7 +40,7 @@ describe("structured data", () => {
     const { node, html } = render();
     expect(renderToStaticMarkup(createElement(Footer))).toContain(String(node("Organization").name));
     expect(renderToStaticMarkup(createElement(Navbar))).toContain(SITE_NAME);
-    expect(renderToStaticMarkup(createElement(Hero))).toContain("one-on-one tutorial");
+    expect(renderToStaticMarkup(createElement(Hero))).toContain("one-on-one online tutorial");
     expect(node("Service").description).toBe(SITE_DESCRIPTION);
     expect(html).not.toMatch(/aggregateRating|review|address|telephone|availability/i);
   });
