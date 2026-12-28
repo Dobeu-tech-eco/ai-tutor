@@ -27,7 +27,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
 
       if (url.origin === bookingUrl.origin && url.pathname === bookingUrl.pathname) {
         requests.push({ method: request.method(), body: request.postDataJSON() });
-        await route.fulfill({ status: requests.length === 1 ? 502 : 200, json: {} });
+        await route.fulfill(requests.length === 1 ? { status: 502, json: {} } : { json: { ok: true } });
         return;
       }
       if (url.origin === "https://buy.stripe.com" && request.isNavigationRequest()) {
