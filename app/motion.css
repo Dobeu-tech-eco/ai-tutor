@@ -34,7 +34,11 @@ html[data-motion-ideas] .lp #session .goal::after {
   transform-origin: left;
 }
 
-/* 3. Hero example: finished steps stay marked, the current one pulses once. */
+/* 3. Hero example: finished steps stay marked, the current one pulses once.
+   Isolation keeps the dots (z-index -1) above the page background on every screen. */
+html[data-motion-ideas] .lp .flow {
+  isolation: isolate;
+}
 html[data-motion-ideas] .lp .flow .node {
   position: relative;
 }
@@ -70,19 +74,19 @@ html[data-motion-ideas] .lp .flow .node::after {
     html[data-motion-ideas] .lp #session .steps::after {
       animation: rail-fill linear both;
       animation-timeline: --session-steps;
-      animation-range: cover 15% cover 65%;
+      animation-range: cover 15% cover 55%;
     }
     html[data-motion-ideas] .lp #session .goal::after {
       animation: goal-line linear both;
       animation-timeline: --session-goal;
-      animation-range: entry 100% cover 45%;
+      animation-range: entry 100% cover 35%;
     }
   }
 }
 
 @keyframes step-ping {
   from { opacity: 0.8; transform: scale(1); }
-  to { opacity: 0; transform: scale(3.2); }
+  to { opacity: 0; transform: scale(4.5); }
 }
 @keyframes rail-fill {
   from { transform: scaleY(0); }
