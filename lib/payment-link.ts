@@ -16,6 +16,18 @@ export function isTestModePaymentLink(value: string): boolean {
 }
 
 /**
+ * True on a Vercel deployment other than production. Any set value except
+ * "production" counts, so a new environment name starts out restricted. When
+ * the variable is not exposed, a vercel.app address counts as well. A local run
+ * has neither and keeps its own settings.
+ */
+export function isPreviewDeployment(vercelEnv: string | undefined, host: string | null): boolean {
+  const env = vercelEnv?.trim() ?? "";
+  if (env) return env !== "production";
+  return /\.vercel\.app(?::\d+)?$/i.test(host ?? "");
+}
+
+/**
  * A test-mode Payment Link in NEXT_PUBLIC_SESSION_PAYMENT_LINK wins.
  * Otherwise the public preview link above is used. This does not call Stripe.
  */

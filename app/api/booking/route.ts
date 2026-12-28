@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { Resend } from "resend";
 import { bookingRequestSchema } from "@/lib/validation";
+import { isPreviewDeployment, isTestModePaymentLink } from "@/lib/payment-link";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
@@ -28,6 +29,18 @@ function escapeHtml(s: string): string {
 /** Appears in the owner's notice and on the Stripe checkout. Holds no visitor details. */
 function newReference(): string {
   return `LWD-${randomUUID().slice(0, 8).toUpperCase()}`;
+}
+
+/**
+ * Where the notice goes. A preview needs a test payment link and its own inbox.
+ * Without both it gets no recipient, so the form stops before checkout.
+ */
+function noticeRecipient(req: Request): string | undefined {
+  const to = process.env.BOOKING_TO_EMAIL;
+  if (!isPreviewDeployment(process.env.VERCEL_ENV, req.headers.get("host"))) return to;
+  if (!isTestModePaymentLink(process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK?.trim() ?? "")) return undefined;
+  const sandbox = process.env.BOOKING_SANDBOX_TO_EMAIL?.trim();
+  return sandbox?.toLowerCase() === to?.trim().toLowerCase() ? undefined : sandbox;
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -73,7 +86,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.BOOKING_FROM_EMAIL;
-  const to = process.env.BOOKING_TO_EMAIL;
+  const to = noticeRecipient(req);
   if (!apiKey || !from || !to) {
     return json(503, { error: "Booking is not configured yet" });
   }
