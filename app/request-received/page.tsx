@@ -6,7 +6,7 @@ import { SESSION_CONTACT_EMAIL } from "@/lib/contact";
 const ogImage = { url: "/og-image.png", width: 1200, height: 630, alt: "Learn with Dobeu, one session" };
 
 const description =
-  "Your Learn with Dobeu session request is in. We’ll reach out within 2 business days to set a time.";
+  "Your Learn with Dobeu session request is in. We’ll reach out within 2 business days of payment to set a time.";
 
 export const metadata: Metadata = {
   title: "Request received",
@@ -37,7 +37,7 @@ export default function RequestReceivedPage() {
         Your session is one 60-minute Learn with Dobeu session for $249, charged at booking. No other sessions or packages are included.
       </p>
       <p className="followup-copy">
-        We&apos;ll reach out within 2 business days to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
+        We&apos;ll reach out within 2 business days of payment to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
       </p>
       <p className="followup-copy">
         Questions? Email <a href={`mailto:${SESSION_CONTACT_EMAIL}`}>{SESSION_CONTACT_EMAIL}</a>.
