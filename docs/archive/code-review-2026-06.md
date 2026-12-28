@@ -1,3 +1,5 @@
+> **Archived.** Written June 2026 about code that is no longer in this repository. Kept for the record; do not act on it.
+
 # ai-tutor — Code Review, Skill Check & Competitor Research
 _Reviewed June 26, 2026 · repo: github.com/dobeu-tech-eco/ai-tutor @ `ae44a32`_
 
