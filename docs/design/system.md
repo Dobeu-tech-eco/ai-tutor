@@ -141,7 +141,7 @@ Kept, not to be used in new work without a reason: `--brand-*` primitives other 
 | Settings (`Preferences.tsx`) | Appearance select; "Cookie preferences" button, hidden under Do Not Track | Native `select` with a visible label | Keep native controls |
 | Cookie banner and dialog (`CookieBanner.tsx`) | See [cookie banner](#cookie-banner-and-dialog) | See below | Equal weight for decline and accept |
 | Follow-up shell (`Followup.tsx`) | Skip link, header, centred 40rem column, footer at the bottom of short pages | `main` is focusable for the skip link | Use it for any new simple page |
-| Scroll motion (`LandingMotion.tsx`, `LandingMotionInner.tsx`) | Loads GSAP only when motion is allowed | Nothing is announced or hidden | Transform and opacity only |
+| Scroll motion (`LandingMotion.tsx`, `LandingMotionInner.tsx`, `LandingMotionLight.tsx`) | Loads GSAP only when motion is allowed. The light version replaces GSAP when its flag is on | Nothing is announced or hidden | Transform and opacity only |
 | Arrival (`HandoffArrival.tsx`) | Logo discs assemble once when arriving from dobeu.net | Skipped with reduced motion | Never delay text for it |
 | No visible UI (`Analytics.tsx`, `StructuredData.tsx`) | Consent-gated analytics; search metadata | None | |
 | Not on any page (`overlap/OverlapStory.tsx`, `overlap/OverlapPlayback.tsx`, `overlap/OverlapMark.tsx`, `overlap/overlap-motion.ts`, `overlap/overlap.module.css`) | Older story section. Nothing imports `OverlapStory`, so `NEXT_PUBLIC_TUTOR_OVERLAP` shows nothing | None | Do not copy its styles (uppercase kickers, heavier weights) |
@@ -191,9 +191,9 @@ Order: name, email (with hint), goal, terms checkbox (44px), price line with ter
 | Loops | None |
 | `NEXT_PUBLIC_TUTOR_V2=1` | Off in code unless set; set in production and CI. `ds-btn` buttons scale 1.04 on hover and 0.98 on press with a 420ms overshoot, which is above the 240ms rule. Off with reduced motion |
 
-### Proposed, not merged, off by default
+### Optional, off by default
 
-Work on a separate motion branch as of 2026-12-28. It is **not in this code**. Each part is off unless its flag is `"1"`.
+Built and tested, but off unless the flag is `"1"` at build time. Turning either on is the owner's decision.
 
 | Flag | What it would do |
 | --- | --- |
@@ -213,6 +213,8 @@ Work on a separate motion branch as of 2026-12-28. It is **not in this code**. E
 | External tabs | Add the hidden text "(opens in a new tab)" |
 
 Visible wording, consent, checkout and contact text need legal review (see [CONTRIBUTING](../../CONTRIBUTING.md)).
+
+Known gap in the workflow figure, not changed here: the step dots sit behind the page background on phones and with reduced motion. Bringing them forward shows that they do not line up with the curve, so they need new positions first.
 
 Known gaps in current copy, not changed here: the receipt heading and error message use long dashes; the 404 and receipt pages mix straight and curly apostrophes; "1-on-1" and "one on one" both appear.
 
@@ -237,6 +239,8 @@ All dated 2026-12-28.
 | `1ab7254` | Hidden spam-trap field no longer attracts autofill |
 | `21ad627` | Visible focus on cookie controls, smaller "Manage" touch area, decorative "!" not read, footer stays at the bottom of short pages |
 | `b26de78` | First-screen terms split into three lines, first one bold |
+| `94da38f` | Font file covers weights 400 to 900. Same shapes and spacing, 10 KB smaller |
+| `49613ac`, `65d2445` | Optional motion, off by default |
 | `dbc8d8c`, `f272544`, `757cff5`, `12b0aed`, `a7e80cc` | Nothing visible: search data, `llms.txt`, sitemap date, booking reference, preview settings |
 
 ## Older files and what replaced them
