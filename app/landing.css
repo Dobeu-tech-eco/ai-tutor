@@ -244,7 +244,8 @@ body:has(.lp) {
     margin-inline: calc(12px - var(--gutter));
   }
 }
-.lp .hero-note { font-size: var(--type-small); color: var(--ink-72); max-width: 30rem; }
+.lp .hero-note { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--type-small); color: var(--ink-72); max-width: 30rem; }
+.lp .hero-note li:first-child { color: var(--ink); font-weight: 600; }
 @media (min-width: 960px) {
   .lp .hero-track { min-height: 185vh; }
   .lp .hero-stick {

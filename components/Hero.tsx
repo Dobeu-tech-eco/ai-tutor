@@ -15,9 +15,11 @@ export default function Hero() {
             <div>
               <BookCta />
             </div>
-            <p className="hero-note">
-              60 minutes, one on one. You don&apos;t need to be technical. {sessionFeeCopy("hero")} Cancel 24 or more hours before your session for a full refund.
-            </p>
+            <ul className="hero-note">
+              <li>60 minutes, one on one. You don&apos;t need to be technical.</li>
+              <li>{sessionFeeCopy("hero")}</li>
+              <li>Cancel 24 or more hours before your session for a full refund.</li>
+            </ul>
           </div>
         </div>
         <HeroFlow />
