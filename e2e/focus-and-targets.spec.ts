@@ -52,7 +52,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 test("404 buttons show keyboard focus", async ({ page }) => {
   await open(page, "/missing-tutorial");
-  for (const name of ["Back to home", "Request a session"]) {
+  for (const name of ["Back to home", "Book a session"]) {
     await expectFocusRing(page, page.getByRole("main").getByRole("link", { name }));
   }
 });

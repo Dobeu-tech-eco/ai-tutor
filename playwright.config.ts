@@ -7,7 +7,13 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
 export default defineConfig({
   testDir: "./e2e",
-  use: executablePath ? { launchOptions: { executablePath } } : {},
+  use: {
+    launchOptions: {
+      // Resolve nothing but this machine, so a test can never reach live checkout.
+      args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
+      ...(executablePath ? { executablePath } : {}),
+    },
+  },
   // Serve the production build (run `npm run build` first). A server already on
   // the port is reused. Setting PLAYWRIGHT_BASE_URL means you serve it yourself.
   webServer: process.env.PLAYWRIGHT_BASE_URL
