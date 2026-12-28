@@ -7,7 +7,8 @@ test.use({ serviceWorkers: "block", reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
-    if (new URL(route.request().url()).origin === base.origin) return route.continue();
+    const url = new URL(route.request().url());
+    if (url.origin === base.origin && !url.pathname.startsWith("/api/")) return route.continue();
     return route.abort();
   });
 });

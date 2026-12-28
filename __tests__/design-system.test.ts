@@ -11,7 +11,10 @@ function baseRules(css: string) {
   let out = css.replace(/\/\*[\s\S]*?\*\//g, "");
   for (let at = out.indexOf("@media"); at >= 0; at = out.indexOf("@media")) {
     let end = out.indexOf("{", at) + 1;
-    for (let depth = 1; depth; end += 1) depth += out[end] === "{" ? 1 : out[end] === "}" ? -1 : 0;
+    for (let depth = 1; depth; end += 1) {
+      if (end >= out.length) throw new Error("Unclosed @media block");
+      depth += out[end] === "{" ? 1 : out[end] === "}" ? -1 : 0;
+    }
     out = out.slice(0, at) + out.slice(end);
   }
   return [...out.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({

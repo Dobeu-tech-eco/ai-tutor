@@ -49,6 +49,7 @@ describe("POST /api/booking", () => {
   const booking = { name: "Taylor Morgan", email: "taylor@example.com", goal: "Automate reporting" };
 
   it("returns stealth 200 for a filled honeypot without sending email", async () => {
+    configureResend();
     const res = await POST(
       req({ name: "Bot", email: "bot@x.com", goal: "spam", company: "spam co" }),
     );
@@ -58,8 +59,8 @@ describe("POST /api/booking", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("returns 503 when Resend is unconfigured", async () => {
-    const res = await POST(req({ name: "A", email: "a@b.com", goal: "focus" }));
+  it.each([undefined, "filled"])("returns 503 when Resend is unconfigured (hidden field: %s)", async (company) => {
+    const res = await POST(req({ name: "A", email: "a@b.com", goal: "focus", company }));
     expect(res.status).toBe(503);
   });
 

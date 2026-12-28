@@ -51,7 +51,7 @@ The unit tests need no keys or network. The browser tests run against the produc
 
 For the browser tests, either run `npx playwright install chromium` once or point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium you already have. To test a server you started elsewhere on this machine, set `PLAYWRIGHT_BASE_URL`.
 
-To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, set the four sandbox settings in [`.env.example`](.env.example) and send booking mail to an approved test inbox. In test mode the webhook answers 503 if those settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
+To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, set the sandbox settings in [`.env.example`](.env.example) and send booking mail to an approved test inbox. **A local run always mails `BOOKING_TO_EMAIL`**, so put the test inbox there. A Vercel preview mails `BOOKING_SANDBOX_TO_EMAIL` instead. In test mode the webhook answers 503 if its four settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
 
 ## Deploy
 

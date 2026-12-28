@@ -27,6 +27,9 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Give up on a request that never answers, so the visitor can try again. */
 const REQUEST_TIMEOUT_MS = 20_000;
 
+/** Still here this long after checkout should have opened: free the button. */
+const LEAVE_TIMEOUT_MS = 10_000;
+
 function fieldErrors(values: { name: string; email: string; goal: string; agree: boolean }) {
   const errors: Partial<Record<FieldKey, string>> = {};
   if (!values.name.trim()) errors.name = FIELD_ERRORS.name;
@@ -56,14 +59,16 @@ export default function BookingForm() {
   const goalRef = useRef<HTMLTextAreaElement>(null);
   const agreeRef = useRef<HTMLInputElement>(null);
   const payRef = useRef<HTMLButtonElement>(null);
-  // State updates after a render. The ref also stops a second submit in the same tick.
-  const sending = useRef(false);
+  // The attempt that owns the form. State updates after a render, so the ref also
+  // stops a second submit in the same tick, and late replies can tell they are stale.
+  const sending = useRef<AbortController | null>(null);
 
   // Back from checkout can restore this page exactly as it was left, still busy.
   useEffect(() => {
     function onPageShow(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      sending.current = false;
+      sending.current?.abort();
+      sending.current = null;
       setBusy(false);
     }
     window.addEventListener("pageshow", onPageShow);
@@ -115,10 +120,17 @@ export default function BookingForm() {
     if (showErrors(fieldErrors(values))) return;
 
     track(POSTHOG_EVENTS.click_pay_link, { location: "book_form" });
-    sending.current = true;
+    const request = new AbortController();
+    sending.current = request;
     setBusy(true);
     const email = values.email.trim();
-    const request = new AbortController();
+    /** Frees the form, unless a newer attempt already owns it. */
+    function release() {
+      if (sending.current !== request) return false;
+      sending.current = null;
+      setBusy(false);
+      return true;
+    }
     const timeout = window.setTimeout(() => request.abort(), REQUEST_TIMEOUT_MS);
     try {
       const res = await fetch("/api/booking", {
@@ -135,14 +147,16 @@ export default function BookingForm() {
       if (!res.ok) {
         const rejected = await rejectedFields(res);
         if (Object.keys(rejected).length > 0) {
-          sending.current = false;
-          setBusy(false);
-          showErrors(rejected);
+          if (release()) showErrors(rejected);
           return;
         }
         throw new Error("booking failed");
       }
-      const { reference } = ((await res.json().catch(() => null)) ?? {}) as { reference?: unknown };
+      // Only a confirmed reply means the notice went out. Never take payment without it.
+      const reply = (await res.json().catch(() => null)) as { ok?: unknown; reference?: unknown } | null;
+      if (reply?.ok !== true) throw new Error("booking not confirmed");
+      if (sending.current !== request) return;
+      const { reference } = reply;
       const url = new URL(sessionPaymentLink());
       url.searchParams.set("prefilled_email", email);
       // The buyer can change the email at Stripe. The reference still ties the
@@ -151,9 +165,10 @@ export default function BookingForm() {
         url.searchParams.set("client_reference_id", reference);
       }
       window.location.assign(url.toString());
+      // The visitor can stop the page from leaving. No event reports that.
+      window.setTimeout(release, LEAVE_TIMEOUT_MS);
     } catch {
-      sending.current = false;
-      setBusy(false);
+      if (!release()) return;
       setAlertOn(true);
       payRef.current?.focus();
     } finally {

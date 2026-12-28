@@ -75,6 +75,13 @@ export async function POST(req: Request): Promise<Response> {
     });
   }
 
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.BOOKING_FROM_EMAIL;
+  const to = noticeRecipient(req);
+  if (!apiKey || !from || !to) {
+    return json(503, { error: "Booking is not configured yet" });
+  }
+
   const reference = newReference();
 
   // Honeypot tripped — pretend success so bots don't learn anything.
@@ -83,13 +90,6 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const { name, email, goal } = parsed.data;
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.BOOKING_FROM_EMAIL;
-  const to = noticeRecipient(req);
-  if (!apiKey || !from || !to) {
-    return json(503, { error: "Booking is not configured yet" });
-  }
 
   try {
     const resend = new Resend(apiKey);

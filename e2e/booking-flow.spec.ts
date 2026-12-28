@@ -204,6 +204,60 @@ test("the form works again when the browser restores it from checkout", async ({
   await expect.poll(() => calls).toEqual({ requests: 2, checkouts: 2 });
 });
 
+test("the form works again when the visitor stops the page from leaving", async ({ page }) => {
+  await page.clock.install();
+  const { calls, pay, alert } = await readyForm(page, accept, (route) => route.abort("aborted"));
+  await pay.click();
+  await expect.poll(() => calls.checkouts).toBe(1);
+  await expect(pay).toHaveAttribute("aria-busy", "true");
+  await page.clock.fastForward(11_000);
+  await expect(pay).not.toHaveAttribute("aria-busy");
+  await expect(alert).toBeHidden();
+  await pay.click();
+  await expect.poll(() => calls).toEqual({ requests: 2, checkouts: 2 });
+});
+
+test("a late reply cannot open checkout after the page was restored", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const { calls, pay, alert } = await readyForm(page, async (route, attempt) => {
+    if (attempt === 1) {
+      await held;
+      try {
+        await accept(route, attempt);
+      } catch {
+        // The page cancelled this request.
+      }
+      return;
+    }
+    await accept(route, attempt);
+  });
+  await pay.click();
+  await expect(pay).toHaveAttribute("aria-busy", "true");
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await expect(pay).not.toHaveAttribute("aria-busy");
+  release();
+  await expect(alert).toBeHidden();
+  await pay.click();
+  await expect(page.getByRole("heading", { name: "Mock checkout" })).toBeVisible();
+  expect(calls).toEqual({ requests: 2, checkouts: 1 });
+});
+
+for (const [name, reply] of [
+  ["a web page", { status: 200, contentType: "text/html", body: "<p>Hello</p>" }],
+  ["an empty reply", { status: 204 }],
+  ["no confirmation", { json: { reference: "LWD-1A2B3C4D" } }],
+] as const) {
+  test(`checkout stays closed when the booking endpoint returns ${name}`, async ({ page }) => {
+    const { form, calls, pay, alert } = await readyForm(page, (route) => route.fulfill(reply));
+    await pay.click();
+    await expect(alert).toBeVisible();
+    await expect(pay).not.toHaveAttribute("aria-busy");
+    await expectTypedText(form);
+    expect(calls).toEqual({ requests: 1, checkouts: 0 });
+  });
+}
+
 for (const { reply, expected } of [
   { reply: { ok: true, reference: "LWD-1A2B3C4D" }, expected: "LWD-1A2B3C4D" },
   { reply: { ok: true }, expected: null },
