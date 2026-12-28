@@ -10,7 +10,7 @@ export default defineConfig({
   use: {
     launchOptions: {
       // Resolve nothing but this machine, so a test can never reach live checkout.
-      args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
+      args: ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
       ...(executablePath ? { executablePath } : {}),
     },
   },

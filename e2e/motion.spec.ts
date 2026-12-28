@@ -125,7 +125,11 @@ for (const width of [320, 390, 1440]) {
     expectSameLayout(await layout(page), before);
     const { keys } = await scrollAndSample(page);
     expect(keys.filter((key) => !["transform", "opacity"].includes(key))).toEqual([]);
-    await page.evaluate(() => scrollTo(0, 0));
+    // Sticky headings settle on the frame after the jump.
+    await page.evaluate(() => new Promise<void>((done) => {
+      scrollTo(0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => done()));
+    }));
     expectSameLayout(await layout(page), before);
   });
 }
