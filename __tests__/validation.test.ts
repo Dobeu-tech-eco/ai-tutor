@@ -39,3 +39,20 @@ describe("bookingRequestSchema", () => {
     expect(r.success).toBe(true);
   });
 });
+
+describe("booking email address", () => {
+  const accepts = (email: string) =>
+    bookingRequestSchema.safeParse({ name: "Maya", email, goal: "x" }).success;
+
+  it.each(["maya+work@example.com", "o'neil@example.co.uk", "  maya@example.com  "])(
+    "accepts %s", (email) => { expect(accepts(email)).toBe(true); });
+
+  it.each([
+    ["a line break", "maya@example.com\r\nBcc: other@example.com"],
+    ["a list", "maya@example.com,other@example.com"],
+    ["a display name", "Maya <maya@example.com>"],
+    ["an invisible character", "maya\u200b@example.com"],
+    ["a text direction mark", "maya\u202e@example.com"],
+    ["more than 254 characters", `${"a".repeat(250)}@example.com`],
+  ])("rejects %s", (_label, email) => { expect(accepts(email)).toBe(false); });
+});

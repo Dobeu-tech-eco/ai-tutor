@@ -365,3 +365,44 @@ describe("sandbox payment isolation", () => {
     });
   });
 });
+
+describe("delayed payment methods", () => {
+  async function deliver(event: unknown, send: typeof fetch) {
+    return handleStripeWebhook(signedRequest(event), {
+      ...posthogEnv, secret: FIXTURE_SECRET, fetchImpl: send,
+    });
+  }
+
+  it("counts one sale when checkout completes unpaid and the payment succeeds later", async () => {
+    const send = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }));
+    const completed = structuredClone(fixtureEvent);
+    completed.data.object.payment_status = "unpaid";
+    expect((await deliver(completed, send)).status).toBe(200);
+    expect(send).not.toHaveBeenCalled();
+
+    const succeeded = structuredClone(fixtureEvent);
+    succeeded.id = "evt_test_booking_later";
+    succeeded.type = "checkout.session.async_payment_succeeded";
+    expect((await deliver(succeeded, send)).status).toBe(200);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toMatchObject({
+      event: BOOKING_CONFIRMED_EVENT,
+      distinct_id: SESSION_ID,
+      uuid: stripeEventUuid("evt_test_booking_later"),
+      properties: { amount: 24900 },
+    });
+  });
+
+  it("still requires the tutorial link and a paid status on the later event", async () => {
+    const send = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }));
+    const later = { ...structuredClone(fixtureEvent), type: "checkout.session.async_payment_succeeded" };
+    const unpaid = structuredClone(later);
+    unpaid.data.object.payment_status = "unpaid";
+    const otherLink = structuredClone(later);
+    otherLink.data.object.payment_link = "plink_other";
+    for (const event of [unpaid, otherLink, { ...later, livemode: false }]) {
+      expect((await deliver(event, send)).status).toBe(200);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+});
