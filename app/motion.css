@@ -35,7 +35,8 @@ html[data-motion-ideas] .lp #session .goal::after {
 }
 
 /* 3. Hero example: finished steps stay marked, the current one pulses once.
-   Phones and reduced motion hide the dots (z-index -1) until they line up with the curve. */
+   The mark covers the first and last dots while it rests on them (see landing.css).
+   With reduced motion no step is current, so the dots stay plain. */
 html[data-motion-ideas] .lp .flow .node {
   position: relative;
 }

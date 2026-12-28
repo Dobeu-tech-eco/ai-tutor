@@ -268,6 +268,7 @@ body:has(.lp) {
 .lp .flow {
   --mark-size: 88px;
   position: relative;
+  isolation: isolate; /* keeps the negative layers below above the page background */
 }
 @media (min-width: 960px) {
   .lp .flow { --mark-size: 104px; }
@@ -282,6 +283,7 @@ body:has(.lp) {
   fill: none;
   stroke: var(--route-stroke);
   stroke-width: 2px;
+  z-index: -2; /* curve, then step dots, then the mark */
 }
 .lp .flow-route path { vector-effect: non-scaling-stroke; }
 .lp .flow-art { position: absolute; inset: 0; pointer-events: none; }
@@ -324,9 +326,12 @@ body:has(.lp) {
   .lp .flow-labels li { padding-block: var(--space-12); }
   .lp .flow-labels li:first-child { scroll-margin-top: calc(var(--header-height) + var(--space-8)); }
 }
+/* Step dots sit on the curve. Its viewBox is 100 x 320, one mark wide: the steps
+   are at x 22 and 78, and at y 40, 120, 200 and 280, the middle of each equal row. */
 .lp .flow .node {
   justify-self: start;
-  margin-left: calc(var(--mark-size) * 0.46);
+  margin-left: calc(var(--mark-size) * 0.22);
+  z-index: -1;
   width: 8px;
   height: 8px;
   background: var(--canvas);
@@ -334,11 +339,10 @@ body:has(.lp) {
   border-radius: 50%;
   transform: translateX(-50%);
 }
-.lp .flow-labels li:nth-child(even) .node { margin-left: calc(var(--mark-size) * 0.60); }
-.lp .flow-labels li:first-child .node,
-.lp .flow-labels li:nth-child(2) .node,
-.lp .flow-labels li:nth-child(3) .node,
-.lp .flow-labels li:last-child .node { z-index: -1; }
+.lp .flow-labels li:nth-child(even) .node { margin-left: calc(var(--mark-size) * 0.78); }
+/* The mark rests on the first and last steps. Without this their dots show
+   through its cut-outs and its cross-fade with the three discs. */
+.lp .flow li:is(:first-child, :last-child)[data-current] .node { visibility: hidden; }
 .lp .flow .txt {
   color: var(--ink-72);
   font-size: clamp(1.125rem, 1.7vw, 1.3125rem);
