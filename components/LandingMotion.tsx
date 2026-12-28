@@ -3,10 +3,20 @@
 import { useEffect, useState } from "react";
 import { playHandoffArrival } from "./HandoffArrival";
 
+// Both builds draw the same picture; the flag swaps GSAP for browser APIs.
+const loadInner = process.env.NEXT_PUBLIC_TUTOR_LIGHT_MOTION === "1"
+  ? () => import("./LandingMotionLight")
+  : () => import("./LandingMotionInner");
+
 export function LandingMotion() {
   const [Inner, setInner] = useState<React.ComponentType | null>(null);
 
   useEffect(() => {
+    // Optional extras, off by default. The CSS does the work, reduced motion included.
+    if (process.env.NEXT_PUBLIC_TUTOR_MOTION_IDEAS === "1") {
+      document.documentElement.dataset.motionIdeas = "";
+      void import("@/app/motion.css");
+    }
     let active = true;
     let frame = 0;
     let stopArrival: (() => void) | undefined;
@@ -18,7 +28,7 @@ export function LandingMotion() {
       preference.removeEventListener("change", loadMotion);
       frame = requestAnimationFrame(() => {
         if (allowArrival) stopArrival = playHandoffArrival();
-        import("./LandingMotionInner")
+        loadInner()
           .then((module) => {
             if (active) setInner(() => module.default);
           })

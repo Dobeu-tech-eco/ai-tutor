@@ -1,0 +1,94 @@
+/* Optional landing motion, loaded only when NEXT_PUBLIC_TUTOR_MOTION_IDEAS is "1".
+   Pseudo-elements with transform and opacity only, so nothing on the page moves over.
+   Without scroll timelines, or with reduced motion, each mark is shown finished. */
+
+/* 1. Before, 60 minutes, after: a rail that fills as the steps are read. */
+html[data-motion-ideas] .lp #session .steps {
+  position: relative;
+  view-timeline: --session-steps block;
+}
+html[data-motion-ideas] .lp #session .steps::before,
+html[data-motion-ideas] .lp #session .steps::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -14px;
+  width: 2px;
+  background: var(--hair);
+}
+html[data-motion-ideas] .lp #session .steps::after {
+  background: var(--action);
+  transform-origin: top;
+}
+
+/* 2. The goal for the session gets one underline. */
+html[data-motion-ideas] .lp #session .goal {
+  position: relative;
+  view-timeline: --session-goal block;
+}
+html[data-motion-ideas] .lp #session .goal::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -10px;
+  height: 3px;
+  background: var(--action);
+  transform-origin: left;
+}
+
+/* 3. Hero example: finished steps stay marked, the current one pulses once. */
+html[data-motion-ideas] .lp .flow .node {
+  position: relative;
+}
+html[data-motion-ideas] .lp .flow .node::before,
+html[data-motion-ideas] .lp .flow .node::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+}
+html[data-motion-ideas] .lp .flow .node::before {
+  background: var(--action);
+  transform: scale(0);
+}
+html[data-motion-ideas] .lp .flow li:has(~ li[data-current]) .node::before,
+html[data-motion-ideas] .lp .flow li[data-current] .node::before {
+  transform: none;
+}
+html[data-motion-ideas] .lp .flow .node::after {
+  border: 1.5px solid var(--action);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-ideas] .lp .flow .node::before {
+    transition: transform var(--t-200, 200ms) var(--ease);
+  }
+  html[data-motion-ideas] .lp .flow li[data-current] .node::after {
+    animation: step-ping 480ms var(--ease) 1;
+  }
+
+  @supports (animation-timeline: view()) {
+    html[data-motion-ideas] .lp #session .steps::after {
+      animation: rail-fill linear both;
+      animation-timeline: --session-steps;
+      animation-range: cover 15% cover 65%;
+    }
+    html[data-motion-ideas] .lp #session .goal::after {
+      animation: goal-line linear both;
+      animation-timeline: --session-goal;
+      animation-range: entry 100% cover 45%;
+    }
+  }
+}
+
+@keyframes step-ping {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+@keyframes rail-fill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes goal-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

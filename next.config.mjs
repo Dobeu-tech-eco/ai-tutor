@@ -32,7 +32,12 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_TUTOR_OVERLAP: process.env.NEXT_PUBLIC_TUTOR_OVERLAP ?? "0" },
+  // Set unset flags to "0" at build time so the unused code is dropped.
+  env: {
+    NEXT_PUBLIC_TUTOR_OVERLAP: process.env.NEXT_PUBLIC_TUTOR_OVERLAP ?? "0",
+    NEXT_PUBLIC_TUTOR_LIGHT_MOTION: process.env.NEXT_PUBLIC_TUTOR_LIGHT_MOTION ?? "0",
+    NEXT_PUBLIC_TUTOR_MOTION_IDEAS: process.env.NEXT_PUBLIC_TUTOR_MOTION_IDEAS ?? "0",
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
