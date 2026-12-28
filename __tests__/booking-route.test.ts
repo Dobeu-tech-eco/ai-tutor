@@ -54,8 +54,8 @@ describe("POST /api/booking", () => {
       req({ name: "Bot", email: "bot@x.com", goal: "spam", company: "spam co" }),
     );
     expect(res.status).toBe(200);
-    // Same shape as a real booking, so the reply gives nothing away.
-    expect(await res.json()).toEqual({ ok: true, reference: expect.stringMatching(REFERENCE) });
+    // Without a confirmation the form keeps checkout closed.
+    expect(await res.json()).toEqual({});
     expect(send).not.toHaveBeenCalled();
   });
 

@@ -1,7 +1,8 @@
 /**
  * Session fee display. SHOW_SESSION_PRICE is on because the public Payment
- * Link exists. The fee appears in the hero, the #book intro, and the success
- * state only — never in the title, Open Graph image, or sitemap.
+ * Link exists. The fee appears in the hero, the #book intro, the receipt,
+ * llms.txt and structured data. Never in the title, Open Graph image, or
+ * sitemap. The "hidden" and "success" texts below are not shown anywhere.
  */
 export const SHOW_SESSION_PRICE = true;
 export const SESSION_PRICE_USD = 249;

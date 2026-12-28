@@ -82,12 +82,14 @@ export async function POST(req: Request): Promise<Response> {
     return json(503, { error: "Booking is not configured yet" });
   }
 
-  const reference = newReference();
-
-  // Honeypot tripped — pretend success so bots don't learn anything.
+  // The hidden field was filled, so no notice goes out. The status says success, but
+  // nothing confirms a booking: the form shows its email address instead of checkout,
+  // so a real person never pays for a request nobody received.
   if (parsed.data.company) {
-    return json(200, { ok: true, reference });
+    return json(200, {});
   }
+
+  const reference = newReference();
 
   const { name, email, goal } = parsed.data;
 

@@ -10,7 +10,7 @@ import { Analytics } from "@/components/Analytics";
 import { CookieBanner } from "@/components/CookieBanner";
 
 const inter = localFont({
-  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 900", style: "normal" }],
   display: "swap",
   variable: "--font-inter",
   preload: true,
