@@ -444,6 +444,7 @@ body:has(.lp) {
 }
 .lp .err::before {
   content: "!";
+  content: "!" / ""; /* Decorative: keep it out of the field description. */
   flex: 0 0 18px;
   height: 18px;
   border-radius: 50%;
