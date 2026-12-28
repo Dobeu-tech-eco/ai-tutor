@@ -40,6 +40,9 @@ export default function RequestReceivedPage() {
         We&apos;ll reach out within 2 business days of payment to set your session time. If we can&apos;t find a time within 30 days, you&apos;ll get a full refund.
       </p>
       <p className="followup-copy">
+        Cancel 24 or more hours before your session for a full refund. You get one free reschedule with 24 hours&apos; notice. If we cancel, you get a full refund. If you cancel with less than 24 hours&apos; notice, or don&apos;t show up, the fee isn&apos;t refunded.
+      </p>
+      <p className="followup-copy">
         Questions? Email <a href={`mailto:${SESSION_CONTACT_EMAIL}`}>{SESSION_CONTACT_EMAIL}</a>.
       </p>
       <p className="followup-copy"><a href="/terms">Session Terms</a></p>

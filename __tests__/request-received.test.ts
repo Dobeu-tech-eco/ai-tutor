@@ -16,6 +16,8 @@ it("renders the updated request-received copy and links", () => {
     '<p class="followup-copy">Your session is one 60-minute Learn with Dobeu session for $249, charged at booking. No other sessions or packages are included.</p>' +
       '<p class="followup-copy">We&#x27;ll reach out within 2 business days of payment to set your session time. If we can&#x27;t find a time within 30 days, you&#x27;ll get a full refund.</p>',
   );
+  expect(html).toContain("Cancel 24 or more hours before your session for a full refund.");
+  expect(html).toContain("the fee isn&#x27;t refunded.");
   expect(html).toContain(
     `href="mailto:${SESSION_CONTACT_EMAIL}">${SESSION_CONTACT_EMAIL}</a>`,
   );
