@@ -1,5 +1,5 @@
 // Booking endpoint — validates the request and emails a notification via Resend.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Resend } from "resend";
 import { bookingRequestSchema } from "@/lib/validation";
 import { isPreviewDeployment, isTestModePaymentLink } from "@/lib/payment-link";
@@ -26,9 +26,16 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Appears in the owner's notice and on the Stripe checkout. Holds no visitor details. */
-function newReference(): string {
-  return `LWD-${randomUUID().slice(0, 8).toUpperCase()}`;
+function digest(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+/**
+ * Appears in the owner's notice and on the Stripe checkout. Shows no visitor details.
+ * The same seed gives the same reference.
+ */
+function toReference(seed: string): string {
+  return `LWD-${seed.slice(0, 8).toUpperCase()}`;
 }
 
 /** Bare addresses, so "Name <a@b.com>" and "a@b.com" count as the same inbox. */
@@ -98,13 +105,13 @@ export async function POST(req: Request): Promise<Response> {
     return json(200, {});
   }
 
-  const reference = newReference();
-
-  const { name, email, goal } = parsed.data;
+  const { name, email, goal, attemptId } = parsed.data;
+  // A retry of the same request keeps its reference. A changed request does not.
+  const reference = toReference(attemptId ? digest([attemptId, name, email, goal]) : randomUUID());
 
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const message = {
       from,
       to,
       replyTo: email,
@@ -117,7 +124,14 @@ export async function POST(req: Request): Promise<Response> {
         <p>${escapeHtml(goal)}</p>
         <p><strong>Reference:</strong> ${reference}</p>
         <p><strong>Payment:</strong> not confirmed by this email. Check Stripe for a paid checkout with this reference before you schedule.</p>`,
-    });
+    };
+    // Resend answers a repeated key with the first result and sends nothing new (24 hours).
+    // The key covers the whole message, so different content or recipients never share one.
+    // While the first send is still running it answers with an error: nothing is confirmed.
+    const { error } = await resend.emails.send(
+      message,
+      ...(attemptId ? [{ idempotencyKey: `booking/${digest([attemptId, message])}` }] : []),
+    );
 
     if (error) {
       console.error("resend error:", error);

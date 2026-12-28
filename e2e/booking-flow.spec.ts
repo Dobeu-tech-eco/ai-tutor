@@ -14,6 +14,8 @@ const details = {
   company: "",
 };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 test.use({ serviceWorkers: "block", reducedMotion: "reduce" });
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -68,15 +70,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await expect(pay).toBeFocused();
     await expect(pay).toBeEnabled();
     await expect(page).toHaveURL(landingUrl);
-    expect(requests).toEqual([{ method: "POST", body: details }]);
+    const sent = { method: "POST", body: { ...details, attemptId: expect.stringMatching(UUID) } };
+    expect(requests).toEqual([sent]);
     expect(checkouts).toEqual([]);
 
     await pay.click();
     await expect(page.getByRole("heading", { name: "Mock checkout" })).toBeVisible();
-    expect(requests).toEqual([
-      { method: "POST", body: details },
-      { method: "POST", body: details },
-    ]);
+    expect(requests).toEqual([sent, sent]);
+    // The retry is the same attempt.
+    expect(requests[1]).toEqual(requests[0]);
     expect(checkouts.map((url) => url.searchParams.get("prefilled_email"))).toEqual([details.email]);
   });
 }
@@ -272,5 +274,68 @@ for (const { reply, expected } of [
       prefilled_email: details.email,
       ...(expected ? { client_reference_id: expected } : {}),
     });
+  });
+}
+
+/** Records the id of every booking request. The first one fails. */
+function failingFirst(ids: unknown[]): Reply {
+  return (route, attempt) => {
+    ids.push(route.request().postDataJSON().attemptId);
+    return attempt === 1 ? route.fulfill({ status: 502, json: {} }) : accept(route, attempt);
+  };
+}
+
+for (const [field, value] of [
+  ["name", "Another Learner"],
+  ["email", "other@example.com"],
+  ["goal", "A different goal."],
+] as const) {
+  test(`changing the ${field} after a failure starts a new attempt`, async ({ page }) => {
+    const ids: unknown[] = [];
+    const { form, pay, alert } = await readyForm(page, failingFirst(ids));
+    await pay.click();
+    await expect(alert).toBeVisible();
+    await form.locator(`#${field}`).fill(value);
+    await pay.click();
+    await expect(page.getByRole("heading", { name: "Mock checkout" })).toBeVisible();
+    expect(ids).toEqual([expect.stringMatching(UUID), expect.stringMatching(UUID)]);
+    expect(ids[1]).not.toBe(ids[0]);
+  });
+}
+
+test("an attempt keeps its id across a timeout and a return from checkout", async ({ page }) => {
+  await page.clock.install();
+  const ids: unknown[] = [];
+  const { calls, pay, alert } = await readyForm(page, (route, attempt) => {
+    ids.push(route.request().postDataJSON().attemptId);
+    return attempt === 1 ? undefined : accept(route, attempt);
+  }, (route) => route.abort("aborted"));
+  await pay.click();
+  await expect.poll(() => calls.requests).toBe(1);
+  await page.clock.fastForward(21_000);
+  await expect(alert).toBeVisible();
+  await pay.click();
+  await expect.poll(() => calls.checkouts).toBe(1);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await pay.click();
+  await expect.poll(() => calls.checkouts).toBe(2);
+  expect(ids).toEqual([expect.stringMatching(UUID), ids[0], ids[0]]);
+});
+
+for (const [name, missing, expected] of [
+  ["without randomUUID", ["randomUUID"], expect.stringMatching(UUID)],
+  ["without any random source", ["randomUUID", "getRandomValues"], undefined],
+] as const) {
+  test(`booking still works ${name}`, async ({ page }) => {
+    await page.addInitScript((methods) => {
+      for (const method of methods) Object.defineProperty(crypto, method, { value: undefined });
+    }, missing);
+    const ids: unknown[] = [];
+    const { pay, alert } = await readyForm(page, failingFirst(ids));
+    await pay.click();
+    await expect(alert).toBeVisible();
+    await pay.click();
+    await expect(page.getByRole("heading", { name: "Mock checkout" })).toBeVisible();
+    expect(ids).toEqual([expected, ids[0]]);
   });
 }

@@ -39,6 +39,20 @@ function fieldErrors(values: { name: string; email: string; goal: string; agree:
   return errors;
 }
 
+/**
+ * A random version 4 UUID, or nothing where the browser cannot make one. The request
+ * then goes without an id, as before. randomUUID is missing outside secure pages.
+ */
+export function newAttemptId(source: Partial<Crypto> | undefined = globalThis.crypto) {
+  if (source?.randomUUID) return source.randomUUID();
+  if (!source?.getRandomValues) return undefined;
+  const hex = Array.from(source.getRandomValues(new Uint8Array(16)), (byte, i) => {
+    const value = i === 6 ? (byte & 0x0f) | 0x40 : i === 8 ? (byte & 0x3f) | 0x80 : byte;
+    return value.toString(16).padStart(2, "0");
+  }).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+}
+
 /** Fields the server refused, in the shape the form already shows. */
 async function rejectedFields(res: Response) {
   const errors: Partial<Record<FieldKey, string>> = {};
@@ -62,6 +76,8 @@ export default function BookingForm() {
   // The attempt that owns the form. State updates after a render, so the ref also
   // stops a second submit in the same tick, and late replies can tell they are stale.
   const sending = useRef<AbortController | null>(null);
+  // One id for as long as the details are unchanged, so a retry is not a second request.
+  const attempt = useRef<{ details: string; id: string | undefined } | null>(null);
 
   // Back from checkout can restore this page exactly as it was left, still busy.
   useEffect(() => {
@@ -124,6 +140,9 @@ export default function BookingForm() {
     sending.current = request;
     setBusy(true);
     const email = values.email.trim();
+    const details = JSON.stringify([values.name.trim(), email, values.goal.trim()]);
+    if (attempt.current?.details !== details) attempt.current = { details, id: newAttemptId() };
+    const attemptId = attempt.current.id;
     /** Frees the form, unless a newer attempt already owns it. */
     function release() {
       if (sending.current !== request) return false;
@@ -141,6 +160,7 @@ export default function BookingForm() {
           email,
           goal: values.goal,
           company: String(data.get("leave-blank") ?? ""),
+          attemptId,
         }),
         signal: request.signal,
       });
