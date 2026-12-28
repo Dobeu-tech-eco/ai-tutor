@@ -13,6 +13,15 @@ const FACTS = [
     term: "Your accounts",
     detail: "Don't share passwords; use screen share instead.",
   },
+  {
+    term: "Recording",
+    detail: "We record only if you agree at the start of the session.",
+  },
+  {
+    term: "Results",
+    detail:
+      "This is education, and we don't promise any particular time or cost savings. AI output can be wrong, so check it before you rely on it.",
+  },
 ] as const;
 
 export default function SessionFacts() {
