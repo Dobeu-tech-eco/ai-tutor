@@ -8,7 +8,7 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | --- | --- | --- |
 | [ ] Review the next release commit. Legal passed `fcf7ded`; anything later needs a fresh review. | Legal | A recorded PASS that names the commit |
 | [ ] Repeat the preview check on the final release commit, including appearance storage and privacy signals. | Engineering | Results for that commit in the [scorecard](.harness/gtm/20261218-2359/readiness.md) |
-| [ ] Confirm the sandbox transaction, paid event retry and support delivery together. Keep studio discovery calls separate from paid tutorials. Needs authorization and an approved test inbox. | Engineering | [Sandbox verification](docs/sandbox-verification.md) |
+| [ ] Confirm that one paid event is stored once in an analytics test project. The rest of the sandbox run passed on `3d614ca` on 2026-12-28: one notice, a paid test checkout with the same reference, and the event accepted on delivery and on a resend. Needs a separate PostHog project. | Engineering | [Sandbox verification](docs/sandbox-verification.md), step 3 |
 | [ ] Check that a notice titled "New Learn with Dobeu session request from …" reaches the production inbox. A test notice with this subject reached a test inbox on 2026-12-28. | Mailbox owner | The first live request is in the inbox, not in junk |
 | [ ] Subscribe the live Stripe endpoint to `checkout.session.async_payment_succeeded` when this release goes live. | Owner | Stripe lists both events on the endpoint |
 | [ ] Choose one contact address. This site shows support@dobeu.net; the Session Terms and Privacy Policy name another address and a phone number. | Owner, Legal | The site and both documents match |
