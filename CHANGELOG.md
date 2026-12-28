@@ -2,6 +2,16 @@
 
 All notable changes to the Dobeu AI Coaching site are documented here.
 
+## Unreleased
+
+- Upgrade Resend 4 to 6, which clears the five high `npm audit` findings.
+- Remove the unused `lucide-react` package and unused Tailwind theme entries.
+- Add a Playwright config, and rewrite the README, contributor guide, agent notes
+  and roadmap.
+
+Changes between 1.0.1 and this entry are recorded in the
+[roadmap archive](docs/archive/roadmap-2026.md) and Git history.
+
 ## [1.0.1] — 2026-07-15
 
 ### Security
