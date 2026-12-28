@@ -103,7 +103,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
   const circles = Array.from(discs.querySelectorAll("circle"));
   const labels = Array.from(flow.querySelectorAll(".flow-labels li"));
   const playhead = { progress: 0 };
-  let markSize = discs.clientWidth;
+  let markSize = Number.parseFloat(getComputedStyle(discs).width);
   let routeHeight = flow.clientHeight;
   let station = -1;
 
@@ -145,7 +145,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
         : { trigger: flow, start: "top 82%", end: "bottom 70%" }),
       scrub,
       onRefresh: () => {
-        markSize = discs.clientWidth;
+        markSize = Number.parseFloat(getComputedStyle(discs).width);
         routeHeight = flow.clientHeight;
         draw();
       },

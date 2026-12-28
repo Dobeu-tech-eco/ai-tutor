@@ -248,7 +248,7 @@ function setupWorkflow(tweens: Tweens, desktop: boolean, finePointer: boolean) {
 
   return {
     measure(first = false) {
-      markSize = discs.clientWidth;
+      markSize = Number.parseFloat(getComputedStyle(discs).width);
       routeHeight = flow.clientHeight;
       const box = (desktop ? hero : flow).getBoundingClientRect();
       start = box.top + scrollY - (desktop ? 0 : innerHeight * 0.82);

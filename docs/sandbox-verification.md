@@ -21,7 +21,7 @@ npm test -- __tests__/booking-delivery.test.ts __tests__/sandbox-webhook.test.ts
 
 The [previous sandbox run](../.harness/gtm/20261218-2359/analytics-tracking.md) started at checkout. The remaining check starts at the form and verifies both external deliveries together.
 
-Use an isolated preview and check its [environment settings](../.env.example) before submitting anything. **Set `BOOKING_SANDBOX_TO_EMAIL` to an approved test inbox.** A preview sends booking mail there and nowhere else. Compare `POSTHOG_SANDBOX_KEY` with the production project's key by hand: with browser analytics unset, the app has no production key to compare against. Stop if any destination or mode is uncertain.
+Use an isolated preview and check its [environment settings](../.env.example) before submitting anything. **Set `BOOKING_SANDBOX_TO_EMAIL` to an approved test inbox.** A preview, or a local run with a test link, sends booking mail there and nowhere else. Compare `POSTHOG_SANDBOX_KEY` with the production project's key by hand: with browser analytics unset, the app has no production key to compare against. Stop if any destination or mode is uncertain.
 
 If the preview uses Vercel Deployment Protection, Stripe's request is blocked unless the test endpoint URL includes the `x-vercel-protection-bypass` query parameter ([Vercel bypass for automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)). Its value is a secret. Never record it, including as part of the endpoint URL.
 

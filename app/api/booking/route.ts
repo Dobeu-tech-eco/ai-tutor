@@ -32,13 +32,16 @@ function newReference(): string {
 }
 
 /**
- * Where the notice goes. A preview needs a test payment link and its own inbox.
- * Without both it gets no recipient, so the form stops before checkout.
+ * Where the notice goes. A preview, or any run outside production with a test
+ * payment link, uses its own inbox. A preview also needs the test link. If either
+ * is missing there is no recipient, so the form stops before checkout.
  */
 function noticeRecipient(req: Request): string | undefined {
   const to = process.env.BOOKING_TO_EMAIL;
-  if (!isPreviewDeployment(process.env.VERCEL_ENV, req.headers.get("host"))) return to;
-  if (!isTestModePaymentLink(process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK?.trim() ?? "")) return undefined;
+  if (process.env.VERCEL_ENV?.trim() === "production") return to;
+  if (!isTestModePaymentLink(process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK?.trim() ?? "")) {
+    return isPreviewDeployment(process.env.VERCEL_ENV, req.headers.get("host")) ? undefined : to;
+  }
   const sandbox = process.env.BOOKING_SANDBOX_TO_EMAIL?.trim();
   return sandbox?.toLowerCase() === to?.trim().toLowerCase() ? undefined : sandbox;
 }

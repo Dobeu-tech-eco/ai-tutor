@@ -63,7 +63,7 @@ describe("booking notices by deployment", () => {
     [undefined, "127.0.0.1:3103"],
   ])("sends to the owner when the environment is %s at %s", async (env, host) => {
     vi.stubEnv("VERCEL_ENV", env);
-    // Preview settings have no effect here.
+    // The test inbox has no effect with the live link.
     vi.stubEnv("BOOKING_SANDBOX_TO_EMAIL", tester);
     expect((await submit(host)).status).toBe(200);
     expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: owner }));
@@ -82,6 +82,22 @@ describe("booking notices by deployment", () => {
     // The form opens checkout only after a successful reply.
     expect((await submit()).status).toBe(503);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps production mail with the owner even if a test link is set by mistake", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_SESSION_PAYMENT_LINK", testLink);
+    vi.stubEnv("BOOKING_SANDBOX_TO_EMAIL", tester);
+    expect((await submit()).status).toBe(200);
+    expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: owner }));
+  });
+
+  it.each([[tester, 200], [undefined, 503]])("never mails the owner from a local run with a test link (test inbox %s)", async (inbox, status) => {
+    vi.stubEnv("VERCEL_ENV", undefined);
+    vi.stubEnv("NEXT_PUBLIC_SESSION_PAYMENT_LINK", testLink);
+    vi.stubEnv("BOOKING_SANDBOX_TO_EMAIL", inbox);
+    expect((await submit("127.0.0.1:3103")).status).toBe(status);
+    expect(send.mock.calls.map(([mail]) => mail.to)).toEqual(inbox ? [inbox] : []);
   });
 
   it("sends to the test inbox from a preview with a test link", async () => {

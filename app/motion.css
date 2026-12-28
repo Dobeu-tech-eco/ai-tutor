@@ -1,6 +1,6 @@
 /* Optional landing motion, loaded only when NEXT_PUBLIC_TUTOR_MOTION_IDEAS is "1".
    Pseudo-elements with transform and opacity only, so nothing on the page moves over.
-   Without scroll timelines, or with reduced motion, each mark is shown finished. */
+   Without scroll timelines, or with reduced motion, 1 and 2 are shown finished. */
 
 /* 1. Before, 60 minutes, after: a rail that fills as the steps are read. */
 html[data-motion-ideas] .lp #session .steps {
@@ -35,10 +35,7 @@ html[data-motion-ideas] .lp #session .goal::after {
 }
 
 /* 3. Hero example: finished steps stay marked, the current one pulses once.
-   Isolation keeps the dots (z-index -1) above the page background on every screen. */
-html[data-motion-ideas] .lp .flow {
-  isolation: isolate;
-}
+   Phones and reduced motion hide the dots (z-index -1) until they line up with the curve. */
 html[data-motion-ideas] .lp .flow .node {
   position: relative;
 }

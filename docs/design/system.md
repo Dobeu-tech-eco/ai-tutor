@@ -199,7 +199,7 @@ Built, but off unless the flag is `"1"` at build time. CI does not build with th
 | Flag | What it would do |
 | --- | --- |
 | `NEXT_PUBLIC_TUTOR_LIGHT_MOTION` | Draws the same scroll picture with browser APIs instead of GSAP |
-| `NEXT_PUBLIC_TUTOR_MOTION_IDEAS` | Adds a rail that fills beside the session steps, an underline on the goal line, and marks on finished hero steps with one 480ms pulse. Shown finished with reduced motion or without scroll timelines |
+| `NEXT_PUBLIC_TUTOR_MOTION_IDEAS` | Adds a rail that fills beside the session steps, an underline on the goal line, and marks on finished hero steps with one 480ms pulse. The rail and underline are shown finished with reduced motion or without scroll timelines; the hero marks need the desktop layout |
 
 ## Wording
 
