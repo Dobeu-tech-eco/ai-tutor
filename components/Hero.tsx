@@ -16,7 +16,7 @@ export default function Hero() {
               <BookCta />
             </div>
             <p className="hero-note">
-              60 minutes, one on one. You don&apos;t need to be technical. {sessionFeeCopy("hero")}
+              60 minutes, one on one. You don&apos;t need to be technical. {sessionFeeCopy("hero")} Cancel 24 or more hours before your session for a full refund.
             </p>
           </div>
         </div>

@@ -46,6 +46,9 @@ describe("landing copy", () => {
     expect(source("app/tokens.css")).toContain("--type-h1: clamp(2.375rem, 6.2vw, 4.25rem);");
     expect(hero).not.toContain("anim-rise");
     expect(hero).not.toContain("$249");
+    expect(textOf(createElement(Hero))).toContain(
+      "Cancel 24 or more hours before your session for a full refund.",
+    );
     const cta = source("components/BookCta.tsx");
     expect(cta).toContain("Book a session");
     expect(cta).toContain('href="#book"');
