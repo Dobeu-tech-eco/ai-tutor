@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SESSION_CONTACT_EMAIL } from "@/lib/contact";
 import { track, POSTHOG_EVENTS } from "@/lib/analytics";
 import { sessionPaymentLink } from "@/lib/payment-link";
@@ -24,12 +24,26 @@ const FIELD_ERRORS: Record<FieldKey, string> = {
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Give up on a request that never answers, so the visitor can try again. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
 function fieldErrors(values: { name: string; email: string; goal: string; agree: boolean }) {
   const errors: Partial<Record<FieldKey, string>> = {};
   if (!values.name.trim()) errors.name = FIELD_ERRORS.name;
   if (!EMAIL_OK.test(values.email.trim())) errors.email = FIELD_ERRORS.email;
   if (!values.goal.trim()) errors.goal = FIELD_ERRORS.goal;
   if (!values.agree) errors.agree = FIELD_ERRORS.agree;
+  return errors;
+}
+
+/** Fields the server refused, in the shape the form already shows. */
+async function rejectedFields(res: Response) {
+  const errors: Partial<Record<FieldKey, string>> = {};
+  if (res.status !== 400) return errors;
+  const body = (await res.json().catch(() => null)) as { details?: Record<string, unknown> } | null;
+  for (const key of ["name", "email", "goal"] as const) {
+    if (body?.details?.[key]) errors[key] = FIELD_ERRORS[key];
+  }
   return errors;
 }
 
@@ -42,6 +56,33 @@ export default function BookingForm() {
   const goalRef = useRef<HTMLTextAreaElement>(null);
   const agreeRef = useRef<HTMLInputElement>(null);
   const payRef = useRef<HTMLButtonElement>(null);
+  // State updates after a render. The ref also stops a second submit in the same tick.
+  const sending = useRef(false);
+
+  // Back from checkout can restore this page exactly as it was left, still busy.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      sending.current = false;
+      setBusy(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  function showErrors(next: Partial<Record<FieldKey, string>>) {
+    setErrors(next);
+    const first = (
+      [
+        ["name", nameRef],
+        ["email", emailRef],
+        ["goal", goalRef],
+        ["agree", agreeRef],
+      ] as const
+    ).find(([key]) => next[key]);
+    first?.[1].current?.focus();
+    return Boolean(first);
+  }
 
   function clearIfValid(key: FieldKey) {
     setErrors((current) => {
@@ -61,7 +102,7 @@ export default function BookingForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     setAlertOn(false);
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -71,24 +112,14 @@ export default function BookingForm() {
       goal: String(data.get("goal") ?? ""),
       agree: agreeRef.current?.checked ?? false,
     };
-    const next = fieldErrors(values);
-    setErrors(next);
-    const first = (
-      [
-        ["name", nameRef],
-        ["email", emailRef],
-        ["goal", goalRef],
-        ["agree", agreeRef],
-      ] as const
-    ).find(([key]) => next[key]);
-    if (first) {
-      first[1].current?.focus();
-      return;
-    }
+    if (showErrors(fieldErrors(values))) return;
 
     track(POSTHOG_EVENTS.click_pay_link, { location: "book_form" });
+    sending.current = true;
     setBusy(true);
     const email = values.email.trim();
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), REQUEST_TIMEOUT_MS);
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
@@ -99,15 +130,28 @@ export default function BookingForm() {
           goal: values.goal,
           company: String(data.get("company") ?? ""),
         }),
+        signal: request.signal,
       });
-      if (!res.ok) throw new Error("booking failed");
+      if (!res.ok) {
+        const rejected = await rejectedFields(res);
+        if (Object.keys(rejected).length > 0) {
+          sending.current = false;
+          setBusy(false);
+          showErrors(rejected);
+          return;
+        }
+        throw new Error("booking failed");
+      }
       const url = new URL(sessionPaymentLink());
       url.searchParams.set("prefilled_email", email);
       window.location.assign(url.toString());
     } catch {
+      sending.current = false;
       setBusy(false);
       setAlertOn(true);
       payRef.current?.focus();
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 
