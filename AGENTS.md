@@ -16,7 +16,7 @@ CI uses Node 22. Leave the generated blocks at the end as they are: `next dev` r
 
 | Where | What |
 | --- | --- |
-| `app/` | Pages, CSS (`tokens.css`, `globals.css`, `landing.css`), `api/booking`, `api/stripe/webhook`, redirects |
+| `app/` | Pages, CSS (`tokens.css`, `globals.css`, `landing.css`, optional `motion.css`), `api/booking`, `api/stripe/webhook`, redirects |
 | `components/` | UI. `components/overlap/` is a story behind `NEXT_PUBLIC_TUTOR_OVERLAP`; no page renders it |
 | `lib/` | Validation, rate limit, payment link, webhook, privacy signals, flags |
 | `hooks/` | Cookie consent |

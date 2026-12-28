@@ -75,6 +75,7 @@ describe("booking notices by deployment", () => {
     { scenario: "no test inbox", link: testLink, inbox: undefined },
     { scenario: "an empty test inbox", link: testLink, inbox: " " },
     { scenario: "the owner's inbox as the test inbox", link: testLink, inbox: ` ${owner.toUpperCase()} ` },
+    { scenario: "the owner's inbox under a display name", link: testLink, inbox: `Sandbox <${owner}>` },
   ])("stops a preview with $scenario before mail and checkout", async ({ link, inbox }) => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("NEXT_PUBLIC_SESSION_PAYMENT_LINK", link);

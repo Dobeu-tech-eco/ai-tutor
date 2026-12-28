@@ -31,6 +31,11 @@ function newReference(): string {
   return `LWD-${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
+/** Bare addresses, so "Name <a@b.com>" and "a@b.com" count as the same inbox. */
+function addresses(value: string | undefined): string[] {
+  return value?.toLowerCase().match(/[^\s<>,;"]+@[^\s<>,;"]+/g) ?? [];
+}
+
 /**
  * Where the notice goes. A preview, or any run outside production with a test
  * payment link, uses its own inbox. A preview also needs the test link. If either
@@ -43,7 +48,8 @@ function noticeRecipient(req: Request): string | undefined {
     return isPreviewDeployment(process.env.VERCEL_ENV, req.headers.get("host")) ? undefined : to;
   }
   const sandbox = process.env.BOOKING_SANDBOX_TO_EMAIL?.trim();
-  return sandbox?.toLowerCase() === to?.trim().toLowerCase() ? undefined : sandbox;
+  const owner = addresses(to);
+  return addresses(sandbox).some((address) => owner.includes(address)) ? undefined : sandbox;
 }
 
 export async function POST(req: Request): Promise<Response> {

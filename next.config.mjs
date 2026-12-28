@@ -29,11 +29,18 @@ const securityHeaders = [
   },
 ];
 
+// Buyers would reach a pretend checkout, and real payments would go uncounted.
+if (process.env.VERCEL_ENV === "production" && process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK?.includes("/test_")) {
+  throw new Error("NEXT_PUBLIC_SESSION_PAYMENT_LINK is a Stripe test link. Remove it from the production settings.");
+}
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Set unset flags to "0" at build time so the unused code is dropped.
+  // Set unset flags to "0" at build time so the unused code is dropped. Fix the
+  // payment link too, so the server and the page always agree on it.
   env: {
+    NEXT_PUBLIC_SESSION_PAYMENT_LINK: process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK ?? "",
     NEXT_PUBLIC_TUTOR_OVERLAP: process.env.NEXT_PUBLIC_TUTOR_OVERLAP ?? "0",
     NEXT_PUBLIC_TUTOR_LIGHT_MOTION: process.env.NEXT_PUBLIC_TUTOR_LIGHT_MOTION ?? "0",
     NEXT_PUBLIC_TUTOR_MOTION_IDEAS: process.env.NEXT_PUBLIC_TUTOR_MOTION_IDEAS ?? "0",

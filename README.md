@@ -49,7 +49,7 @@ npm run test:e2e
 
 The unit tests need no keys or network. The browser tests run against the production build, so build first. The booking test stands in for the booking endpoint and Stripe. The config starts a server on port 3103 if nothing is already listening there.
 
-For the browser tests, either run `npx playwright install chromium` once or point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium you already have. To test a server you started elsewhere on this machine, set `PLAYWRIGHT_BASE_URL`.
+For the browser tests, either run `npx playwright install chromium` once or point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium you already have. To test a server you started elsewhere on this machine, set `PLAYWRIGHT_BASE_URL`. `PLAYWRIGHT_BROWSER=firefox` or `webkit` picks another installed browser. Only Chromium is cut off from outside hosts, so run the others with the network off.
 
 To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, and set the five sandbox settings in [`.env.example`](.env.example). Outside production, a test link sends booking mail to `BOOKING_SANDBOX_TO_EMAIL` only, which must be an approved test inbox and differ from `BOOKING_TO_EMAIL`. The form and the webhook answer 503 if their settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
 
