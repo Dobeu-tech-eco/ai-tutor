@@ -128,7 +128,7 @@ export default function BookingForm() {
           name: values.name,
           email,
           goal: values.goal,
-          company: String(data.get("company") ?? ""),
+          company: String(data.get("leave-blank") ?? ""),
         }),
         signal: request.signal,
       });
@@ -232,8 +232,9 @@ export default function BookingForm() {
             </div>
 
             <div className="hp" aria-hidden="true">
-              <label htmlFor="company">Company</label>
-              <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+              {/* Named so autofill has nothing to match. A filled value drops the request. */}
+              <label htmlFor="leave-blank">Leave this blank</label>
+              <input id="leave-blank" name="leave-blank" type="text" tabIndex={-1} autoComplete="off" />
             </div>
 
             <div className={errors.agree ? "agree invalid" : "agree"} id="f-agree">
