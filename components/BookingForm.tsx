@@ -300,7 +300,7 @@ export default function BookingForm() {
             </p>
           </form>
           <p className="notice">
-            We use your details only to schedule your session.{" "}
+            We use your details to answer your request, and to schedule and deliver your session.{" "}
             <span className="keep">
               See our <a href="https://dobeu.net/privacy">Privacy Policy</a>.
             </span>

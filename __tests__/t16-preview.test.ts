@@ -161,7 +161,7 @@ describe("booking form legal notice", () => {
     const html = renderToStaticMarkup(createElement(BookingForm));
     const text = html.replace(/<[^>]+>/g, "");
     expect(text).toContain(
-      "We use your details only to schedule your session. See our Privacy Policy.",
+      "We use your details to answer your request, and to schedule and deliver your session. See our Privacy Policy.",
     );
     expect(text).toContain(
       "You must be 18 or older. We do not knowingly collect information from children.",
