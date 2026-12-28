@@ -22,7 +22,7 @@
     "posthog-js": "^1.456.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "^4.0.0",
+    "resend": "^6.51.2",
     "zod": "^4.6.6"
   },
   "devDependencies": {
