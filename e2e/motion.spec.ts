@@ -83,22 +83,29 @@ for (const width of [390, 1440]) {
   });
 }
 
-/** Position and size of the landing's blocks on the page, ignoring transforms. */
+/**
+ * Position and size of the landing's blocks on the page, ignoring transforms.
+ * Not offsetTop: a block that is still sliding in becomes the offset parent of its
+ * children, which drops its border and rounds again, so still text seems to move.
+ */
 const layout = (page: Page) => page.evaluate(() => {
   const boxes = Array.from(document.querySelectorAll<HTMLElement>(".lp :is(h1, h2, h3, p, li, dl, form)"), (element) => {
-    let top = 0;
-    let left = 0;
-    for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) {
-      // Sticky headings move with scrolling; compare from the top of the page.
-      top += node.offsetTop;
-      left += node.offsetLeft;
+    const box = element.getBoundingClientRect();
+    let top = box.top + scrollY;
+    let left = box.left + scrollX;
+    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+      const { transform } = getComputedStyle(node);
+      if (transform === "none") continue;
+      const { m41, m42 } = new DOMMatrixReadOnly(transform);
+      left -= m41;
+      top -= m42;
     }
     return [top, left, element.offsetWidth, element.offsetHeight];
   });
   return [document.documentElement.scrollHeight, document.documentElement.scrollWidth, ...boxes.flat()];
 });
 
-/** Offsets are whole pixels per ancestor, so allow one pixel of rounding. */
+/** Allow one pixel for subpixel layout. */
 function expectSameLayout(after: number[], before: number[]) {
   expect(after).toHaveLength(before.length);
   expect(after.filter((value, index) => Math.abs(value - before[index]!) > 1)).toEqual([]);
