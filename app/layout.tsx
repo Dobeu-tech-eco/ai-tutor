@@ -17,7 +17,7 @@ const inter = localFont({
   adjustFontFallback: "Arial",
 });
 
-const title = "Learn with Dobeu: a 1-on-1 session to set up a task you repeat";
+const title = "Learn with Dobeu: a 1-on-1 AI session for business owners";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
