@@ -1,4 +1,5 @@
 // Booking endpoint — validates the request and emails a notification via Resend.
+import { randomUUID } from "node:crypto";
 import { Resend } from "resend";
 import { bookingRequestSchema } from "@/lib/validation";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
@@ -22,6 +23,11 @@ function escapeHtml(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/** Appears in the owner's notice and on the Stripe checkout. Holds no visitor details. */
+function newReference(): string {
+  return `LWD-${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -56,9 +62,11 @@ export async function POST(req: Request): Promise<Response> {
     });
   }
 
+  const reference = newReference();
+
   // Honeypot tripped — pretend success so bots don't learn anything.
   if (parsed.data.company) {
-    return json(200, { ok: true });
+    return json(200, { ok: true, reference });
   }
 
   const { name, email, goal } = parsed.data;
@@ -82,14 +90,16 @@ export async function POST(req: Request): Promise<Response> {
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Goal:</strong></p>
-        <p>${escapeHtml(goal)}</p>`,
+        <p>${escapeHtml(goal)}</p>
+        <p><strong>Reference:</strong> ${reference}</p>
+        <p><strong>Payment:</strong> not confirmed by this email. Check Stripe for a paid checkout with this reference before you schedule.</p>`,
     });
 
     if (error) {
       console.error("resend error:", error);
       return json(502, { error: "Could not send your request. Please retry." });
     }
-    return json(200, { ok: true });
+    return json(200, { ok: true, reference });
   } catch (err) {
     console.error("booking error:", err);
     return json(500, { error: "Unexpected error. Please retry." });

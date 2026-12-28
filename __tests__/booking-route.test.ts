@@ -16,6 +16,8 @@ vi.mock("@/lib/ratelimit", () => ({
   clientIp: () => "127.0.0.1",
 }));
 
+const REFERENCE = /^LWD-[0-9A-F]{8}$/;
+
 function req(body: unknown): Request {
   return new Request("http://test/api/booking", {
     method: "POST",
@@ -51,7 +53,8 @@ describe("POST /api/booking", () => {
       req({ name: "Bot", email: "bot@x.com", goal: "spam", company: "spam co" }),
     );
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    // Same shape as a real booking, so the reply gives nothing away.
+    expect(await res.json()).toEqual({ ok: true, reference: expect.stringMatching(REFERENCE) });
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -80,7 +83,9 @@ describe("POST /api/booking", () => {
     const res = await POST(req({ name, email, goal }));
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    const { reference, ...rest } = await res.json();
+    expect(rest).toEqual({ ok: true });
+    expect(reference).toMatch(REFERENCE);
     expect(send).toHaveBeenCalledExactlyOnceWith({
       from,
       to,
@@ -98,7 +103,17 @@ describe("POST /api/booking", () => {
     expect(subject + html).not.toMatch(/\b(?:packs?|subscriptions?)\b/i);
     expect(subject).toBe(`New Learn with Dobeu session request from ${name}`);
     expect(html).toContain("<h2>New Learn with Dobeu session request</h2>");
+    // Sent before checkout, so the notice must not read as a paid booking.
+    expect(html).toContain(`<strong>Reference:</strong> ${reference}`);
+    expect(html).toContain("<strong>Payment:</strong> not confirmed by this email.");
     expect(subject + html).not.toMatch(/coach/i);
+  });
+
+  it("gives every request its own reference", async () => {
+    configureResend();
+    const first = await (await POST(req(booking))).json();
+    const second = await (await POST(req(booking))).json();
+    expect(first.reference).not.toBe(second.reference);
   });
 
   it("returns 502 and does not claim success when Resend returns an error", async () => {

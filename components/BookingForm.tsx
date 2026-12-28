@@ -142,8 +142,14 @@ export default function BookingForm() {
         }
         throw new Error("booking failed");
       }
+      const { reference } = ((await res.json().catch(() => null)) ?? {}) as { reference?: unknown };
       const url = new URL(sessionPaymentLink());
       url.searchParams.set("prefilled_email", email);
+      // The buyer can change the email at Stripe. The reference still ties the
+      // payment to the request, and checkout opens without one if it is missing.
+      if (typeof reference === "string" && /^[A-Za-z0-9_-]{1,200}$/.test(reference)) {
+        url.searchParams.set("client_reference_id", reference);
+      }
       window.location.assign(url.toString());
     } catch {
       sending.current = false;

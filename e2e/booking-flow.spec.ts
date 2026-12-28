@@ -203,3 +203,20 @@ test("the form works again when the browser restores it from checkout", async ({
   await pay.click();
   await expect.poll(() => calls).toEqual({ requests: 2, checkouts: 2 });
 });
+
+for (const { reply, expected } of [
+  { reply: { ok: true, reference: "LWD-1A2B3C4D" }, expected: "LWD-1A2B3C4D" },
+  { reply: { ok: true }, expected: null },
+  { reply: { ok: true, reference: "not a valid reference" }, expected: null },
+]) {
+  test(`checkout carries the reference ${expected ?? "only when it is usable"}: ${JSON.stringify(reply)}`, async ({ page }) => {
+    const { pay } = await readyForm(page, (route) => route.fulfill({ json: reply }));
+    await pay.click();
+    await expect(page.getByRole("heading", { name: "Mock checkout" })).toBeVisible();
+    const checkout = new URL(page.url());
+    expect(Object.fromEntries(checkout.searchParams)).toEqual({
+      prefilled_email: details.email,
+      ...(expected ? { client_reference_id: expected } : {}),
+    });
+  });
+}
