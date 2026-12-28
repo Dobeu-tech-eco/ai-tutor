@@ -240,6 +240,7 @@ All dated 2026-12-28.
 | `b26de78` | First-screen terms split into three lines, first one bold |
 | `94da38f` | Font file covers weights 400 to 900. Same shapes and spacing, 10 KB smaller |
 | `49613ac`, `65d2445` | Optional motion, off by default |
+| `a1f0c25` | The three hero discs follow the whole curve while scrolling |
 | `2600667` | Step dots sit on the hero curve, also on phones and with reduced motion. The mark covers the dot it rests on |
 | `9e47033` | After too many requests, the alert says how long to wait |
 | `dbc8d8c`, `f272544`, `757cff5`, `12b0aed`, `a7e80cc` | Nothing visible: search data, `llms.txt`, sitemap date, booking reference, preview settings |
