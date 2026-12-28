@@ -1,4 +1,10 @@
-# Design archive (Mobbin reference library and design specs)
+# Design
+
+Start with **[system.md](system.md)**, the living reference for the site as built (tokens, contrast, components, page patterns, motion, wording, changes).
+
+The rest of this folder is its source and history. Where an older file disagrees with the code, [system.md lists what replaced it](system.md#older-files-and-what-replaced-them).
+
+## Design archive (Mobbin reference library and design specs)
 
 Archived 2026-12-09 from the Dobeu operations box (previously only on that machine, not in git). Docs and reference images only; no application code.
 
@@ -20,3 +26,5 @@ Archived 2026-12-09 from the Dobeu operations box (previously only on that machi
   - `docs/design/learn-with-dobeu/README.md`
 
 This PR is docs only. Not wired into any build.
+
+Update 2026-12-28: that note describes the original archive. The archive is still not part of the site build, but `__tests__/design-system.test.ts` now reads `system.md`.
