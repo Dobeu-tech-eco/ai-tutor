@@ -73,7 +73,7 @@ describe("landing copy", () => {
   });
 
   it("uses the Session Terms contact email and does not link dobeu.net/terms", () => {
-    expect(SESSION_CONTACT_EMAIL).toBe("support@dobeu.net");
+    expect(SESSION_CONTACT_EMAIL).toBe("jeremyw@dobeu.net");
     const footer = textOf(createElement(Footer));
     expect(footer).toContain("Dobeu Tech Solutions LLC, a New Jersey limited liability company");
     expect(footer).toContain(SESSION_CONTACT_EMAIL);
