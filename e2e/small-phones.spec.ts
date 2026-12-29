@@ -24,5 +24,6 @@ for (const { name, width, height } of screens) {
       return bar.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
     });
     await expect.poll(gap).toBeGreaterThanOrEqual(8);
+    expect(await banner.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
   });
 }
