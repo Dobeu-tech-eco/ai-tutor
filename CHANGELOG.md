@@ -4,6 +4,7 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 
 ## Unreleased
 
+- Booking: the endpoint accepts only the JSON request that the form sends.
 - Screen readers and keyboards reach the cookie notice right after the skip link, under
   the name "Cookie notice". Choosing an option on a phone no longer loses the reader's place.
 - Phones and tablets: the headline lines up with the text below it, and the booking

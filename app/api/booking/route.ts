@@ -59,8 +59,17 @@ function noticeRecipient(req: Request): string | undefined {
   return addresses(sandbox).some((address) => owner.includes(address)) ? undefined : sandbox;
 }
 
+/** The booking form always sends JSON and says so. */
+function isJson(req: Request): boolean {
+  const type = req.headers.get("content-type") ?? "";
+  return type.split(";")[0].trim().toLowerCase() === "application/json";
+}
+
 export async function POST(req: Request): Promise<Response> {
-  // Rate limit first — cheapest rejection path, before any parsing work.
+  // Before the rate limit, so a refused request does not use up a visitor's tries.
+  if (!isJson(req)) return json(400, { error: "Request body must be valid JSON" });
+
+  // Rate limit next — cheapest rejection path, before any parsing work.
   const rl = await checkRateLimit(`booking:${clientIp(req)}`, {
     limit: 5,
     windowMs: 300_000,
