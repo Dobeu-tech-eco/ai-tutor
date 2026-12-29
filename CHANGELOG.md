@@ -4,6 +4,11 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 
 ## Unreleased
 
+- Screen readers and keyboards reach the cookie notice right after the skip link, under
+  the name "Cookie notice". Choosing an option on a phone no longer loses the reader's place.
+- Phones and tablets: the headline lines up with the text below it, and the booking
+  section no longer gets a box around it.
+- Booking: untouched fields are no longer reported as invalid.
 - Small phones: the cookie bar no longer covers "Book a session" on a first visit,
   and no longer shows a scrollbar on Android.
 - Contact: the site shows jeremyw@dobeu.net, the address in the published Session
