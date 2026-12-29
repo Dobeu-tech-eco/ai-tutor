@@ -58,7 +58,7 @@ test("404 buttons show keyboard focus", async ({ page }) => {
   }
 });
 
-for (const width of [320, 390, 639]) {
+for (const width of [320, 360, 375, 390, 639]) {
   test(`Manage's touch area covers no other cookie control at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 });
     await open(page, "/");

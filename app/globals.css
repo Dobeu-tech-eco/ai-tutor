@@ -370,6 +370,13 @@ a[aria-disabled="true"] { opacity: 0.55; }
     padding-inline: 0.75rem;
   }
 }
+/* Small phones: smaller bases keep the copy and both buttons on one row. */
+@media (max-width: 389.98px) {
+  .cookie-banner p { flex-basis: 9rem; }
+  .cookie-banner .cookie-actions { flex-basis: 10.5rem; }
+  .cookie-banner .cookie-actions .ds-btn-ghost,
+  .cookie-banner .cookie-actions .ds-btn-primary { padding-inline: 0.5rem; }
+}
 
 /* ─── Tutor V2 motion — only when data-tutor-v2=on (flag default off) ─── */
 [data-tutor-v2="on"] .ds-btn-primary,
