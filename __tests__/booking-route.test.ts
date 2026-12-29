@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import { POST } from "@/app/api/booking/route";
+import { checkRateLimit } from "@/lib/ratelimit";
 
 const { send } = vi.hoisted(() => ({
   send: vi.fn().mockResolvedValue({ error: null }),
@@ -18,10 +19,10 @@ vi.mock("@/lib/ratelimit", () => ({
 
 const REFERENCE = /^LWD-[0-9A-F]{8}$/;
 
-function req(body: unknown): Request {
+function req(body: unknown, type: string | null = "application/json"): Request {
   return new Request("http://test/api/booking", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: type === null ? {} : { "Content-Type": type },
     body: JSON.stringify(body),
   });
 }
@@ -64,9 +65,34 @@ describe("POST /api/booking", () => {
     expect(res.status).toBe(503);
   });
 
+  it.each(["application/json", "application/json; charset=utf-8", "Application/JSON"])(
+    "accepts a body sent as %s",
+    async (type) => {
+      configureResend();
+      expect((await POST(req(booking, type))).status).toBe(200);
+      expect(send).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([null, "text/plain", "text/plain; charset=application/json", "application/x-www-form-urlencoded"])(
+    "returns 400 for a body sent as %s, without a notice or a use of the visitor's limit",
+    async (type) => {
+      configureResend();
+      vi.mocked(checkRateLimit).mockClear();
+      const res = await POST(req(booking, type));
+      expect(res.status).toBe(400);
+      expect(send).not.toHaveBeenCalled();
+      expect(checkRateLimit).not.toHaveBeenCalled();
+    },
+  );
+
   it("returns 400 for invalid JSON", async () => {
     const res = await POST(
-      new Request("http://test/api/booking", { method: "POST", body: "{nope" }),
+      new Request("http://test/api/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{nope",
+      }),
     );
     expect(res.status).toBe(400);
   });
