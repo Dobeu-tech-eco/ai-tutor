@@ -24,6 +24,16 @@ function source(path: string) {
   return readFileSync(resolve(__dirname, "..", path), "utf8");
 }
 
+function stripTags(html: string) {
+  let text = html;
+  let prev: string;
+  do {
+    prev = text;
+    text = text.replace(/<[^>]+>/g, "");
+  } while (text !== prev);
+  return text;
+}
+
 describe("/book, /privacy, and /terms redirects", () => {
   it("sends /book to /#book and keeps the query string", () => {
     expect(bookRedirectPath("https://tutor.dobeu.net/book")).toBe("/#book");
@@ -159,7 +169,7 @@ describe("PostHog stays off without a public phc_ key", () => {
 describe("booking form legal notice", () => {
   it("renders the privacy notice and the age line verbatim", () => {
     const html = renderToStaticMarkup(createElement(BookingForm));
-    const text = html.replace(/<[^>]+>/g, "");
+    const text = stripTags(html);
     expect(text).toContain(
       "We use your details to answer your request, and to schedule and deliver your session. See our Privacy Policy.",
     );
