@@ -14,9 +14,18 @@ function source(path: string) {
   return readFileSync(resolve(__dirname, "..", path), "utf8");
 }
 
+function stripTags(html: string) {
+  let text = html;
+  let prev: string;
+  do {
+    prev = text;
+    text = text.replace(/<[^>]+>/g, "");
+  } while (text !== prev);
+  return text;
+}
+
 function textOf(node: ReactElement) {
-  return renderToStaticMarkup(node)
-    .replace(/<[^>]+>/g, "")
+  return stripTags(renderToStaticMarkup(node))
     .replaceAll("&#x27;", "'")
     .replaceAll("&apos;", "'")
     .replaceAll("&amp;", "&");
@@ -62,7 +71,7 @@ describe("landing copy", () => {
     const payAt = html.indexOf('id="pay"');
     expect(priceAt).toBeGreaterThan(-1);
     expect(payAt).toBeGreaterThan(priceAt);
-    const text = html.replace(/<[^>]+>/g, "");
+    const text = stripTags(html);
     expect(text).toContain("$249, charged when you book");
     expect(text).toContain("$249 · one session · 60 minutes");
     expect(text.match(/\$249/g)).toEqual(["$249", "$249"]);
