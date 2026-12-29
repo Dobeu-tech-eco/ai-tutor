@@ -7,6 +7,7 @@ const screens = [
   { name: "iPhone SE", width: 375, height: 553 },
   { name: "iPhone 13 mini", width: 375, height: 629 },
   { name: "360 × 640 Android", width: 360, height: 560 },
+  { name: "a 350px wide phone", width: 350, height: 560 },
   { name: "iPhone 15", width: 393, height: 659 },
 ];
 
