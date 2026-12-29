@@ -41,21 +41,6 @@ body:has(.lp) {
   outline-offset: 3px;
   border-radius: 4px;
 }
-.lp .skip {
-  position: fixed;
-  left: var(--gutter);
-  top: -200vh;
-  max-width: calc(100% - 2 * var(--gutter));
-  padding: 10px var(--type-caption);
-  background: var(--ink);
-  color: var(--canvas);
-  border-radius: 8px;
-  z-index: 20;
-  min-height: var(--target);
-  text-decoration: none;
-}
-.lp .skip:focus,
-.lp .skip:focus-visible { top: 12px; }
 .lp .wrap {
   max-width: var(--page);
   margin: 0 auto;

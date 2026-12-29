@@ -113,9 +113,10 @@ Weights: h1 720, h2 700, h3 and follow-up headings 650, buttons 600 (landing) or
 | --- | --- |
 | `height < 400px` | Header stops sticking |
 | `max-width: 389.98px` | Hero heading is 2rem, the intro is body size, gaps are 16px, and the cookie banner stays on one row, so "Book a session" clears it on a first visit |
+| `max-width: 411.98px` | Hero heading is 2.25rem, so it stays on four lines at 390px |
 | `max-width: 480px` | `.cta.block-sm` is full width |
 | `max-width: 639px` | Cookie banner wraps, two buttons share a row |
-| `max-width: 959px` | One column; hero heading uses almost the full width |
+| `max-width: 959px` | One column |
 | `min-width: 960px` | Two columns, sticky hero and section headings, larger body text |
 
 The header also unsticks when it is taller than 20% of the window (`lib/header-stick.ts`).
@@ -132,6 +133,7 @@ Kept, not to be used in new work without a reason: `--brand-*` primitives other 
 | Logo (`Mark.tsx`) | Three overlapping discs | `aria-hidden`; always beside the name | Do not recolour or use a disc alone |
 | Primary call to action (`BookCta.tsx`, `.lp .cta`) | Pill, 52px. Rest, hover (deeper fill, arrow moves 3px), active (1px down), busy | A link to `#book` that moves focus to the section. Arrow is hidden | One accent action per screen |
 | Buttons (`.ds-btn-primary`, `.ds-btn-ghost`) | 44px minimum, 12px radius. Used on follow-up pages and cookie controls | Focus is a 2px outline in `--action` | Primary for one main action, ghost for the rest. The cookie "Accept all" is filled with `--ink`, not the accent |
+| Page start (`PageStart.tsx`) | Skip link, then the cookie notice | First on every page, so both come before the header for keyboard and screen readers | Render it before anything else |
 | Hero (`Hero.tsx`) | Heading, lede, call to action, three-line terms list (first line bold) | One `h1`; the terms are a list | Keep price and cancellation on the first screen |
 | Example workflow (`HeroFlow.tsx`) | Four steps on a curve; the logo splits and travels as you scroll; current step in full ink | `figure` with caption, ordered list; art hidden. All text is readable with no script | Label it as an example. Do not make it look like a product screen |
 | Session steps (`HowItWorks.tsx`) | Before, during, after, then the goal line | Ordered list under an `h2` | Three steps |
@@ -177,8 +179,8 @@ Order: name, email (with hint), goal, terms checkbox (44px), price line with ter
 | State | Behaviour |
 | --- | --- |
 | Before the choice is read | Banner is in the markup but not shown |
-| No choice yet | Fixed bottom bar: notice, Privacy, Manage, Decline, Accept all. Page padding tracks its height so nothing stays covered |
-| Dialog | Native modal `dialog`: Close, three categories (necessary is locked), Save preferences, Accept all, Decline all. Escape closes; focus returns to the opener, or to `main` if the banner has gone |
+| No choice yet | Fixed bottom bar, a region named "Cookie notice": notice, Privacy, Manage, Decline, Accept all. Page padding tracks its height so nothing stays covered |
+| Dialog | Native modal `dialog`: Close, three categories (necessary is locked), Save preferences, Accept all, Decline all. Escape closes; focus returns to the opener, or to `main` after a choice made from the banner |
 | Global Privacy Control | Notice shown, analytics switch off and disabled |
 | Do Not Track | No banner and no dialog |
 

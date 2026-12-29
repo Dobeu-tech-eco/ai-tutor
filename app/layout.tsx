@@ -7,7 +7,6 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/structured-data";
 import { isTutorV2Enabled } from "@/lib/tutor-flags";
 import { Analytics } from "@/components/Analytics";
-import { CookieBanner } from "@/components/CookieBanner";
 
 const inter = localFont({
   src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 900", style: "normal" }],
@@ -67,7 +66,6 @@ export default function RootLayout({
       >
         {children}
         <Analytics />
-        <CookieBanner />
       </body>
     </html>
   );

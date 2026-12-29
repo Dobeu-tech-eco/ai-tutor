@@ -1,3 +1,4 @@
+import PageStart from "@/components/PageStart";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
@@ -14,19 +15,21 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <div className="lp">
-      <a className="skip" href="#main">Skip to main content</a>
-      <Navbar showRoute />
-      <main id="main" tabIndex={-1}>
-        <Hero />
-        <HowItWorks />
-        <WhoItsFor />
-        <SessionFacts />
-        <BookingForm />
-      </main>
-      <Footer />
-      <LandingMotion />
-      <StructuredData />
-    </div>
+    <>
+      <PageStart />
+      <div className="lp">
+        <Navbar showRoute />
+        <main id="main" tabIndex={-1}>
+          <Hero />
+          <HowItWorks />
+          <WhoItsFor />
+          <SessionFacts />
+          <BookingForm />
+        </main>
+        <Footer />
+        <LandingMotion />
+        <StructuredData />
+      </div>
+    </>
   );
 }
