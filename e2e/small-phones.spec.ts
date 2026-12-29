@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 
 import { base } from "./local";
 
+test.use({ serviceWorkers: "block" });
+
+// Same-origin pages only: no booking endpoint, no live checkout.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === base.origin && !url.pathname.startsWith("/api/")) return route.continue();
+    return route.abort();
+  });
+});
+
 /** Page area left on a first visit while the phone browser shows its own bars. */
 const screens = [
   { name: "iPhone SE", width: 375, height: 553 },
