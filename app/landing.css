@@ -237,12 +237,9 @@ body:has(.lp) {
 }
 .lp .hero-copy { display: grid; gap: 24px; align-content: center; }
 .lp .hero-rest { display: grid; gap: 24px; align-content: center; }
-@media (max-width: 959px) {
-  .lp .hero-stick h1 {
-    width: calc(100% + 2 * var(--gutter) - 24px);
-    max-width: none;
-    margin-inline: calc(12px - var(--gutter));
-  }
+/* 390 to 411px: 2.375rem would take a fifth line. */
+@media (max-width: 411.98px) {
+  .lp .hero-stick h1 { font-size: 2.25rem; }
 }
 /* Small phones: keep Book a session above the cookie bar on a first visit.
    Width only, so the page does not jump when the browser hides its own bars. */

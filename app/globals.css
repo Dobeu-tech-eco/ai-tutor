@@ -193,6 +193,9 @@ section {
   border-radius: 6px;
 }
 .skip-link:focus { top: 1rem; }
+/* These take focus from a link or a closing dialog and are not controls. A ring
+   would box in most of the screen. Two parts, to outrank `.lp :focus-visible`. */
+:is(main, section)[tabindex="-1"]:focus-visible { outline: none; }
 
 .book-lead-in {
   margin: 0;
