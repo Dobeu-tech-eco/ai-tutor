@@ -22,7 +22,8 @@ The copied file needs no keys. The pages work, and the booking form answers that
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Optional. Keep the booking rate limit in Upstash Redis instead of in memory |
 | `NEXT_PUBLIC_TUTOR_V2` | The motion version of the page. On in production today |
 | `NEXT_PUBLIC_SESSION_PAYMENT_LINK` | The checkout link. Unset means **live checkout** |
-| `STRIPE_*`, `POSTHOG_*`, `NEXT_PUBLIC_POSTHOG_*` | Payment events and analytics |
+| `STRIPE_WEBHOOK_SECRET` | Checks that webhook calls come from Stripe |
+| `NEXT_PUBLIC_POSTHOG_*` | Optional analytics, only for visitors who opt in |
 
 ## Routes
 
@@ -33,7 +34,7 @@ The copied file needs no keys. The pages work, and the booking form answers that
 | `/book` | Redirects to `/#book` |
 | `/privacy`, `/terms` | Redirect to the policies on dobeu.net |
 | `POST /api/booking` | Checks a tutorial request and emails it |
-| `POST /api/stripe/webhook` | Verifies a paid checkout and sends one analytics event |
+| `POST /api/stripe/webhook` | Checks Stripe's signature and answers. Sends nothing on |
 
 ## Test safely
 
@@ -51,7 +52,7 @@ The unit tests need no keys or network. The browser tests run against the produc
 
 For the browser tests, either run `npx playwright install chromium` once or point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium you already have. To test a server you started elsewhere on this machine, set `PLAYWRIGHT_BASE_URL`. `PLAYWRIGHT_BROWSER=firefox` or `webkit` picks another installed browser. Only Chromium is cut off from outside hosts, so run the others with the network off.
 
-To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, and set the five sandbox settings in [`.env.example`](.env.example). Outside production, a test link sends booking mail to `BOOKING_SANDBOX_TO_EMAIL` only, which must be an approved test inbox and differ from `BOOKING_TO_EMAIL`. The form and the webhook answer 503 if their settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
+To try a payment, set `NEXT_PUBLIC_SESSION_PAYMENT_LINK` to a Stripe **test** link before building, and set the sandbox settings in [`.env.example`](.env.example). Outside production, a test link sends booking mail to `BOOKING_SANDBOX_TO_EMAIL` only, which must be an approved test inbox and differ from `BOOKING_TO_EMAIL`. The form and the webhook answer 503 if their settings are incomplete. A booking email or a return page does not prove payment. Follow [sandbox verification](docs/sandbox-verification.md).
 
 ## Deploy
 
