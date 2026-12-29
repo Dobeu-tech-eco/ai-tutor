@@ -351,8 +351,9 @@ a[aria-disabled="true"] { opacity: 0.55; }
   .cookie-banner .cookie-text-btn::after {
     content: "";
     position: absolute;
-    /* Larger touch area that stays off Privacy and the buttons below. */
-    inset: -12px -6px -6px;
+    /* Larger touch area that stays off Privacy and the buttons below, and
+       inside the bar's 4px padding so the bar does not scroll. */
+    inset: -12px -6px -4px;
   }
   .cookie-banner .cookie-actions {
     display: flex;
@@ -369,6 +370,13 @@ a[aria-disabled="true"] { opacity: 0.55; }
     white-space: nowrap;
     padding-inline: 0.75rem;
   }
+}
+/* Small phones: smaller bases keep the copy and both buttons on one row. */
+@media (max-width: 389.98px) {
+  .cookie-banner p { flex-basis: 8.25rem; }
+  .cookie-banner .cookie-actions { flex-basis: 11.25rem; }
+  .cookie-banner .cookie-actions .ds-btn-ghost,
+  .cookie-banner .cookie-actions .ds-btn-primary { padding-inline: 0.5rem; }
 }
 
 /* ─── Tutor V2 motion — only when data-tutor-v2=on (flag default off) ─── */

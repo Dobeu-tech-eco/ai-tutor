@@ -244,6 +244,14 @@ body:has(.lp) {
     margin-inline: calc(12px - var(--gutter));
   }
 }
+/* Small phones: keep Book a session above the cookie bar on a first visit.
+   Width only, so the page does not jump when the browser hides its own bars. */
+@media (max-width: 389.98px) {
+  .lp .hero-copy,
+  .lp .hero-rest { gap: 16px; }
+  .lp .hero-stick h1 { font-size: 2rem; }
+  .lp .hero-rest .lede { font-size: var(--type-body); line-height: 1.5; }
+}
 .lp .hero-note { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--type-small); color: var(--ink-72); max-width: 30rem; }
 .lp .hero-note li:first-child { color: var(--ink); font-weight: 600; }
 @media (min-width: 960px) {

@@ -112,6 +112,7 @@ Weights: h1 720, h2 700, h3 and follow-up headings 650, buttons 600 (landing) or
 | Query | What changes |
 | --- | --- |
 | `height < 400px` | Header stops sticking |
+| `max-width: 389.98px` | Hero heading is 2rem, the intro is body size, gaps are 16px, and the cookie banner stays on one row, so "Book a session" clears it on a first visit |
 | `max-width: 480px` | `.cta.block-sm` is full width |
 | `max-width: 639px` | Cookie banner wraps, two buttons share a row |
 | `max-width: 959px` | One column; hero heading uses almost the full width |

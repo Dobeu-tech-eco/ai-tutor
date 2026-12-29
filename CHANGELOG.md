@@ -4,6 +4,8 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 
 ## Unreleased
 
+- Small phones: the cookie bar no longer covers "Book a session" on a first visit,
+  and no longer shows a scrollbar on Android.
 - Contact: the site shows jeremyw@dobeu.net, the address in the published Session
   Terms and Privacy Policy.
 - Booking: a request that hangs, or a return from checkout, no longer leaves the
