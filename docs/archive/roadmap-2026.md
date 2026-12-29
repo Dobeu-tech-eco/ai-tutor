@@ -40,6 +40,8 @@ The [launch scorecard](../../.harness/gtm/20261218-2359/readiness.md) holds the 
 - [x] Returning visitors and short windows before hydration in all three browser engines.
 - [x] Paid $249 hosted Stripe test checkout, receipt return and isolated local retry.
 - [x] Live Stripe endpoint subscribed to `checkout.session.async_payment_succeeded` on 2026-12-29; Stripe lists both events.
+- [x] Full sandbox run on `3d614ca` on 2026-12-28: one notice, a paid test checkout with the same reference, and the event accepted on delivery and on a resend. The check for one stored analytics event was dropped when the payment event was removed.
+- [x] Legal approval of the contact address change (#59), relayed on 2026-12-29. The site and both policies show jeremyw@dobeu.net.
 
 ## Branch review and engineering backlog
 

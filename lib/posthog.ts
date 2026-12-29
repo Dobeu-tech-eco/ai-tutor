@@ -11,9 +11,6 @@ export const POSTHOG_EVENTS = {
   view_final_cta: "view_final_cta",
 } as const;
 
-/** Server-only. Fired from the Stripe webhook, not from the page. */
-export const BOOKING_CONFIRMED_EVENT = "booking_confirmed";
-
 export type PostHogEventName = (typeof POSTHOG_EVENTS)[keyof typeof POSTHOG_EVENTS];
 
 export type PostHogClientConfig = {

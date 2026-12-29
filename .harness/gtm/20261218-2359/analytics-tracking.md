@@ -1,5 +1,7 @@
 # Measuring first tutorials
 
+> Changed on December 29, 2026: the server no longer sends `booking_confirmed`. Count paid sessions in Stripe. The text below records the earlier setup; the browser signals still apply.
+
 Use confirmed paid checkouts for the primary outcome. Reconcile the Stripe records with the server's booking_confirmed events after launch. The webhook checks the configured tutor Payment Link and paid status. A signed fixture verifies that a failed capture returns a retryable response and the retry sends the same event ID and amount. External analytics delivery remains unverified. The current event does not establish first-time customer status. Determine repeat bookings in the authorized transaction system.
 
 | Signal | Interpretation |

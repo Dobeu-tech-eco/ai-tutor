@@ -14,8 +14,10 @@ All notable changes to the Dobeu AI Coaching site are documented here.
   payment is not confirmed.
 - Booking: a retry of the same request keeps its reference and sends one notice.
 - Booking: a visitor who sends too many requests is told how long to wait.
-- Payments that succeed after checkout count as bookings. The Stripe endpoint must
-  subscribe to `checkout.session.async_payment_succeeded`.
+- Payments are recorded in Stripe only. The site no longer sends a payment event to
+  PostHog, which receives only what visitors opt in to. The settings
+  `STRIPE_SANDBOX_PAYMENT_LINK_ID`, `POSTHOG_SANDBOX_KEY` and `POSTHOG_SANDBOX_HOST`
+  are no longer read.
 - Previews answer 503 until they have a test payment link and
   `BOOKING_SANDBOX_TO_EMAIL`.
 - Page: online, refund, recording and results terms appear before booking, and the
