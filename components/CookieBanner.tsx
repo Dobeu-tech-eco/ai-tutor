@@ -14,6 +14,7 @@ export function CookieBanner() {
   const { ready, consent, acceptAll, declineAll, savePreferences, isDNT, isGPC } = useCookieConsent();
   const dialog = useRef<HTMLDialogElement>(null);
   const banner = useRef<HTMLDivElement>(null);
+  const openedFromBanner = useRef(false);
   const [draft, setDraft] = useState<Omit<ConsentState, "decided">>({
     analytics: false,
     marketing: false,
@@ -23,6 +24,7 @@ export function CookieBanner() {
   // so an earlier close cannot undo an immediate keyboard reopen.
   useEffect(() => {
     window.openCookiePreferences = () => {
+      openedFromBanner.current = false;
       setDraft({ analytics: consent.analytics, marketing: consent.marketing });
       dialog.current?.showModal();
     };
@@ -52,13 +54,12 @@ export function CookieBanner() {
 
   if (isDNT) return null;
 
-  function commitChoice(save: () => void) {
+  function commitChoice(save: () => void, fromBanner: boolean) {
     save();
     dialog.current?.close();
-    // Closing restores the opener. Only the banner opener is about to disappear.
-    if (banner.current?.contains(document.activeElement)) {
-      document.getElementById("main")?.focus({ preventScroll: true });
-    }
+    // Closing restores the opener, but the banner and its buttons are about to
+    // disappear. Safari never focuses a tapped button, so do not check for focus.
+    if (fromBanner) document.getElementById("main")?.focus({ preventScroll: true });
   }
 
   return (
@@ -100,13 +101,13 @@ export function CookieBanner() {
             onChange={(value) => setDraft((current) => ({ ...current, marketing: value }))}
           />
           <div className="cookie-actions">
-            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(() => savePreferences(draft))}>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(() => savePreferences(draft), openedFromBanner.current)}>
               Save preferences
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(acceptAll)}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(acceptAll, openedFromBanner.current)}>
               Accept all
             </button>
-            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll, openedFromBanner.current)}>
               Decline all
             </button>
           </div>
@@ -115,13 +116,13 @@ export function CookieBanner() {
       {!consent.decided && (
         <div
           ref={banner}
-          role="dialog"
-          aria-labelledby="cookie-banner-title"
+          role="region"
+          aria-label="Cookie notice"
           data-testid="cookie-banner"
           data-pending={ready ? undefined : ""}
           className="cookie-banner"
         >
-          <p id="cookie-banner-title">
+          <p>
             Optional cookies on tutor.dobeu.net stay off until you choose.{" "}
             <a href={PRIVACY_URL}>Privacy</a>
             {" · "}
@@ -129,6 +130,7 @@ export function CookieBanner() {
               type="button"
               className="cookie-text-btn"
               onClick={() => {
+                openedFromBanner.current = true;
                 setDraft({ analytics: false, marketing: false });
                 dialog.current?.showModal();
               }}
@@ -138,10 +140,10 @@ export function CookieBanner() {
             {isGPC && ` ${PRIVACY_SIGNAL_NOTICE}`}
           </p>
           <div className="cookie-actions">
-            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll)}>
+            <button type="button" className="ds-btn-ghost" onClick={() => commitChoice(declineAll, true)}>
               Decline
             </button>
-            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(acceptAll)}>
+            <button type="button" className="ds-btn-primary" onClick={() => commitChoice(acceptAll, true)}>
               Accept all
             </button>
           </div>

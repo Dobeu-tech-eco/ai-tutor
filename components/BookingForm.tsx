@@ -237,7 +237,7 @@ export default function BookingForm() {
                 type="text"
                 autoComplete="name"
                 required
-                aria-invalid={errors.name ? true : undefined}
+                aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "name-err" : undefined}
                 onInput={() => clearIfValid("name")}
               />
@@ -257,7 +257,7 @@ export default function BookingForm() {
                 autoComplete="email"
                 inputMode="email"
                 required
-                aria-invalid={errors.email ? true : undefined}
+                aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "email-hint email-err" : "email-hint"}
                 onInput={() => clearIfValid("email")}
               />
@@ -277,7 +277,7 @@ export default function BookingForm() {
                 maxLength={2000}
                 ref={goalRef}
                 required
-                aria-invalid={errors.goal ? true : undefined}
+                aria-invalid={Boolean(errors.goal)}
                 aria-describedby={errors.goal ? "goal-err" : undefined}
                 onInput={() => clearIfValid("goal")}
               />
@@ -299,7 +299,7 @@ export default function BookingForm() {
                 ref={agreeRef}
                 type="checkbox"
                 required
-                aria-invalid={errors.agree ? true : undefined}
+                aria-invalid={Boolean(errors.agree)}
                 aria-describedby={errors.agree ? "agree-err" : undefined}
                 onChange={() => clearIfValid("agree")}
               />

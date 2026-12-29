@@ -41,21 +41,6 @@ body:has(.lp) {
   outline-offset: 3px;
   border-radius: 4px;
 }
-.lp .skip {
-  position: fixed;
-  left: var(--gutter);
-  top: -200vh;
-  max-width: calc(100% - 2 * var(--gutter));
-  padding: 10px var(--type-caption);
-  background: var(--ink);
-  color: var(--canvas);
-  border-radius: 8px;
-  z-index: 20;
-  min-height: var(--target);
-  text-decoration: none;
-}
-.lp .skip:focus,
-.lp .skip:focus-visible { top: 12px; }
 .lp .wrap {
   max-width: var(--page);
   margin: 0 auto;
@@ -237,12 +222,9 @@ body:has(.lp) {
 }
 .lp .hero-copy { display: grid; gap: 24px; align-content: center; }
 .lp .hero-rest { display: grid; gap: 24px; align-content: center; }
-@media (max-width: 959px) {
-  .lp .hero-stick h1 {
-    width: calc(100% + 2 * var(--gutter) - 24px);
-    max-width: none;
-    margin-inline: calc(12px - var(--gutter));
-  }
+/* 390 to 411px: 2.375rem would take a fifth line. */
+@media (max-width: 411.98px) {
+  .lp .hero-stick h1 { font-size: 2.25rem; }
 }
 /* Small phones: keep Book a session above the cookie bar on a first visit.
    Width only, so the page does not jump when the browser hides its own bars. */
