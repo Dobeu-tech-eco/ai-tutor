@@ -1,7 +1,8 @@
 /**
  * Session fee display. SHOW_SESSION_PRICE is on because the public Payment
- * Link exists. The fee appears in the hero, the #book intro, and the success
- * state only — never in the title, Open Graph image, or sitemap.
+ * Link exists. The fee appears in the hero, the #book intro, the receipt,
+ * llms.txt and structured data. Never in the title, Open Graph image, or
+ * sitemap. The "hidden" and "success" texts below are not shown anywhere.
  */
 export const SHOW_SESSION_PRICE = true;
 export const SESSION_PRICE_USD = 249;
@@ -28,8 +29,8 @@ const COPY = {
       "We'll reach out within 2 business days to set your session time. If we can't find a time within 30 days, you'll get a full refund.",
   },
   shown: {
-    hero: "One session is $249, charged when you book. We'll reach out within 2 business days to set your session time.",
-    book: "Tell us a little about your work. One session is $249, charged when you book. We'll reach out within 2 business days to set your session time.",
+    hero: "One session is $249, charged when you book. We'll reach out within 2 business days of payment to set your session time.",
+    book: "Tell us a little about your work. One session is $249, charged when you book. We'll reach out within 2 business days of payment to set your session time.",
     success:
       "We'll reach out within 2 business days to set your session time. If we can't find a time within 30 days, you'll get a full refund. The session is $249, charged when you book.",
   },

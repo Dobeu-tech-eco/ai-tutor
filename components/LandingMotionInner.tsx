@@ -103,7 +103,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
   const circles = Array.from(discs.querySelectorAll("circle"));
   const labels = Array.from(flow.querySelectorAll(".flow-labels li"));
   const playhead = { progress: 0 };
-  let markSize = discs.clientWidth;
+  let markSize = Number.parseFloat(getComputedStyle(discs).width);
   let routeHeight = flow.clientHeight;
   let station = -1;
 
@@ -124,6 +124,8 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
     const markY = progress < 0.5 ? 0 : routeHeight * 0.75;
     mark.style.transform = `translate(calc(-50% + ${markX}px), calc(-50% + ${markY}px))`;
 
+    // Lengths on an SVG shape are viewBox units, even when written in px.
+    const unit = discs.viewBox.baseVal.width / markSize;
     const offsets = [-0.10, 0, 0.10];
     circles.forEach((circle, index) => {
       const distance = clamp(progress + offsets[index] * separation) * paths.length;
@@ -131,7 +133,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
       const point = paths[segment].getPointAtLength(lengths[segment] * (distance - segment));
       const x = point.x / 100 * markSize - markSize / 2 + (index - 1) * markSize * 0.13 * separation;
       const y = point.y / 320 * routeHeight - markSize / 2;
-      circle.style.transform = `translate(${x}px, ${y}px)`;
+      circle.style.transform = `translate(${x * unit}px, ${y * unit}px)`;
     });
   };
 
@@ -145,7 +147,7 @@ function setupWorkflow(desktop: boolean, finePointer: boolean) {
         : { trigger: flow, start: "top 82%", end: "bottom 70%" }),
       scrub,
       onRefresh: () => {
-        markSize = discs.clientWidth;
+        markSize = Number.parseFloat(getComputedStyle(discs).width);
         routeHeight = flow.clientHeight;
         draw();
       },

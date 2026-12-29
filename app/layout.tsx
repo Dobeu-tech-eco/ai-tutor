@@ -4,30 +4,28 @@ import "./globals.css";
 import "./tokens.css";
 import "./landing.css";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/structured-data";
 import { isTutorV2Enabled } from "@/lib/tutor-flags";
 import { Analytics } from "@/components/Analytics";
 import { CookieBanner } from "@/components/CookieBanner";
 
 const inter = localFont({
-  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 900", style: "normal" }],
   display: "swap",
   variable: "--font-inter",
   preload: true,
   adjustFontFallback: "Arial",
 });
 
-const siteUrl = "https://tutor.dobeu.net";
-const title = "Learn with Dobeu: a 1-on-1 session to set up a task you repeat";
-const description =
-  "For business owners: bring a task you repeat, like drafting customer replies, and set it up with AI on the tools you already have in one live, 60-minute session.";
+const title = "Learn with Dobeu: 1-on-1 help using AI for business owners";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: title,
     template: "%s · Learn with Dobeu",
   },
-  description,
+  description: SITE_DESCRIPTION,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -39,16 +37,16 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   openGraph: {
     title,
-    description,
-    url: siteUrl,
-    siteName: "Learn with Dobeu",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Learn with Dobeu, one session" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
-    description,
+    description: SITE_DESCRIPTION,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Learn with Dobeu, one session" }],
   },
 };

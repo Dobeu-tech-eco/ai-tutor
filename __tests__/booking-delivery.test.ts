@@ -21,6 +21,7 @@ vi.mock("@/lib/ratelimit", () => ({
 const capture = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }));
 const learner = { name: "Example Learner", email: "learner@example.invalid", goal: "Weekly reports" };
 const inbox = "owner@example.invalid";
+const testInbox = "tester@example.invalid";
 
 function submitBooking() {
   return book(new Request("http://localhost/api/booking", {
@@ -105,6 +106,7 @@ describe.each([
     vi.useFakeTimers();
     vi.setSystemTime(created * 1000);
     vi.stubEnv("NEXT_PUBLIC_SESSION_PAYMENT_LINK", live ? "" : "https://buy.stripe.com/test_fixture");
+    vi.stubEnv("BOOKING_SANDBOX_TO_EMAIL", live ? "" : testInbox);
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", live ? key : "");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", live ? host : "");
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", live ? secret : "");
@@ -117,7 +119,7 @@ describe.each([
   it("sends one notice before payment and preserves the paid event across a retry", async () => {
     expect((await submitBooking()).status).toBe(200);
     expect(send).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ to: inbox, replyTo: learner.email }),
+      expect.objectContaining({ to: live ? inbox : testInbox, replyTo: learner.email }),
     );
     expect(capture).not.toHaveBeenCalled();
 

@@ -23,6 +23,15 @@ export function stripeEventUuid(eventId: string): string {
 
 const TOLERANCE_SEC = 300;
 
+/**
+ * Bank debits and similar methods complete checkout unpaid and report success
+ * later. The first event is then skipped as unpaid, so a sale counts once.
+ */
+const PAID_EVENT_TYPES = new Set([
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+]);
+
 export type BookingConfirmed = {
   eventId: string;
   sessionId: string;
@@ -87,7 +96,7 @@ export function bookingConfirmedFromEvent(
   const record = event as Record<string, unknown>;
   const live = sandboxLinkId === undefined;
   if (record.livemode !== live) return null;
-  if (record.type !== "checkout.session.completed") return null;
+  if (typeof record.type !== "string" || !PAID_EVENT_TYPES.has(record.type)) return null;
   if (typeof record.id !== "string" || !record.id) return null;
   if (typeof record.created !== "number") return null;
   const data = record.data;

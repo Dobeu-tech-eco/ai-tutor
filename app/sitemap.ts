@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/structured-data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: "https://tutor.dobeu.net", lastModified: new Date("2026-12-01"), priority: 1 },
+    { url: SITE_URL, lastModified: new Date("2026-12-28"), priority: 1 },
   ];
 }

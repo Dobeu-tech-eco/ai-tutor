@@ -5,9 +5,15 @@ on:
   pull_request:
     branches: [main, cto/tutor-ds-phase2]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Test the version buyers see. Production sets this too.
+      NEXT_PUBLIC_TUTOR_V2: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

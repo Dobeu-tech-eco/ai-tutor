@@ -6,6 +6,7 @@ import SessionFacts from "@/components/SessionFacts";
 import BookingForm from "@/components/BookingForm";
 import Footer from "@/components/Footer";
 import { LandingMotion } from "@/components/LandingMotion";
+import { StructuredData } from "@/components/StructuredData";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -25,6 +26,7 @@ export default function HomePage() {
       </main>
       <Footer />
       <LandingMotion />
+      <StructuredData />
     </div>
   );
 }

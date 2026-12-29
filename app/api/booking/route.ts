@@ -1,6 +1,8 @@
 // Booking endpoint — validates the request and emails a notification via Resend.
+import { createHash, randomUUID } from "node:crypto";
 import { Resend } from "resend";
 import { bookingRequestSchema } from "@/lib/validation";
+import { isPreviewDeployment, isTestModePaymentLink } from "@/lib/payment-link";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
@@ -22,6 +24,39 @@ function escapeHtml(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function digest(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+/**
+ * Appears in the owner's notice and on the Stripe checkout. Shows no visitor details.
+ * The same seed gives the same reference.
+ */
+function toReference(seed: string): string {
+  return `LWD-${seed.slice(0, 8).toUpperCase()}`;
+}
+
+/** Bare addresses, so "Name <a@b.com>" and "a@b.com" count as the same inbox. */
+function addresses(value: string | undefined): string[] {
+  return value?.toLowerCase().match(/[^\s<>,;"]+@[^\s<>,;"]+/g) ?? [];
+}
+
+/**
+ * Where the notice goes. A preview, or any run outside production with a test
+ * payment link, uses its own inbox. A preview also needs the test link. If either
+ * is missing there is no recipient, so the form stops before checkout.
+ */
+function noticeRecipient(req: Request): string | undefined {
+  const to = process.env.BOOKING_TO_EMAIL;
+  if (process.env.VERCEL_ENV?.trim() === "production") return to;
+  if (!isTestModePaymentLink(process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK?.trim() ?? "")) {
+    return isPreviewDeployment(process.env.VERCEL_ENV, req.headers.get("host")) ? undefined : to;
+  }
+  const sandbox = process.env.BOOKING_SANDBOX_TO_EMAIL?.trim();
+  const owner = addresses(to);
+  return addresses(sandbox).some((address) => owner.includes(address)) ? undefined : sandbox;
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -56,23 +91,27 @@ export async function POST(req: Request): Promise<Response> {
     });
   }
 
-  // Honeypot tripped — pretend success so bots don't learn anything.
-  if (parsed.data.company) {
-    return json(200, { ok: true });
-  }
-
-  const { name, email, goal } = parsed.data;
-
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.BOOKING_FROM_EMAIL;
-  const to = process.env.BOOKING_TO_EMAIL;
+  const to = noticeRecipient(req);
   if (!apiKey || !from || !to) {
     return json(503, { error: "Booking is not configured yet" });
   }
 
+  // The hidden field was filled, so no notice goes out. The status says success, but
+  // nothing confirms a booking: the form shows its email address instead of checkout,
+  // so a real person never pays for a request nobody received.
+  if (parsed.data.company) {
+    return json(200, {});
+  }
+
+  const { name, email, goal, attemptId } = parsed.data;
+  // A retry of the same request keeps its reference. A changed request does not.
+  const reference = toReference(attemptId ? digest([attemptId, name, email, goal]) : randomUUID());
+
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const message = {
       from,
       to,
       replyTo: email,
@@ -82,14 +121,23 @@ export async function POST(req: Request): Promise<Response> {
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Goal:</strong></p>
-        <p>${escapeHtml(goal)}</p>`,
-    });
+        <p>${escapeHtml(goal)}</p>
+        <p><strong>Reference:</strong> ${reference}</p>
+        <p><strong>Payment:</strong> not confirmed by this email. Check Stripe for a paid checkout with this reference before you schedule.</p>`,
+    };
+    // Resend answers a repeated key with the first result and sends nothing new (24 hours).
+    // The key covers the whole message, so different content or recipients never share one.
+    // While the first send is still running it answers with an error: nothing is confirmed.
+    const { error } = await resend.emails.send(
+      message,
+      ...(attemptId ? [{ idempotencyKey: `booking/${digest([attemptId, message])}` }] : []),
+    );
 
     if (error) {
       console.error("resend error:", error);
       return json(502, { error: "Could not send your request. Please retry." });
     }
-    return json(200, { ok: true });
+    return json(200, { ok: true, reference });
   } catch (err) {
     console.error("booking error:", err);
     return json(500, { error: "Unexpected error. Please retry." });

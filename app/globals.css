@@ -116,8 +116,7 @@ section {
 /* ─── Component utilities ─── */
 @layer components {
   .ds-btn {
-    @apply inline-flex items-center justify-center gap-2 font-bold
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 font-bold disabled:opacity-60;
     border-radius: var(--radius-md);
     padding: 12px 20px;
     min-height: 44px;
@@ -204,8 +203,13 @@ section {
    followup padding cannot keep legal links clear of the fixed banner. */
 body:not(:has(.lp)) {
   padding-bottom: var(--cookie-banner-space, 88px);
+  /* Short pages: keep the footer at the bottom of the screen. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
-.followup { max-width: 40rem; margin: 0 auto; padding: var(--space-72, 72px) var(--space-24, 20px) var(--space-48, 48px); display: flex; flex-direction: column; gap: var(--space-16, 16px); }
+body:not(:has(.lp)) footer { margin-top: auto; }
+.followup { width: 100%; max-width: 40rem; margin: 0 auto; padding: var(--space-72, 72px) var(--space-24, 20px) var(--space-48, 48px); display: flex; flex-direction: column; gap: var(--space-16, 16px); }
 .followup h1, .followup h2 { margin: 0; color: var(--ink, var(--fg-heading)); font: 650 var(--type-h2, 1.75rem)/1.12 var(--font-sans, Arial, sans-serif); }
 .followup-copy { margin: 0; color: var(--ink, var(--fg-body)); font: 400 var(--type-body, 1.0625rem)/1.55 var(--font-sans, Arial, sans-serif); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -250,6 +254,8 @@ footer p a {
   border-top: 1px solid var(--border-default);
   font: 400 0.75rem/1.25 var(--font-sans, Arial, sans-serif);
 }
+/* The banner scrolls, so a wider ring offset would be clipped. */
+.cookie-banner :focus-visible { outline-offset: 2px; }
 .cookie-panel::backdrop { background: rgb(10 8 22 / 56%); }
 html:has(.cookie-panel[open]) { overflow: hidden; }
 .cookie-panel[open] {
@@ -335,7 +341,7 @@ a[aria-disabled="true"] { opacity: 0.55; }
     line-height: 1.25;
     overflow-wrap: break-word;
   }
-  /* Keep a 44px hit target on Manage without stretching the copy block. */
+  /* Enlarge the hit area of Manage without stretching the copy block. */
   .cookie-banner .cookie-text-btn {
     min-height: 0;
     padding: 0;
@@ -345,7 +351,8 @@ a[aria-disabled="true"] { opacity: 0.55; }
   .cookie-banner .cookie-text-btn::after {
     content: "";
     position: absolute;
-    inset: -12px;
+    /* Larger touch area that stays off Privacy and the buttons below. */
+    inset: -12px -6px -6px;
   }
   .cookie-banner .cookie-actions {
     display: flex;

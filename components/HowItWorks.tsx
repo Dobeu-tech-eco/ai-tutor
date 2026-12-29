@@ -2,7 +2,7 @@ const STEPS = [
   {
     when: "Before",
     title: "Tell us what you want AI to do",
-    body: "Describe your business and the work that eats your time. We come prepared with a plan for your tools and goals.",
+    body: "Describe your business, the work that eats your time and the tools you use. The session is for setting up AI workflows on your own tools.",
   },
   {
     when: "For 60 minutes",

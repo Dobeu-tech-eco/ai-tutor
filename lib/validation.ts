@@ -12,6 +12,9 @@ export const bookingRequestSchema = z.object({
   // Honeypot field — real users leave it empty; the ROUTE (not the schema)
   // silently accepts-and-drops filled honeypots so bots learn nothing.
   company: z.string().max(200).optional(),
+  // Random id the form keeps while the request is unchanged, so a retry sends one
+  // notice. Optional: cached pages do not send it.
+  attemptId: z.string().uuid().toLowerCase().optional(),
 });
 
 export type BookingRequest = z.infer<typeof bookingRequestSchema>;

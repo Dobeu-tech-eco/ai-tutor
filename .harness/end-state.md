@@ -1,6 +1,6 @@
 # End state for Learn with Dobeu
 
-The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/20261218-2359/readiness.md) records the outstanding release checks.
+The [roadmap](../ROADMAP.md) holds the open work and the [2026 archive](../docs/archive/roadmap-2026.md) the finished work. The [review](gtm/20261218-2359/readiness.md) records the outstanding release checks.
 
 ## Sections
 
@@ -12,7 +12,7 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 | 4 | Signed-in studio and physical device verification | Studio | new-dobeu-net | 3 | normal | in-progress |
 | 5 | Shared Figma project placement | Design | Dobeu team drafts | 3 | mechanical | in-progress |
 | 6 | Legal review, preview and payment verification | Release | Final candidate | 3 | normal | in-progress |
-| 7 | Publish and measure first paid sessions | Release | tutor.dobeu.net | 4, 5, 6 | normal | todo |
+| 7 | Publish and measure first paid sessions | Release | tutor.dobeu.net | 4, 5, 6 | normal | in-progress |
 
 ## Acceptance criteria
 
@@ -30,7 +30,7 @@ The [roadmap](../ROADMAP.md) defines the approved scope. The [review](gtm/202612
 - [x] Update the landing copy, contact address and page metadata (#50), fix token contrast (#49) and add the runner-policy guard (#52).
 - [x] Obtain Legal approval on `fcf7ded`, including the changes in #49 and #50. Jeremy relayed the PASS on December 23, 2026 ([review request](https://github.com/Dobeu-tech-eco/ai-tutor/pull/56)). A later release commit needs a fresh review.
 - [x] Verify hosted sandbox payment and local replay of the paid event.
-- [ ] Verify external webhook delivery and the owner notification together before publishing. See [the verification steps](../docs/sandbox-verification.md). This needs authorization and an approved test inbox.
+- [ ] Verify external webhook delivery and the owner notification together. Production was deployed on December 22, 2026 with this still open. See [the verification steps](../docs/sandbox-verification.md). This needs authorization and an approved test inbox.
 - [x] Keep `tutor.dobeu.net` with the paid tutorial (Jeremy, December 22, 2026).
 - [ ] Update studio plan items 92 and 158, which still move `tutor.dobeu.net` to Software Rundowns.
 - [ ] After release, reconcile first paid sessions with Stripe.
