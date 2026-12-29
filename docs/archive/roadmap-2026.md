@@ -39,6 +39,7 @@ The [launch scorecard](../../.harness/gtm/20261218-2359/readiness.md) holds the 
 - [x] Preferences stay open on close and immediate reopen; unconfirmed edits are discarded.
 - [x] Returning visitors and short windows before hydration in all three browser engines.
 - [x] Paid $249 hosted Stripe test checkout, receipt return and isolated local retry.
+- [x] Live Stripe endpoint subscribed to `checkout.session.async_payment_succeeded` on 2026-12-29; Stripe lists both events.
 
 ## Branch review and engineering backlog
 

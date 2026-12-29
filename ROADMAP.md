@@ -10,8 +10,7 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | [ ] Repeat the preview check on the final release commit, including appearance storage and privacy signals. | Engineering | Results for that commit in the [scorecard](.harness/gtm/20261218-2359/readiness.md) |
 | [ ] Confirm that one paid event is stored once in an analytics test project. The rest of the sandbox run passed on `3d614ca` on 2026-12-28: one notice, a paid test checkout with the same reference, and the event accepted on delivery and on a resend. Needs a separate PostHog project. | Engineering | [Sandbox verification](docs/sandbox-verification.md), step 3 |
 | [ ] Check that a notice titled "New Learn with Dobeu session request from …" reaches the production inbox. A test notice with this subject reached a test inbox on 2026-12-28. | Mailbox owner | The first live request is in the inbox, not in junk |
-| [ ] Subscribe the live Stripe endpoint to `checkout.session.async_payment_succeeded` when this release goes live. | Owner | Stripe lists both events on the endpoint |
-| [ ] Choose one contact address. This site shows support@dobeu.net; the Session Terms and Privacy Policy name another address and a phone number. | Owner, Legal | The site and both documents match |
+| [ ] Approve the contact address change. The site now uses jeremyw@dobeu.net, the address in the published Session Terms and Privacy Policy. | Legal | A recorded PASS; the site and both documents match |
 | [ ] Compare confirmed first sessions after launch and reconcile them with Stripe. Schedule one session per Stripe payment, not per notice: a second identical booking within 24 hours sends no second notice. | Product | Paid sessions in Stripe match `booking_confirmed` events |
 
 ## Studio, design and legal
