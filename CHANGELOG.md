@@ -4,6 +4,8 @@ All notable changes to the Dobeu AI Coaching site are documented here.
 
 ## Unreleased
 
+- Contact: the site shows jeremyw@dobeu.net, the address in the published Session
+  Terms and Privacy Policy.
 - Booking: a request that hangs, or a return from checkout, no longer leaves the
   button stuck. Checkout opens only after the endpoint confirms the notice.
 - Booking: each notice carries a reference that Stripe also receives, and says that
