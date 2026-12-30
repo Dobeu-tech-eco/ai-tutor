@@ -133,6 +133,8 @@ export async function POST(req: Request): Promise<Response> {
         <p>${escapeHtml(goal)}</p>
         <p><strong>Reference:</strong> ${reference}</p>
         <p><strong>Payment:</strong> not confirmed by this email. Check Stripe for a paid checkout with this reference before you schedule.</p>`,
+      // Lets the delivery webhook name this notice when it is not delivered.
+      tags: [{ name: "reference", value: reference }],
     };
     // Resend answers a repeated key with the first result and sends nothing new (24 hours).
     // The key covers the whole message, so different content or recipients never share one.
