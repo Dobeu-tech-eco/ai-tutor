@@ -28,7 +28,7 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | [ ] Keep or remove the button motion behind `NEXT_PUBLIC_TUTOR_V2`. It affects cookie and follow-up page buttons only, and skips its easing on the landing. Production and CI set it. | Owner | The decision is recorded and the flag is gone or explained |
 | [ ] Turn on `NEXT_PUBLIC_TUTOR_LIGHT_MOTION`? It replaces GSAP and cuts page JavaScript from 208 to 165 KiB. | Owner | Browser tests pass on a build with it on; checked in Safari, Firefox and on a phone; then set in production |
 | [ ] Turn on `NEXT_PUBLIC_TUTOR_MOTION_IDEAS`? It adds a session rail, a goal underline and step marks. | Owner | Same checks as above |
-| [ ] Remove `components/overlap/`, its flag and its tests. Nothing on the site uses them. | Owner | Build and tests pass without them |
+| [x] Remove `components/overlap/`, its flag and its tests. Nothing on the site uses them. | Owner | Build and tests pass without them |
 | [ ] Keep a retry paired after a page reload. The form forgets the request on reload, so a retry then sends a second notice. Remembering it means storing an id in the browser. | Owner, Legal | A decision on storage, then one notice after a reload |
 | [ ] Tell the owner when a notice is accepted but not delivered. The booking endpoint only knows that the mail service took it. | Engineering | A bounced test notice raises an alert |
 
