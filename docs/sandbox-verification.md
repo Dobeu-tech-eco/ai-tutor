@@ -17,6 +17,8 @@ npm test -- __tests__/booking-delivery.test.ts __tests__/sandbox-webhook.test.ts
 
 [Booking route](../__tests__/booking-route.test.ts) covers delivery errors and HTML escaping in the notice. [Webhook handling](../__tests__/stripe-webhook.test.ts) covers signatures and responses.
 
+[Delivery alerts](../__tests__/resend-webhook.test.ts) cover the Resend webhook at `/api/resend/webhook`: a signed bounce, delay, failure or complaint event raises one alert mail to the booking inbox naming the notice reference, while delivered events and the alert's own bounce send nothing.
+
 ## Separately authorized hosted verification
 
 The full run, from the form through a paid test checkout, last passed on `3d614ca` on December 28, 2026. Repeat it after a change to booking or checkout.

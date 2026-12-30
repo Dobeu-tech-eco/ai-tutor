@@ -119,6 +119,7 @@ describe("POST /api/booking", () => {
       replyTo: email,
       subject: expect.any(String),
       html: expect.any(String),
+      tags: [{ name: "reference", value: reference }],
     });
 
     // The route never imports Stripe or requests a purchase quantity.
