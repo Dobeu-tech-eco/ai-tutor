@@ -41,7 +41,6 @@ const nextConfig = {
   // payment link too, so the server and the page always agree on it.
   env: {
     NEXT_PUBLIC_SESSION_PAYMENT_LINK: process.env.NEXT_PUBLIC_SESSION_PAYMENT_LINK ?? "",
-    NEXT_PUBLIC_TUTOR_OVERLAP: process.env.NEXT_PUBLIC_TUTOR_OVERLAP ?? "0",
     NEXT_PUBLIC_TUTOR_LIGHT_MOTION: process.env.NEXT_PUBLIC_TUTOR_LIGHT_MOTION ?? "0",
     NEXT_PUBLIC_TUTOR_MOTION_IDEAS: process.env.NEXT_PUBLIC_TUTOR_MOTION_IDEAS ?? "0",
   },

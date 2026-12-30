@@ -147,7 +147,6 @@ Kept, not to be used in new work without a reason: `--brand-*` primitives other 
 | Scroll motion (`LandingMotion.tsx`, `LandingMotionInner.tsx`, `LandingMotionLight.tsx`) | Loads GSAP only when motion is allowed. The light version replaces GSAP when its flag is on | Nothing is announced or hidden | Transform and opacity only |
 | Arrival (`HandoffArrival.tsx`) | Logo discs assemble once when arriving from dobeu.net | Skipped with reduced motion | Never delay text for it |
 | No visible UI (`Analytics.tsx`, `StructuredData.tsx`) | Consent-gated analytics; search metadata | None | |
-| Not on any page (`overlap/OverlapStory.tsx`, `overlap/OverlapPlayback.tsx`, `overlap/OverlapMark.tsx`, `overlap/overlap-motion.ts`, `overlap/overlap.module.css`) | Older story section. Nothing imports `OverlapStory`, so `NEXT_PUBLIC_TUTOR_OVERLAP` shows nothing | None | Do not copy its styles (uppercase kickers, heavier weights) |
 
 ## Page patterns
 
