@@ -21,10 +21,11 @@ export type DeliveryAlert = {
 };
 
 /**
- * Resend signs its webhooks Svix-style: v1=base64(HMAC-SHA256) over
- * `${svix-id}.${svix-timestamp}.${rawBody}`. The whsec_ prefix is not part of
- * the key. The signature header may carry several space-separated v1 values.
- * This function does not read or log the secret.
+ * Resend signs its webhooks Svix-style: each svix-signature entry is
+ * `v1,` + base64(HMAC-SHA256) over `${svix-id}.${svix-timestamp}.${rawBody}`,
+ * keyed by the base64-decoded part after the whsec_ prefix. The header may
+ * carry several space-separated entries; any one may match. This function
+ * does not read or log the secret.
  */
 export function verifyResendSignature(
   payload: string,
@@ -37,14 +38,38 @@ export function verifyResendSignature(
   if (!/^\d+$/.test(timestamp)) return false;
   if (Math.abs(nowMs / 1000 - Number(timestamp)) > TOLERANCE_SEC) return false;
 
-  const key = secret.startsWith("whsec_") ? secret.slice("whsec_".length) : secret;
-  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${payload}`).digest();
+  const encoded = secret.startsWith("whsec_") ? secret.slice("whsec_".length) : secret;
+  const key = Buffer.from(encoded, "base64");
+  if (key.length === 0) return false;
+  const expected = Buffer.from(
+    createHmac("sha256", key).update(`${id}.${timestamp}.${payload}`).digest("base64"),
+  );
   return signature.split(" ").some((part) => {
-    const eq = part.indexOf("=");
-    if (eq === -1 || part.slice(0, eq).trim() !== "v1") return false;
-    const got = Buffer.from(part.slice(eq + 1).trim(), "base64");
+    if (!part.startsWith("v1,")) return false;
+    const got = Buffer.from(part.slice("v1,".length).trim());
     return got.length === expected.length && timingSafeEqual(got, expected);
   });
+}
+
+/**
+ * Webhook events carry tags as a key-value object; the send API takes
+ * name/value pairs. Read either shape.
+ */
+function tagValue(tags: unknown, name: string): string | undefined {
+  if (Array.isArray(tags)) {
+    for (const tag of tags) {
+      if (tag && typeof tag === "object" && (tag as { name?: unknown }).name === name) {
+        const value = (tag as { value?: unknown }).value;
+        return typeof value === "string" ? value : undefined;
+      }
+    }
+    return undefined;
+  }
+  if (tags && typeof tags === "object") {
+    const value = (tags as Record<string, unknown>)[name];
+    return typeof value === "string" ? value : undefined;
+  }
+  return undefined;
 }
 
 /**
@@ -67,19 +92,17 @@ export function alertFromEvent(payload: string): DeliveryAlert | null {
     email_id?: unknown;
     tags?: unknown;
   };
-  const tags = (Array.isArray(data.tags) ? data.tags : []) as { name?: unknown; value?: unknown }[];
-  if (tags.some((tag) => tag?.name === ALERT_TAG.name && tag?.value === ALERT_TAG.value)) return null;
+  if (tagValue(data.tags, ALERT_TAG.name) === ALERT_TAG.value) return null;
 
   const to = Array.isArray(data.to)
     ? data.to.filter((address): address is string => typeof address === "string")
     : typeof data.to === "string"
       ? [data.to]
       : [];
-  const referenceTag = tags.find((tag) => tag?.name === "reference");
   return {
     type,
     to,
-    reference: typeof referenceTag?.value === "string" ? referenceTag.value : undefined,
+    reference: tagValue(data.tags, "reference"),
     emailId: typeof data.email_id === "string" ? data.email_id : undefined,
   };
 }

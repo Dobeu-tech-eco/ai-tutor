@@ -11,16 +11,17 @@ vi.mock("resend", () => ({
   },
 }));
 
-const secret = "whsec_resend_fixture";
+// whsec_<base64>, as Resend issues it; the key is the decoded suffix.
+const secret = `whsec_${Buffer.from("resend webhook fixture key 0123456789", "utf8").toString("base64")}`;
 const now = 1_764_576_000;
 const inbox = "owner@example.invalid";
 
-/** Svix-style signature, the way Resend signs its webhook events. */
+/** Svix wire format: v1,<base64 HMAC> over id.timestamp.body, keyed by the decoded secret. */
 function sign(payload: string, key = secret, id = "msg_1", timestamp = now): string {
-  const mac = createHmac("sha256", key.replace(/^whsec_/, ""))
+  const mac = createHmac("sha256", Buffer.from(key.replace(/^whsec_/, ""), "base64"))
     .update(`${id}.${timestamp}.${payload}`)
     .digest("base64");
-  return `v1=${mac}`;
+  return `v1,${mac}`;
 }
 
 function event(type: string, data: Record<string, unknown> = {}): string {
@@ -72,7 +73,8 @@ it("returns 503 and alerts nothing without the signing secret", async () => {
 });
 
 it.each([
-  ["a wrong signature", (payload: string) => deliver(payload, sign(payload, "whsec_wrong"))],
+  ["a wrong signature", (payload: string) => deliver(payload, sign(payload, "whsec_wrongkeywrongkeywrongkey00"))],
+  ["a Stripe-style v1= header", (payload: string) => deliver(payload, `v1=${sign(payload).slice(3)}`)],
   ["a stale timestamp", (payload: string) => deliver(payload, undefined, now - 301)],
   ["a missing header", async (payload: string) => POST(new Request("http://localhost/api/resend/webhook", { method: "POST", body: payload }))],
 ])("rejects %s with 400 and no alert", async (_label, call) => {
@@ -80,9 +82,9 @@ it.each([
   expect(send).not.toHaveBeenCalled();
 });
 
-it("accepts any one valid v1 signature among several", async () => {
+it("accepts any one valid v1, entry among several", async () => {
   const payload = event("email.delivered");
-  const signature = `v1=invalid, ${sign(payload)}`;
+  const signature = `v1,notavalidsignature ${sign(payload)}`;
   expect((await deliver(payload, signature)).status).toBe(200);
   expect(send).not.toHaveBeenCalled();
 });
@@ -99,9 +101,10 @@ describe.each(["email.bounced", "email.delivery_delayed", "email.failed", "email
   "%s",
   (type) => {
     it("alerts the owner inbox with the reference and never a visitor address", async () => {
+      // Resend reports webhook tags as a key-value object.
       const payload = event(type, {
         to: [inbox],
-        tags: [{ name: "reference", value: "LWD-1A2B3C4D" }],
+        tags: { reference: "LWD-1A2B3C4D" },
       });
       expect((await deliver(payload)).status).toBe(200);
       expect(send).toHaveBeenCalledExactlyOnceWith(
@@ -127,10 +130,22 @@ describe.each(["email.bounced", "email.delivery_delayed", "email.failed", "email
   },
 );
 
-it("never alerts for the bounce of its own alert mail", async () => {
-  const payload = event("email.bounced", { tags: [{ name: "kind", value: "delivery-alert" }] });
+it.each([
+  ["key-value object", { kind: "delivery-alert" }],
+  ["name/value pairs", [{ name: "kind", value: "delivery-alert" }]],
+])("never alerts for the bounce of its own alert mail (%s)", async (_shape, tags) => {
+  const payload = event("email.bounced", { tags });
   expect((await deliver(payload)).status).toBe(200);
   expect(send).not.toHaveBeenCalled();
+});
+
+it("reads the reference from name/value pair tags as well", async () => {
+  const payload = event("email.bounced", { tags: [{ name: "reference", value: "LWD-9Z8Y7X6W" }] });
+  expect((await deliver(payload)).status).toBe(200);
+  expect(send).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ html: expect.stringContaining("LWD-9Z8Y7X6W") }),
+    expect.anything(),
+  );
 });
 
 it("acks a signed but unreadable payload without alerting", async () => {
@@ -141,7 +156,43 @@ it("acks a signed but unreadable payload without alerting", async () => {
 
 it("alerts from the server log alone when mail is not configured", async () => {
   vi.stubEnv("RESEND_API_KEY", undefined);
-  const payload = event("email.bounced", { tags: [{ name: "reference", value: "LWD-1A2B3C4D" }] });
+  const payload = event("email.bounced", { tags: { reference: "LWD-1A2B3C4D" } });
   expect((await deliver(payload)).status).toBe(200);
   expect(send).not.toHaveBeenCalled();
+});
+
+// The signed-payload fixture from Svix's manual-verification docs — the wire
+// format Resend uses.
+describe("documented Svix fixture", () => {
+  const fixtureSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+  const fixture = {
+    id: "msg_p5jXN8AQM9LWM0D4loKWxJek",
+    timestamp: "1614265330",
+    signature: "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
+    payload: '{"test": 2432232314}',
+  };
+
+  function deliverFixture(payload = fixture.payload) {
+    vi.setSystemTime(Number(fixture.timestamp) * 1000);
+    vi.stubEnv("RESEND_WEBHOOK_SECRET", fixtureSecret);
+    return POST(new Request("http://localhost/api/resend/webhook", {
+      method: "POST",
+      headers: {
+        "svix-id": fixture.id,
+        "svix-timestamp": fixture.timestamp,
+        "svix-signature": fixture.signature,
+      },
+      body: payload,
+    }));
+  }
+
+  it("accepts the provider's documented signed payload", async () => {
+    expect((await deliverFixture()).status).toBe(200);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("rejects the same headers over a different body", async () => {
+    expect((await deliverFixture('{"test": 1}')).status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
 });
