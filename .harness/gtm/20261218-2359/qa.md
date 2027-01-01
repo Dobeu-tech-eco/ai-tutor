@@ -1,8 +1,27 @@
 # Local production checks
 
-The final build passed lint, TypeScript, 103 Vitest cases across 15 files and Next.js production compilation. The Next.js 16 build transfers 48 KiB more on the landing and 46 KiB more on the receipt than the #42 baseline. Monitor deployed asset sizes. The landing defers its animation bundle while reduced motion is selected. A ResizeObserver measures the visible cookie notice.
+## Release candidate `b11dbbb` (#67) · 2027-01-01
 
-## Lighthouse 13.9.0
+Verified locally on Node 22.24.0 and npm 11.21.3 against the merge commit on `origin/main`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `npm ci` | Pass | 437 packages added, 438 audited, 0 vulnerabilities reported |
+| `npm run lint` | Pass | 0 errors, 0 warnings |
+| `npm run typecheck` | Pass | 0 TypeScript errors |
+| `npm test` | Pass | Vitest 5.1.2, 236 passed, 0 failed, 0 skipped across 26 files |
+| `NEXT_PUBLIC_TUTOR_V2=1 npm run build` | Pass | Next.js 16.5.3 (Turbopack) compiled and generated 12/12 static pages |
+| Playwright Chromium | Pass | 115 passed, 0 failed, 0 skipped across 10 files with 2 workers in 43.1 s |
+
+Chromium ran at `http://127.0.0.1:3111` with non-local host resolution blocked. All 29 booking cases passed, including retries, timeouts, duplicate submissions and checkout references. The tests intercepted `/api/booking` and Stripe navigation. No live booking, payment or mail request was sent.
+
+npm warned about ESLint 10 peer ranges for the import, JSX accessibility and React plugins and the `core-js` postinstall script missing from `allowScripts`. Vite warned that its future native loader cannot load the current Vitest config as CommonJS. Playwright workers ignored `NO_COLOR` because `FORCE_COLOR` was set.
+
+Firefox, WebKit, Lighthouse and hosted checks were outside this run. [Open checks](readiness.md#open-checks) include Legal approval for `b11dbbb`, hosted preview and sandbox verification, production Resend setup, physical-device screen reader testing and post-launch Stripe reconciliation.
+
+## Lighthouse 13.9.0 (December 19, 2026)
+
+The December build transferred 48 KiB more on the landing and 46 KiB more on the receipt than the #42 baseline. Monitor deployed asset sizes. The landing defers its animation bundle while reduced motion is selected. A ResizeObserver measures the visible cookie notice.
 
 One local run per preset on the December 19 Next.js 16 candidate following #42. These simulated lab measurements used no production service configuration or opted-in analytics. The [Phase 2 preview](readiness.md) was checked separately at `348d918`. Field performance remains unverified.
 
@@ -34,7 +53,7 @@ On `new-dobeu-net` `main` CI ([run 50504726489](https://github.com/Dobeu-tech-ec
 
 Live Chromium checks on `tutor.dobeu.net` (`257e2ee`) confirmed immediate keyboard reopen of Cookie preferences (focus moves to Close), post-save focus on `main#main`, persistent banner suppression on reload, footer reopen focus retention, GPC overriding analytics opt-in (`{"analytics":false,"marketing":true}`), DNT hiding consent controls, Light/Dark appearance toggling with zero WCAG A/AA axe violations, and zero page errors. Live dark-mobile Chromium checks on `dobeu.net` (`c57ccb7`) confirmed zero WCAG A/AA axe violations and reciprocal links to `tutor.dobeu.net`.
 
-## Browser coverage
+## Browser coverage (December 19, 2026)
 
 31 checks passed on each of Chromium, Firefox and WebKit. The suite used local HTTP for Chromium and Firefox. WebKit used a local TLS proxy with a temporary certificate because the production CSP upgraded asset requests.
 
@@ -50,4 +69,6 @@ Live Chromium checks on `tutor.dobeu.net` (`257e2ee`) confirmed immediate keyboa
 
 ## Repeat locally
 
-Run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Serve the build with `npm start -- -H 127.0.0.1 -p 3103`. With Playwright browsers installed, run `npm run test:e2e -- --browser=chromium` and repeat for Firefox. Point PLAYWRIGHT_BASE_URL at a trusted local HTTPS endpoint for WebKit. For Lighthouse, use the default mobile preset and repeat with `--preset=desktop` on / and /request-received.
+Run the first five commands in the table in order. Serve the build with `npm start -- -H 127.0.0.1 -p 3111`. In a second terminal, run `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3111 npm run test:e2e -- --browser=chromium --workers=2`. Stop the server when finished.
+
+For additional coverage, use `PLAYWRIGHT_BROWSER=firefox npm run test:e2e`. For WebKit, set `PLAYWRIGHT_BROWSER=webkit` and point `PLAYWRIGHT_BASE_URL` at a trusted local HTTPS endpoint. For Lighthouse, use the default mobile preset and repeat with `--preset=desktop` on `/` and `/request-received`.
