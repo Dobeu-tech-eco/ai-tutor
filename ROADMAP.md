@@ -17,7 +17,7 @@ Open work only. Finished work and the branch review are in the [2026 archive](do
 | --- | --- | --- |
 | [ ] Check the tutor with screen readers on physical devices. | QA | Devices and results recorded in [qa.md](.harness/gtm/20261218-2359/qa.md) |
 | [ ] Finish populated studio admin and company checks with screen readers and physical devices. | Studio | Recorded in the studio repository |
-| [ ] Update studio plan items 92 and 158. They still move `tutor.dobeu.net` to Software Rundowns, which needs a different address. Do not repoint the domain. | Studio | The plan in the studio repository |
+| [ ] Resolve studio plan item 158 (owner decision on one shared brand: name, font, primary color, shared header and footer) and clean up its wording and blocked status once decided. Studio plan item 92 (moving `tutor.dobeu.net` to Software Rundowns) is already cancelled in `new-dobeu-net` (`0665198`): Software Rundowns moved to `rundowns.dobeu.net`, and `tutor.dobeu.net` stays with Learn with Dobeu (#56). | Owner, Studio | Owner decision recorded and item 158 updated in the studio repository |
 | [ ] Move the tutor and studio Figma files together when the named project folder is available. | Design | Both files listed in that project |
 | [ ] Confirm the proprietary notice and rights holder, then add a license. | Legal | A `LICENSE` file in the repository root |
 
