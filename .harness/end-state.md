@@ -32,5 +32,5 @@ The [roadmap](../ROADMAP.md) holds the open work and the [2026 archive](../docs/
 - [x] Verify hosted sandbox payment and local replay of the paid event.
 - [ ] Verify external webhook delivery and the owner notification together. Production was deployed on December 22, 2026 with this still open. See [the verification steps](../docs/sandbox-verification.md). This needs authorization and an approved test inbox.
 - [x] Keep `tutor.dobeu.net` with the paid tutorial (Jeremy, December 22, 2026).
-- [ ] Update studio plan items 92 and 158, which still move `tutor.dobeu.net` to Software Rundowns.
+- [ ] Resolve studio plan item 158 (owner decision on one shared brand: name, font, primary color, shared header and footer) and clean up its wording and blocked status once decided. Studio plan item 92 (moving `tutor.dobeu.net` to Software Rundowns) is already cancelled in `new-dobeu-net` (`0665198`); Software Rundowns moved to `rundowns.dobeu.net`, and `tutor.dobeu.net` stays with Learn with Dobeu (#56).
 - [ ] After release, reconcile first paid sessions with Stripe.
